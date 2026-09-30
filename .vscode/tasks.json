@@ -1,0 +1,41 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run: Backend API",
+			"type": "shell",
+			"command": "dotnet run --project src/Bluewater.Api",
+			"options": {
+				"cwd": "${workspaceFolder}/backend"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"group": "run-all"
+			},
+			"problemMatcher": [],
+			"isBackground": true
+		},
+		{
+			"label": "Run: Frontend Preview",
+			"type": "shell",
+			"command": "pnpm run preview",
+			"options": {
+				"cwd": "${workspaceFolder}/frontend"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"group": "run-all"
+			},
+			"problemMatcher": [],
+			"isBackground": true
+		},
+		{
+			"label": "Run: All",
+			"dependsOn": ["Run: Backend API", "Run: Frontend Preview"],
+			"dependsOrder": "parallel",
+			"problemMatcher": []
+		}
+	]
+}

@@ -1,7 +1,16 @@
 services:
+  db:
+    image: postgres
+    restart: no
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: example
+    ports:
+      - 5432:5432
   mailhog:
     image: mailhog/mailhog
-    restart: unless-stopped
+    restart: no
     ports:
       - "1025:1025"
       - "8025:8025"
