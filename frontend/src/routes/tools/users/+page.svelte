@@ -18,11 +18,13 @@
 
 	const totalPages = $derived(Math.max(1, Math.ceil(totalCount / USERS_PAGE_SIZE)));
 
-	async function reload(page: number) {
+	async function reload(page: number, updateUrl = true) {
 		currentPage = page;
-		const query = `page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-		pushState(`?${query}`, {});
+		if (updateUrl) {
+			const query = `page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
+			pushState(`?${query}`, {});
+		}
 		try {
 			const result = await apiClient.listUsers(page, USERS_PAGE_SIZE, search || undefined);
 			items = result.items;
@@ -35,7 +37,8 @@
 		}
 	}
 
-	onMount(() => reload(1));
+	// No pushState on the initial load: the router isn't initialized yet during hydration.
+	onMount(() => reload(1, false));
 
 	function handleSearchSubmit(event: SubmitEvent) {
 		event.preventDefault();

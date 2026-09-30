@@ -135,11 +135,11 @@ public class MailTemplateServiceTests : SqliteServiceTestBase
 
         var preview = await _sut.PreviewAsync(template.Id, new MailTemplatePreviewRequest(null, null, null));
 
-        preview.Subject.ShouldBe("Hi Jane");
-        preview.HtmlBody.ShouldContain("<strong>Jane Doe</strong>");
+        preview.Subject.ShouldBe("Hi Henk");
+        preview.HtmlBody.ShouldContain("<strong>Henk Tulpenaar</strong>");
         preview.HtmlBody.ShouldContain("header");
         preview.HtmlBody.ShouldContain("footer");
-        preview.PlainTextBody.ShouldContain("Jane Doe");
+        preview.PlainTextBody.ShouldContain("Henk Tulpenaar");
     }
 
     [Fact]

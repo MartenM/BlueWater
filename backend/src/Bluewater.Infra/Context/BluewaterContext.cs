@@ -669,6 +669,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
 
             e.HasIndex(x => new { x.AlbumId, x.TakenAt });
 
+            e.HasQueryFilter(x => x.DeletedAt == null && x.Album.DeletedAt == null);
+
             e.HasOne(x => x.Album)
                 .WithMany(x => x.Photos)
                 .HasForeignKey(x => x.AlbumId)
@@ -699,6 +701,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
             e.HasIndex(x => new { x.PhotoId, x.Status });
             e.HasIndex(x => new { x.UserId, x.Status });
 
+            e.HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
+
             e.HasOne(x => x.Photo)
                 .WithMany(x => x.Tags)
                 .HasForeignKey(x => x.PhotoId)
@@ -722,6 +726,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
 
             e.HasIndex(x => new { x.PhotoId, x.Status });
 
+            e.HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
+
             e.HasOne(x => x.Photo)
                 .WithMany(x => x.Titles)
                 .HasForeignKey(x => x.PhotoId)
@@ -730,19 +736,15 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
 
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
-            if (typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
+            // Entities with an explicit filter (which must include DeletedAt itself) keep it: an unnamed
+            // HasQueryFilter replaces the previous one, so applying the plain filter would drop their parent checks.
+            if (typeof(IAuditable).IsAssignableFrom(entityType.ClrType) && entityType.GetDeclaredQueryFilters().Count == 0)
             {
                 ApplySoftDeleteFilterMethod
                     .MakeGenericMethod(entityType.ClrType)
                     .Invoke(null, [builder]);
             }
         }
-
-        // Configured after the IAuditable loop above: an unnamed HasQueryFilter replaces the previous one,
-        // so setting it earlier would be overwritten by the plain DeletedAt filter.
-        builder.Entity<Photo>().HasQueryFilter(x => x.DeletedAt == null && x.Album.DeletedAt == null);
-        builder.Entity<PhotoTag>().HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
-        builder.Entity<PhotoTitle>().HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
     }
 
     private static readonly MethodInfo ApplySoftDeleteFilterMethod =
