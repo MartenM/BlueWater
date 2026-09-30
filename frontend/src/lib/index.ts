@@ -51,6 +51,7 @@ export { default as AlbumCard } from './components/gallery/AlbumCard.svelte';
 export { default as GalleryNotFound } from './components/gallery/GalleryNotFound.svelte';
 export { default as AlbumForm } from './components/gallery/AlbumForm.svelte';
 export { default as PhotoUploader } from './components/gallery/PhotoUploader.svelte';
+export { default as PhotoTagPanel } from './components/gallery/PhotoTagPanel.svelte';
 export { default as BlueAlert } from './components/BlueAlert.svelte';
 export { default as FormField } from './components/FormField.svelte';
 export { default as Breadcrumbs } from './components/Breadcrumbs.svelte';

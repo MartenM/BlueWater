@@ -1,22 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-async function generateJpeg(page: Page, width: number, height: number): Promise<Buffer> {
-	const dataUrl = await page.evaluate(
-		({ width, height }) => {
-			const canvas = document.createElement('canvas');
-			canvas.width = width;
-			canvas.height = height;
-			const context = canvas.getContext('2d')!;
-			context.fillStyle = '#1d4ed8';
-			context.fillRect(0, 0, width, height);
-			context.fillStyle = '#fbbf24';
-			context.fillRect(width / 4, height / 4, width / 2, height / 2);
-			return canvas.toDataURL('image/jpeg');
-		},
-		{ width, height }
-	);
-	return Buffer.from(dataUrl.split(',')[1], 'base64');
-}
+import { expect, test } from '@playwright/test';
+import { generateJpeg } from './gallery-helpers';
 
 test('manager creates an album, uploads a photo, publishes it and it shows in the gallery', async ({
 	page

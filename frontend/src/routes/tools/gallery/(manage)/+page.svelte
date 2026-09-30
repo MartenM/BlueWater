@@ -56,7 +56,7 @@
 
 {#snippet titleCell(item: AlbumSummaryDto)}
 	<a
-		href={resolve('/tools/gallery/[id]', { id: item.id })}
+		href={resolve('/tools/gallery/(manage)/[id]', { id: item.id })}
 		class="font-medium text-primary hover:underline"
 	>
 		{item.title}

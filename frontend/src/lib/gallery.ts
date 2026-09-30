@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/public';
+import { extractApiError } from '$lib/forms/apiError';
 
 export type PhotoVariant = 'thumbnail' | 'display' | 'original';
 
@@ -34,4 +35,13 @@ export const galleryDateTimeFormatter = new Intl.DateTimeFormat('nl-NL', {
 
 export function isNotFound(error: unknown): boolean {
 	return typeof error === 'object' && error !== null && 'status' in error && error.status === 404;
+}
+
+// BlueValidationException responses are plain ProblemDetails with the reason in `detail`; show that
+// reason to the user instead of the generic form error.
+export function apiErrorMessage(error: unknown, fallback: string): string {
+	if (typeof error === 'object' && error !== null && 'detail' in error) {
+		if (typeof error.detail === 'string' && error.detail) return error.detail;
+	}
+	return extractApiError(error).formError ?? fallback;
 }

@@ -2,8 +2,7 @@
 	import { Upload } from '@lucide/svelte';
 	import type { AlbumPhotoDto } from '$lib/api/apiClient';
 	import { apiClient } from '$lib/api/client';
-	import { extractApiError } from '$lib/forms/apiError';
-	import { GALLERY_MAX_UPLOAD_BYTES } from '$lib/gallery';
+	import { apiErrorMessage, GALLERY_MAX_UPLOAD_BYTES } from '$lib/gallery';
 
 	let {
 		albumId,
@@ -27,14 +26,6 @@
 	let dragging = $state(false);
 	let running = false;
 	let nextKey = 0;
-
-	function errorMessage(e: unknown): string {
-		// BlueValidationException responses are plain ProblemDetails with the reason in `detail`.
-		if (typeof e === 'object' && e !== null && 'detail' in e && typeof e.detail === 'string') {
-			return e.detail;
-		}
-		return extractApiError(e).formError ?? 'Uploaden mislukt.';
-	}
 
 	function addFiles(files: FileList | null | undefined) {
 		if (!files) return;
@@ -67,7 +58,7 @@
 					onUploaded(photo);
 				} catch (e) {
 					item.status = 'error';
-					item.message = errorMessage(e);
+					item.message = apiErrorMessage(e, 'Uploaden mislukt.');
 				}
 			}
 		} finally {

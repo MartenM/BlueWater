@@ -48,6 +48,7 @@ export const navItems: NavItem[] = [
 			{ label: 'Clusters', href: '/tools/clusters' },
 			{ label: 'Mail', href: '/tools/mail' },
 			{ label: 'Fotoalbums', href: '/tools/gallery' },
+			{ label: 'Foto moderatie', href: '/tools/gallery/moderation' },
 			{ label: 'Inschrijvingen', href: '/tools/signup' }
 		]
 	},

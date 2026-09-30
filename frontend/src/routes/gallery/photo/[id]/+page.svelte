@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ChevronLeft, ChevronRight, Eye } from '@lucide/svelte';
 	import { apiClient } from '$lib/api/client';
@@ -8,6 +8,7 @@
 	import { BluePermission } from '$lib/api/apiClient';
 	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
 	import GalleryNotFound from '$lib/components/gallery/GalleryNotFound.svelte';
+	import PhotoTagPanel from '$lib/components/gallery/PhotoTagPanel.svelte';
 	import { galleryDateTimeFormatter } from '$lib/gallery';
 	import type { PageProps } from './$types';
 
@@ -102,6 +103,10 @@
 			{/key}
 		</div>
 
+		{#if photo.approvedTitle}
+			<h1 class="mt-3 text-lg font-semibold text-gray-900">{photo.approvedTitle}</h1>
+		{/if}
+
 		<div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
 			{#if photo.takenAt}
 				<time datetime={photo.takenAt.toISOString()}>
@@ -113,6 +118,16 @@
 				{photo.viewCount} keer bekeken
 			</span>
 		</div>
+
+		<!-- Keyed so feedback and form state reset when navigating to another photo. -->
+		{#key photo.id}
+			<PhotoTagPanel
+				photoId={photo.id}
+				tags={photo.tags}
+				myTagStatus={photo.myTagStatus}
+				onChanged={invalidateAll}
+			/>
+		{/key}
 
 		<HasPermission permission={BluePermission.GalleryModerate}>
 			<div class="mt-8 border-t border-gray-200 pt-6">

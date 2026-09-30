@@ -177,10 +177,21 @@ public class GalleryAlbumService : IGalleryAlbumService
             photos = photos.Where(x => x.Status == PhotoStatus.Ready);
         }
 
+        var canSeeMemberContent = GalleryVisibility.CanSeeMemberContent(_currentUser);
         var photoDtos = await photos
             .OrderBy(x => x.TakenAt)
             .ThenBy(x => x.Id)
-            .Select(x => new AlbumPhotoDto(x.Id, x.Status, x.FailureReason, x.TakenAt, x.ViewCount, x.ThumbnailFileId, x.DisplayFileId))
+            .Select(x => new AlbumPhotoDto(
+                x.Id,
+                x.Status,
+                x.FailureReason,
+                x.TakenAt,
+                x.ViewCount,
+                x.ThumbnailFileId,
+                x.DisplayFileId,
+                canSeeMemberContent
+                    ? x.Titles.Where(t => t.Status == ModerationStatus.Approved).Select(t => t.Text).FirstOrDefault()
+                    : null))
             .ToListAsync();
 
         var date = album.Date ?? photoDtos

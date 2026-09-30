@@ -75,7 +75,7 @@ public class GalleryPhotoService : IGalleryPhotoService
 
         _backgroundJobClient.Enqueue<PhotoProcessingJob>(job => job.ExecuteAsync(photo.Id));
 
-        return new AlbumPhotoDto(photo.Id, photo.Status, null, null, 0, null, null);
+        return new AlbumPhotoDto(photo.Id, photo.Status, null, null, 0, null, null, null);
     }
 
     public async Task<PhotoDetailDto> GetDetailAsync(Guid id)
@@ -102,6 +102,29 @@ public class GalleryPhotoService : IGalleryPhotoService
             .Where(x => x.Id == id)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.ViewCount, x => x.ViewCount + 1));
 
+        string? approvedTitle = null;
+        List<TaggedMemberDto> tags = [];
+        ModerationStatus? myTagStatus = null;
+        if (GalleryVisibility.CanSeeMemberContent(_currentUser))
+        {
+            approvedTitle = await _db.PhotoTitles
+                .Where(x => x.PhotoId == id && x.Status == ModerationStatus.Approved)
+                .Select(x => x.Text)
+                .FirstOrDefaultAsync();
+
+            var taggedUsers = await _db.PhotoTags
+                .Where(x => x.PhotoId == id && x.Status == ModerationStatus.Approved)
+                .Select(x => x.User)
+                .OrderBy(x => x.Firstname).ThenBy(x => x.Surname)
+                .ToListAsync();
+            tags = taggedUsers.Select(x => new TaggedMemberDto(x.Id, x.Fullname)).ToList();
+
+            myTagStatus = await _db.PhotoTags
+                .Where(x => x.PhotoId == id && x.UserId == _currentUser.Id && x.Status != ModerationStatus.Rejected)
+                .Select(x => (ModerationStatus?)x.Status)
+                .FirstOrDefaultAsync();
+        }
+
         return new PhotoDetailDto(
             photo.Id,
             photo.AlbumId,
@@ -110,7 +133,10 @@ public class GalleryPhotoService : IGalleryPhotoService
             index >= 0 && index < orderedIds.Count - 1 ? orderedIds[index + 1] : null,
             photo.TakenAt,
             photo.ViewCount + 1,
-            photo.DisplayFileId);
+            photo.DisplayFileId,
+            approvedTitle,
+            tags,
+            myTagStatus);
     }
 
     public async Task<(StoredFile Metadata, Stream Content)> GetImageAsync(Guid id, PhotoVariant variant, CancellationToken cancellationToken = default)

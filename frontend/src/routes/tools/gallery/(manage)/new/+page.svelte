@@ -7,7 +7,7 @@
 
 	async function handleCreate(request: UpsertAlbumRequest) {
 		const album = await apiClient.albumsPOST(request);
-		goto(resolve('/tools/gallery/[id]', { id: album.id }));
+		goto(resolve('/tools/gallery/(manage)/[id]', { id: album.id }));
 	}
 
 	$effect(() => {

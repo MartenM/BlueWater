@@ -21,6 +21,9 @@ public class Photo : IAuditable
 
     public int ViewCount { get; set; }
 
+    public ICollection<PhotoTag> Tags { get; set; } = new List<PhotoTag>();
+    public ICollection<PhotoTitle> Titles { get; set; } = new List<PhotoTitle>();
+
     public DateTime CreatedAt { get; set; }
     public Guid CreatedByUserId { get; set; }
     public DateTime? UpdatedAt { get; set; }

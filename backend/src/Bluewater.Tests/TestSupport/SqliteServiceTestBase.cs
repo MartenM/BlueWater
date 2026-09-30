@@ -156,6 +156,9 @@ public abstract class SqliteServiceTestBase : IDisposable
         services.AddScoped<IGalleryAlbumService, Bluewater.Core.Services.Gallery.GalleryAlbumService>();
         services.AddScoped<IGalleryPhotoService, Bluewater.Core.Services.Gallery.GalleryPhotoService>();
         services.AddScoped<IGallerySettingsService, Bluewater.Core.Services.Gallery.GallerySettingsService>();
+        services.AddScoped<IPhotoTagService, Bluewater.Core.Services.Gallery.PhotoTagService>();
+        services.AddScoped<IPhotoTitleService, Bluewater.Core.Services.Gallery.PhotoTitleService>();
+        services.AddScoped<IGalleryModerationService, Bluewater.Core.Services.Gallery.GalleryModerationService>();
 
         _serviceProvider = services.BuildServiceProvider();
         _scope = _serviceProvider.CreateScope();

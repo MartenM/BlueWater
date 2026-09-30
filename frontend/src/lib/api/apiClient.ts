@@ -4520,6 +4520,320 @@ export class Client {
     /**
      * @return OK
      */
+    tagPhoto(id: string, body: TagPhotoRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/Gallery/photos/{id}/tags";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processTagPhoto(_response);
+        });
+    }
+
+    protected processTagPhoto(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    removeOwnPhotoTag(id: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/Gallery/photos/{id}/tags/me";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRemoveOwnPhotoTag(_response);
+        });
+    }
+
+    protected processRemoveOwnPhotoTag(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    removePhotoTag(id: string, userId: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/Gallery/photos/{id}/tags/{userId}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRemovePhotoTag(_response);
+        });
+    }
+
+    protected processRemovePhotoTag(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    proposePhotoTitle(id: string, body: ProposePhotoTitleRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/Gallery/photos/{id}/titles";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processProposePhotoTitle(_response);
+        });
+    }
+
+    protected processProposePhotoTitle(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @param search (optional) 
+     * @return OK
+     */
+    searchGalleryMembers(search: string | undefined): Promise<ActiveMemberDto[]> {
+        let url_ = this.baseUrl + "/api/Gallery/members?";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSearchGalleryMembers(_response);
+        });
+    }
+
+    protected processSearchGalleryMembers(response: Response): Promise<ActiveMemberDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ActiveMemberDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ActiveMemberDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     thumbnail(id: string): Promise<FileResponse> {
         let url_ = this.baseUrl + "/api/Gallery/photos/{id}/thumbnail";
         if (id === undefined || id === null)
@@ -4923,6 +5237,183 @@ export class Client {
     }
 
     protected processWatermarkDELETE(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getGalleryModerationQueue(): Promise<ModerationQueueDto> {
+        let url_ = this.baseUrl + "/api/gallery/moderation";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetGalleryModerationQueue(_response);
+        });
+    }
+
+    protected processGetGalleryModerationQueue(response: Response): Promise<ModerationQueueDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ModerationQueueDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ModerationQueueDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    reviewPhotoTags(body: ReviewRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/gallery/moderation/tags/review";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processReviewPhotoTags(_response);
+        });
+    }
+
+    protected processReviewPhotoTags(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    reviewPhotoTitles(body: ReviewRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/gallery/moderation/titles/review";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processReviewPhotoTitles(_response);
+        });
+    }
+
+    protected processReviewPhotoTitles(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
@@ -13229,6 +13720,7 @@ export class AlbumPhotoDto implements IAlbumPhotoDto {
     viewCount!: number;
     thumbnailVersion!: string | undefined;
     displayVersion!: string | undefined;
+    approvedTitle!: string | undefined;
 
     [key: string]: any;
 
@@ -13254,6 +13746,7 @@ export class AlbumPhotoDto implements IAlbumPhotoDto {
             this.viewCount = _data["viewCount"];
             this.thumbnailVersion = _data["thumbnailVersion"];
             this.displayVersion = _data["displayVersion"];
+            this.approvedTitle = _data["approvedTitle"];
         }
     }
 
@@ -13277,6 +13770,7 @@ export class AlbumPhotoDto implements IAlbumPhotoDto {
         data["viewCount"] = this.viewCount;
         data["thumbnailVersion"] = this.thumbnailVersion;
         data["displayVersion"] = this.displayVersion;
+        data["approvedTitle"] = this.approvedTitle;
         return data;
     }
 }
@@ -13289,6 +13783,7 @@ export interface IAlbumPhotoDto {
     viewCount: number;
     thumbnailVersion: string | undefined;
     displayVersion: string | undefined;
+    approvedTitle: string | undefined;
 
     [key: string]: any;
 }
@@ -16411,6 +16906,84 @@ export interface IMemberClusterDto {
     [key: string]: any;
 }
 
+export class ModerationQueueDto implements IModerationQueueDto {
+    tags!: PendingTagGroupDto[];
+    titles!: PendingTitleGroupDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IModerationQueueDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.tags = [];
+            this.titles = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["tags"])) {
+                this.tags = [] as any;
+                for (let item of _data["tags"])
+                    this.tags!.push(PendingTagGroupDto.fromJS(item));
+            }
+            if (Array.isArray(_data["titles"])) {
+                this.titles = [] as any;
+                for (let item of _data["titles"])
+                    this.titles!.push(PendingTitleGroupDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ModerationQueueDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ModerationQueueDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.tags)) {
+            data["tags"] = [];
+            for (let item of this.tags)
+                data["tags"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.titles)) {
+            data["titles"] = [];
+            for (let item of this.titles)
+                data["titles"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IModerationQueueDto {
+    tags: PendingTagGroupDto[];
+    titles: PendingTitleGroupDto[];
+
+    [key: string]: any;
+}
+
+export enum ModerationStatus {
+    Pending = "Pending",
+    Approved = "Approved",
+    Rejected = "Rejected",
+}
+
 export class MyWeekAvailabilityDto implements IMyWeekAvailabilityDto {
     weekStart!: Date;
     days!: AvailabilityDayDto[];
@@ -17850,6 +18423,284 @@ export interface IPagedResultOfUserDto {
     [key: string]: any;
 }
 
+export class PendingTagDto implements IPendingTagDto {
+    id!: string;
+    photoId!: string;
+    thumbnailVersion!: string | undefined;
+    albumTitle!: string;
+    taggedUserId!: string;
+    taggedUserName!: string;
+    createdAt!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IPendingTagDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.photoId = _data["photoId"];
+            this.thumbnailVersion = _data["thumbnailVersion"];
+            this.albumTitle = _data["albumTitle"];
+            this.taggedUserId = _data["taggedUserId"];
+            this.taggedUserName = _data["taggedUserName"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PendingTagDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PendingTagDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["photoId"] = this.photoId;
+        data["thumbnailVersion"] = this.thumbnailVersion;
+        data["albumTitle"] = this.albumTitle;
+        data["taggedUserId"] = this.taggedUserId;
+        data["taggedUserName"] = this.taggedUserName;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPendingTagDto {
+    id: string;
+    photoId: string;
+    thumbnailVersion: string | undefined;
+    albumTitle: string;
+    taggedUserId: string;
+    taggedUserName: string;
+    createdAt: Date;
+
+    [key: string]: any;
+}
+
+export class PendingTagGroupDto implements IPendingTagGroupDto {
+    submitterId!: string;
+    submitterName!: string;
+    items!: PendingTagDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IPendingTagGroupDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.submitterId = _data["submitterId"];
+            this.submitterName = _data["submitterName"];
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PendingTagDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PendingTagGroupDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PendingTagGroupDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["submitterId"] = this.submitterId;
+        data["submitterName"] = this.submitterName;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IPendingTagGroupDto {
+    submitterId: string;
+    submitterName: string;
+    items: PendingTagDto[];
+
+    [key: string]: any;
+}
+
+export class PendingTitleDto implements IPendingTitleDto {
+    id!: string;
+    photoId!: string;
+    thumbnailVersion!: string | undefined;
+    albumTitle!: string;
+    text!: string;
+    currentApprovedTitle!: string | undefined;
+    createdAt!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IPendingTitleDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.photoId = _data["photoId"];
+            this.thumbnailVersion = _data["thumbnailVersion"];
+            this.albumTitle = _data["albumTitle"];
+            this.text = _data["text"];
+            this.currentApprovedTitle = _data["currentApprovedTitle"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PendingTitleDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PendingTitleDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["photoId"] = this.photoId;
+        data["thumbnailVersion"] = this.thumbnailVersion;
+        data["albumTitle"] = this.albumTitle;
+        data["text"] = this.text;
+        data["currentApprovedTitle"] = this.currentApprovedTitle;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPendingTitleDto {
+    id: string;
+    photoId: string;
+    thumbnailVersion: string | undefined;
+    albumTitle: string;
+    text: string;
+    currentApprovedTitle: string | undefined;
+    createdAt: Date;
+
+    [key: string]: any;
+}
+
+export class PendingTitleGroupDto implements IPendingTitleGroupDto {
+    submitterId!: string;
+    submitterName!: string;
+    items!: PendingTitleDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IPendingTitleGroupDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.submitterId = _data["submitterId"];
+            this.submitterName = _data["submitterName"];
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PendingTitleDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): PendingTitleGroupDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PendingTitleGroupDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["submitterId"] = this.submitterId;
+        data["submitterName"] = this.submitterName;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IPendingTitleGroupDto {
+    submitterId: string;
+    submitterName: string;
+    items: PendingTitleDto[];
+
+    [key: string]: any;
+}
+
 export class PhotoDetailDto implements IPhotoDetailDto {
     id!: string;
     albumId!: string;
@@ -17859,6 +18710,9 @@ export class PhotoDetailDto implements IPhotoDetailDto {
     takenAt!: Date | undefined;
     viewCount!: number;
     displayVersion!: string | undefined;
+    approvedTitle!: string | undefined;
+    tags!: TaggedMemberDto[];
+    myTagStatus!: ModerationStatus | undefined;
 
     [key: string]: any;
 
@@ -17868,6 +18722,9 @@ export class PhotoDetailDto implements IPhotoDetailDto {
                 if (data.hasOwnProperty(property))
                     (this as any)[property] = (data as any)[property];
             }
+        }
+        if (!data) {
+            this.tags = [];
         }
     }
 
@@ -17885,6 +18742,13 @@ export class PhotoDetailDto implements IPhotoDetailDto {
             this.takenAt = _data["takenAt"] ? new Date(_data["takenAt"].toString()) : undefined as any;
             this.viewCount = _data["viewCount"];
             this.displayVersion = _data["displayVersion"];
+            this.approvedTitle = _data["approvedTitle"];
+            if (Array.isArray(_data["tags"])) {
+                this.tags = [] as any;
+                for (let item of _data["tags"])
+                    this.tags!.push(TaggedMemberDto.fromJS(item));
+            }
+            this.myTagStatus = _data["myTagStatus"];
         }
     }
 
@@ -17909,6 +18773,13 @@ export class PhotoDetailDto implements IPhotoDetailDto {
         data["takenAt"] = this.takenAt ? this.takenAt.toISOString() : undefined as any;
         data["viewCount"] = this.viewCount;
         data["displayVersion"] = this.displayVersion;
+        data["approvedTitle"] = this.approvedTitle;
+        if (Array.isArray(this.tags)) {
+            data["tags"] = [];
+            for (let item of this.tags)
+                data["tags"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["myTagStatus"] = this.myTagStatus;
         return data;
     }
 }
@@ -17922,6 +18793,9 @@ export interface IPhotoDetailDto {
     takenAt: Date | undefined;
     viewCount: number;
     displayVersion: string | undefined;
+    approvedTitle: string | undefined;
+    tags: TaggedMemberDto[];
+    myTagStatus: ModerationStatus | undefined;
 
     [key: string]: any;
 }
@@ -17992,6 +18866,54 @@ export interface IProblemDetails {
     status?: number | undefined;
     detail?: string | undefined;
     instance?: string | undefined;
+
+    [key: string]: any;
+}
+
+export class ProposePhotoTitleRequest implements IProposePhotoTitleRequest {
+    text!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IProposePhotoTitleRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.text = _data["text"];
+        }
+    }
+
+    static fromJS(data: any): ProposePhotoTitleRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProposePhotoTitleRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["text"] = this.text;
+        return data;
+    }
+}
+
+export interface IProposePhotoTitleRequest {
+    text: string;
 
     [key: string]: any;
 }
@@ -18158,6 +19080,69 @@ export class ReorderRolesRequest implements IReorderRolesRequest {
 
 export interface IReorderRolesRequest {
     roleIds: string[];
+
+    [key: string]: any;
+}
+
+export class ReviewRequest implements IReviewRequest {
+    ids!: string[];
+    approve!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IReviewRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.ids = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["ids"])) {
+                this.ids = [] as any;
+                for (let item of _data["ids"])
+                    this.ids!.push(item);
+            }
+            this.approve = _data["approve"];
+        }
+    }
+
+    static fromJS(data: any): ReviewRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReviewRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.ids)) {
+            data["ids"] = [];
+            for (let item of this.ids)
+                data["ids"].push(item);
+        }
+        data["approve"] = this.approve;
+        return data;
+    }
+}
+
+export interface IReviewRequest {
+    ids: string[];
+    approve: boolean;
 
     [key: string]: any;
 }
@@ -19299,6 +20284,106 @@ export class SubmitResponseRequest implements ISubmitResponseRequest {
 
 export interface ISubmitResponseRequest {
     fieldValues: FieldValueRequest[];
+
+    [key: string]: any;
+}
+
+export class TaggedMemberDto implements ITaggedMemberDto {
+    userId!: string;
+    fullname!: string;
+
+    [key: string]: any;
+
+    constructor(data?: ITaggedMemberDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.userId = _data["userId"];
+            this.fullname = _data["fullname"];
+        }
+    }
+
+    static fromJS(data: any): TaggedMemberDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TaggedMemberDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["userId"] = this.userId;
+        data["fullname"] = this.fullname;
+        return data;
+    }
+}
+
+export interface ITaggedMemberDto {
+    userId: string;
+    fullname: string;
+
+    [key: string]: any;
+}
+
+export class TagPhotoRequest implements ITagPhotoRequest {
+    userId!: string;
+
+    [key: string]: any;
+
+    constructor(data?: ITagPhotoRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.userId = _data["userId"];
+        }
+    }
+
+    static fromJS(data: any): TagPhotoRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new TagPhotoRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["userId"] = this.userId;
+        return data;
+    }
+}
+
+export interface ITagPhotoRequest {
+    userId: string;
 
     [key: string]: any;
 }

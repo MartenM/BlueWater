@@ -35,4 +35,13 @@ public static class GalleryVisibility
             ? query.Where(x => x.Album.IsPublished)
             : query.Where(x => x.Album.IsPublished && x.Album.IsPublic);
     }
+
+    /// <summary>
+    /// Whether the caller may see member content on photos (approved titles, tagged names). Anonymous visitors
+    /// of public albums only get the images.
+    /// </summary>
+    public static bool CanSeeMemberContent(ICurrentUserService currentUser) =>
+        currentUser.HasPermission(BluePermission.GalleryView) ||
+        currentUser.HasPermission(BluePermission.GalleryModerate) ||
+        currentUser.HasPermission(BluePermission.GalleryManage);
 }

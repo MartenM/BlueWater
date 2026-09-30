@@ -48,6 +48,11 @@
 									version={photo.thumbnailVersion}
 									class="aspect-square w-full rounded-md object-cover group-hover:opacity-90"
 								/>
+								{#if photo.approvedTitle}
+									<span class="mt-1 block truncate text-xs text-gray-700"
+										>{photo.approvedTitle}</span
+									>
+								{/if}
 								<span class="mt-1 flex items-center gap-1 text-xs text-gray-500">
 									<Eye class="size-3" aria-hidden="true" />
 									<span class="sr-only">Bekeken:</span>

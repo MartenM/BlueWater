@@ -1,6 +1,7 @@
 using Bluewater.Api.Authorization;
 using Bluewater.Core.Dto.Common;
 using Bluewater.Core.Dto.Gallery;
+using Bluewater.Core.Dto.Profile;
 using Bluewater.Core.Services.Abstractions;
 using Bluewater.Domain.Models.Groups;
 using Microsoft.AspNetCore.Mvc;
@@ -22,12 +23,21 @@ public class GalleryController : ControllerBase
     private readonly IGalleryAlbumService _albumService;
     private readonly IGalleryPhotoService _photoService;
     private readonly IGallerySettingsService _settingsService;
+    private readonly IPhotoTagService _tagService;
+    private readonly IPhotoTitleService _titleService;
 
-    public GalleryController(IGalleryAlbumService albumService, IGalleryPhotoService photoService, IGallerySettingsService settingsService)
+    public GalleryController(
+        IGalleryAlbumService albumService,
+        IGalleryPhotoService photoService,
+        IGallerySettingsService settingsService,
+        IPhotoTagService tagService,
+        IPhotoTitleService titleService)
     {
         _albumService = albumService;
         _photoService = photoService;
         _settingsService = settingsService;
+        _tagService = tagService;
+        _titleService = titleService;
     }
 
     /// <summary>Lists the albums visible to the caller, most recent first.</summary>
@@ -114,6 +124,51 @@ public class GalleryController : ControllerBase
     public Task DeletePhoto(Guid id)
     {
         return _photoService.DeleteAsync(id);
+    }
+
+    /// <summary>Tags a member (or yourself) in a photo. The tag stays pending until a moderator approves it.</summary>
+    [BlueAuthorize(BluePermission.GalleryTag)]
+    [HttpPost("photos/{id:guid}/tags")]
+    [EndpointName("TagPhoto")]
+    public Task TagPhoto(Guid id, TagPhotoRequest request)
+    {
+        return _tagService.TagAsync(id, request);
+    }
+
+    /// <summary>Removes your own tag from a photo.</summary>
+    [BlueAuthorize(BluePermission.GalleryTag)]
+    [HttpDelete("photos/{id:guid}/tags/me")]
+    [EndpointName("RemoveOwnPhotoTag")]
+    public Task RemoveOwnTag(Guid id)
+    {
+        return _tagService.RemoveOwnTagAsync(id);
+    }
+
+    /// <summary>Removes any member's tag from a photo.</summary>
+    [BlueAuthorize(BluePermission.GalleryModerate)]
+    [HttpDelete("photos/{id:guid}/tags/{userId:guid}")]
+    [EndpointName("RemovePhotoTag")]
+    public Task RemoveTag(Guid id, Guid userId)
+    {
+        return _tagService.RemoveTagAsync(id, userId);
+    }
+
+    /// <summary>Proposes a title for a photo. It stays pending until a moderator approves it.</summary>
+    [BlueAuthorize(BluePermission.GalleryTag)]
+    [HttpPost("photos/{id:guid}/titles")]
+    [EndpointName("ProposePhotoTitle")]
+    public Task ProposeTitle(Guid id, ProposePhotoTitleRequest request)
+    {
+        return _titleService.ProposeAsync(id, request);
+    }
+
+    /// <summary>Searches active members to tag in a photo.</summary>
+    [BlueAuthorize(BluePermission.GalleryTag)]
+    [HttpGet("members")]
+    [EndpointName("SearchGalleryMembers")]
+    public Task<List<ActiveMemberDto>> SearchMembers(string? search)
+    {
+        return _tagService.SearchMembersAsync(search);
     }
 
     /// <summary>Streams a photo's square thumbnail, e.g. for use as an &lt;img src&gt;.</summary>

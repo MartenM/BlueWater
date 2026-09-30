@@ -7,7 +7,11 @@ export const load: PageServerLoad = async ({ params, fetch, cookies }) => {
 
 	try {
 		const photo = await client.photosGET(params.id);
-		return { photo: { ...photo }, notFound: false, error: false };
+		return {
+			photo: { ...photo, tags: photo.tags.map((tag) => ({ ...tag })) },
+			notFound: false,
+			error: false
+		};
 	} catch (e) {
 		return { photo: null, notFound: isNotFound(e), error: true };
 	}

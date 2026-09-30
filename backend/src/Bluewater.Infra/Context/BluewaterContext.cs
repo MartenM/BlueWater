@@ -75,6 +75,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
     public DbSet<MailingRecipientLink> MailingRecipientLinks => Set<MailingRecipientLink>();
     public DbSet<PhotoAlbum> PhotoAlbums => Set<PhotoAlbum>();
     public DbSet<Photo> Photos => Set<Photo>();
+    public DbSet<PhotoTag> PhotoTags => Set<PhotoTag>();
+    public DbSet<PhotoTitle> PhotoTitles => Set<PhotoTitle>();
 
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -683,6 +685,44 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        builder.Entity<PhotoTag>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Status).HasConversion<string>();
+
+            e.HasIndex(x => new { x.PhotoId, x.Status });
+            e.HasIndex(x => new { x.UserId, x.Status });
+
+            e.HasOne(x => x.Photo)
+                .WithMany(x => x.Tags)
+                .HasForeignKey(x => x.PhotoId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PhotoTitle>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Status).HasConversion<string>();
+
+            e.Property(x => x.Text)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            e.HasIndex(x => new { x.PhotoId, x.Status });
+
+            e.HasOne(x => x.Photo)
+                .WithMany(x => x.Titles)
+                .HasForeignKey(x => x.PhotoId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             if (typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
@@ -696,6 +736,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
         // Configured after the IAuditable loop above: an unnamed HasQueryFilter replaces the previous one,
         // so setting it earlier would be overwritten by the plain DeletedAt filter.
         builder.Entity<Photo>().HasQueryFilter(x => x.DeletedAt == null && x.Album.DeletedAt == null);
+        builder.Entity<PhotoTag>().HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
+        builder.Entity<PhotoTitle>().HasQueryFilter(x => x.DeletedAt == null && x.Photo.DeletedAt == null && x.Photo.Album.DeletedAt == null);
     }
 
     private static readonly MethodInfo ApplySoftDeleteFilterMethod =
