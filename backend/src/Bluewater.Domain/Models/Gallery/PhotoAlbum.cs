@@ -1,4 +1,5 @@
 using Bluewater.Domain.Auditing;
+using Bluewater.Domain.Models.Agenda;
 
 namespace Bluewater.Domain.Models.Gallery;
 
@@ -15,6 +16,10 @@ public class PhotoAlbum : IAuditable
 
     /// <summary>True when the album is visible to anonymous visitors; members-only otherwise.</summary>
     public bool IsPublic { get; set; }
+
+    /// <summary>Optional agenda item (event) this album belongs to.</summary>
+    public Guid? AgendaItemId { get; set; }
+    public AgendaItem? AgendaItem { get; set; }
 
     public ICollection<Photo> Photos { get; set; } = new List<Photo>();
 

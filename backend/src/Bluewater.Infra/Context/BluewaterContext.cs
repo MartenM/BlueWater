@@ -654,6 +654,11 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                 .HasMaxLength(200);
 
             e.HasIndex(x => new { x.IsPublished, x.Date });
+
+            e.HasOne(x => x.AgendaItem)
+                .WithMany()
+                .HasForeignKey(x => x.AgendaItemId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<Photo>(e =>

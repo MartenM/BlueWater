@@ -2,6 +2,7 @@ using Bluewater.Core.Dto.Gallery;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
 using Bluewater.Core.Services.Gallery;
+using Bluewater.Domain.Models.Agenda;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Tests.TestSupport;
@@ -193,6 +194,85 @@ public class GalleryAlbumServiceTests : SqliteServiceTestBase
         (await Db.Photos.AsNoTracking().Where(x => x.AlbumId == album.Id).Select(x => x.Status).ToListAsync())
             .ShouldAllBe(x => x == PhotoStatus.Processing);
         BackgroundJobClient.EnqueuedJobs.Count(x => x.Type == typeof(PhotoProcessingJob)).ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task ListAsync_FiltersByAgendaItem_AndStillAppliesVisibility()
+    {
+        var agendaItem = await CreateAgendaItemAsync("Regatta");
+        var linkedPublic = await CreateAlbumAsync("linked public", isPublished: true, isPublic: true);
+        var linkedPrivate = await CreateAlbumAsync("linked private", isPublished: true, isPublic: false);
+        await CreateAlbumAsync("unlinked", isPublished: true, isPublic: true);
+        linkedPublic.AgendaItemId = agendaItem.Id;
+        linkedPrivate.AgendaItemId = agendaItem.Id;
+        await Db.SaveChangesAsync();
+
+        var anonymous = await _sut.ListAsync(1, 20, agendaItem.Id);
+        anonymous.Items.Select(x => x.Title).ShouldBe(["linked public"]);
+        anonymous.Items.Single().AgendaItemId.ShouldBe(agendaItem.Id);
+        anonymous.Items.Single().AgendaItemTitle.ShouldBe("Regatta");
+
+        CurrentUserPermissions.Add(BluePermission.GalleryView);
+        var member = await _sut.ListAsync(1, 20, agendaItem.Id);
+        member.Items.Select(x => x.Title).OrderBy(x => x).ShouldBe(["linked private", "linked public"]);
+    }
+
+    [Fact]
+    public async Task CreateAsync_LinksAgendaItem_AndGetAsyncReturnsIt()
+    {
+        CurrentUserPermissions.Add(BluePermission.GalleryManage);
+        var agendaItem = await CreateAgendaItemAsync("Regatta");
+
+        var created = await _sut.CreateAsync(new UpsertAlbumRequest("Album", null, false, agendaItem.Id));
+
+        created.AgendaItemId.ShouldBe(agendaItem.Id);
+        created.AgendaItemTitle.ShouldBe("Regatta");
+        created.AgendaItemDate.ShouldBe(agendaItem.Date);
+        (await Db.PhotoAlbums.SingleAsync(x => x.Id == created.Id)).AgendaItemId.ShouldBe(agendaItem.Id);
+    }
+
+    [Fact]
+    public async Task CreateAsync_Throws_WhenAgendaItemDoesNotExist()
+    {
+        await Should.ThrowAsync<ValidationException>(() =>
+            _sut.CreateAsync(new UpsertAlbumRequest("Album", null, false, Guid.NewGuid())));
+    }
+
+    [Fact]
+    public async Task CreateAsync_Throws_WhenAgendaItemIsSoftDeleted()
+    {
+        var agendaItem = await CreateAgendaItemAsync("Deleted");
+        Db.AgendaItems.Remove(agendaItem);
+        await Db.SaveChangesAsync();
+
+        await Should.ThrowAsync<ValidationException>(() =>
+            _sut.CreateAsync(new UpsertAlbumRequest("Album", null, false, agendaItem.Id)));
+    }
+
+    [Fact]
+    public async Task SoftDeletedAgendaItem_IsTreatedAsNoLink()
+    {
+        CurrentUserPermissions.Add(BluePermission.GalleryManage);
+        var agendaItem = await CreateAgendaItemAsync("Regatta");
+        var album = await _sut.CreateAsync(new UpsertAlbumRequest("Album", null, false, agendaItem.Id));
+        Db.AgendaItems.Remove(agendaItem);
+        await Db.SaveChangesAsync();
+
+        var summary = (await _sut.ListAsync(1, 20)).Items.Single();
+        summary.AgendaItemId.ShouldBeNull();
+        summary.AgendaItemTitle.ShouldBeNull();
+
+        var dto = await _sut.GetAsync(album.Id);
+        dto.AgendaItemId.ShouldBeNull();
+        dto.AgendaItemTitle.ShouldBeNull();
+    }
+
+    private async Task<AgendaItem> CreateAgendaItemAsync(string title)
+    {
+        var item = new AgendaItem { Id = Guid.NewGuid(), Date = new DateOnly(2026, 6, 1), Title = title, Description = "Description" };
+        Db.AgendaItems.Add(item);
+        await Db.SaveChangesAsync();
+        return item;
     }
 
     private async Task<PhotoAlbum> CreateAlbumAsync(string title, bool isPublished, bool isPublic, DateOnly? date = null)

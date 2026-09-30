@@ -34,6 +34,15 @@
 			{album.photos.length}
 			{album.photos.length === 1 ? 'foto' : "foto's"}
 		</p>
+		{#if album.agendaItemId && album.agendaItemTitle}
+			<p class="mt-1 text-sm text-gray-600">
+				Bij agenda-item:
+				<a
+					href={resolve('/agenda/[id]', { id: album.agendaItemId })}
+					class="font-medium text-primary-hover hover:underline">{album.agendaItemTitle}</a
+				>
+			</p>
+		{/if}
 
 		{#if album.photos.length === 0}
 			<p class="mt-6 text-sm text-gray-600">Dit album bevat nog geen foto's.</p>

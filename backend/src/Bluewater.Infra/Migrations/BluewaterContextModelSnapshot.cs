@@ -778,6 +778,9 @@ namespace Bluewater.Infra.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AgendaItemId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -811,6 +814,8 @@ namespace Bluewater.Infra.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AgendaItemId");
 
                     b.HasIndex("IsPublished", "Date");
 
@@ -2361,6 +2366,16 @@ namespace Bluewater.Infra.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Album");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Gallery.PhotoAlbum", b =>
+                {
+                    b.HasOne("Bluewater.Domain.Models.Agenda.AgendaItem", "AgendaItem")
+                        .WithMany()
+                        .HasForeignKey("AgendaItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AgendaItem");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Gallery.PhotoTag", b =>

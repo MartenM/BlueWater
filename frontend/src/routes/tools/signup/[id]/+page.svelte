@@ -9,6 +9,7 @@
 		ConfirmDialog,
 		HasPermission,
 		ClusterPicker,
+		Tabs,
 		breadcrumbs
 	} from '$lib';
 	import {
@@ -326,24 +327,14 @@
 			</HasPermission>
 		</div>
 
-		<!-- Tabs -->
-		<div class="border-b border-gray-200">
-			<nav class="-mb-px flex gap-6">
-				{#each [['settings', 'Instellingen'], ['fields', 'Velden'], ['responses', 'Aanmeldingen']] as const as [tab, label] (tab)}
-					<button
-						class="py-2 text-sm font-medium border-b-2 {activeTab === tab
-							? 'border-blue-600 text-blue-600'
-							: 'border-transparent text-gray-500 hover:text-gray-700'}"
-						onclick={() => (activeTab = tab)}
-					>
-						{label}
-						{#if tab === 'responses'}
-							({detail.responses?.length ?? 0})
-						{/if}
-					</button>
-				{/each}
-			</nav>
-		</div>
+		<Tabs
+			tabs={[
+				{ id: 'settings', label: 'Instellingen' },
+				{ id: 'fields', label: 'Velden' },
+				{ id: 'responses', label: 'Aanmeldingen', count: detail.responses?.length ?? 0 }
+			]}
+			bind:active={activeTab}
+		/>
 
 		<!-- Settings tab -->
 		{#if activeTab === 'settings'}

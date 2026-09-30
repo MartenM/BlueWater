@@ -21,7 +21,7 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
 		pushState(`?page=${next}`, {});
 		apiClient
-			.albumsGET(next, ALBUM_PAGE_SIZE)
+			.albumsGET(next, ALBUM_PAGE_SIZE, undefined)
 			.then((result) => {
 				items = result.items;
 				totalCount = result.totalCount;

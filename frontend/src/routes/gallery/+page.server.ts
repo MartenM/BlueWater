@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
 	const client = serverApiClient(cookies, fetch);
 
 	try {
-		const result = await client.albumsGET(page, ALBUM_PAGE_SIZE);
+		const result = await client.albumsGET(page, ALBUM_PAGE_SIZE, undefined);
 		return {
 			page,
 			items: result.items.map((item) => ({ ...item })),

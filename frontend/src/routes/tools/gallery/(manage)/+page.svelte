@@ -17,7 +17,7 @@
 	async function load() {
 		loading = true;
 		try {
-			const result = await apiClient.albumsGET(page, pageSize);
+			const result = await apiClient.albumsGET(page, pageSize, undefined);
 			items = result.items ?? [];
 			totalCount = result.totalCount;
 			error = false;

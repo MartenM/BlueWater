@@ -1300,6 +1300,82 @@ export class Client {
     }
 
     /**
+     * @param term (optional) 
+     * @param count (optional) 
+     * @return OK
+     */
+    searchAgendaItems(term: string | undefined, count: number | undefined): Promise<AgendaItemDto[]> {
+        let url_ = this.baseUrl + "/api/Agenda/search?";
+        if (term === null)
+            throw new globalThis.Error("The parameter 'term' cannot be null.");
+        else if (term !== undefined)
+            url_ += "term=" + encodeURIComponent("" + term) + "&";
+        if (count === null)
+            throw new globalThis.Error("The parameter 'count' cannot be null.");
+        else if (count !== undefined)
+            url_ += "count=" + encodeURIComponent("" + count) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSearchAgendaItems(_response);
+        });
+    }
+
+    protected processSearchAgendaItems(response: Response): Promise<AgendaItemDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(AgendaItemDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<AgendaItemDto[]>(null as any);
+    }
+
+    /**
      * @return OK
      */
     agendaGET2(id: string): Promise<AgendaItemDto> {
@@ -3838,9 +3914,10 @@ export class Client {
     /**
      * @param page (optional) 
      * @param pageSize (optional) 
+     * @param agendaItemId (optional) 
      * @return OK
      */
-    albumsGET(page: number | undefined, pageSize: number | undefined): Promise<PagedResultOfAlbumSummaryDto> {
+    albumsGET(page: number | undefined, pageSize: number | undefined, agendaItemId: string | undefined): Promise<PagedResultOfAlbumSummaryDto> {
         let url_ = this.baseUrl + "/api/Gallery/albums?";
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
@@ -3850,6 +3927,10 @@ export class Client {
             throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
         else if (pageSize !== undefined)
             url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        if (agendaItemId === null)
+            throw new globalThis.Error("The parameter 'agendaItemId' cannot be null.");
+        else if (agendaItemId !== undefined)
+            url_ += "agendaItemId=" + encodeURIComponent("" + agendaItemId) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -4829,6 +4910,140 @@ export class Client {
             });
         }
         return Promise.resolve<ActiveMemberDto[]>(null as any);
+    }
+
+    /**
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    getUserPhotos(userId: string, page: number | undefined, pageSize: number | undefined): Promise<UserPhotosDto> {
+        let url_ = this.baseUrl + "/api/Gallery/users/{userId}/photos?";
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetUserPhotos(_response);
+        });
+    }
+
+    protected processGetUserPhotos(response: Response): Promise<UserPhotosDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UserPhotosDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<UserPhotosDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getRandomUserPhoto(userId: string): Promise<RandomUserPhotoDto> {
+        let url_ = this.baseUrl + "/api/Gallery/users/{userId}/photos/random";
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetRandomUserPhoto(_response);
+        });
+    }
+
+    protected processGetRandomUserPhoto(response: Response): Promise<RandomUserPhotoDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = RandomUserPhotoDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<RandomUserPhotoDto>(null as any);
     }
 
     /**
@@ -13639,6 +13854,9 @@ export class AlbumDto implements IAlbumDto {
     date!: Date | undefined;
     isPublished!: boolean;
     isPublic!: boolean;
+    agendaItemId!: string | undefined;
+    agendaItemTitle!: string | undefined;
+    agendaItemDate!: Date | undefined;
     photos!: AlbumPhotoDto[];
 
     [key: string]: any;
@@ -13666,6 +13884,9 @@ export class AlbumDto implements IAlbumDto {
             this.date = _data["date"] ? new Date(_data["date"].toString()) : undefined as any;
             this.isPublished = _data["isPublished"];
             this.isPublic = _data["isPublic"];
+            this.agendaItemId = _data["agendaItemId"];
+            this.agendaItemTitle = _data["agendaItemTitle"];
+            this.agendaItemDate = _data["agendaItemDate"] ? new Date(_data["agendaItemDate"].toString()) : undefined as any;
             if (Array.isArray(_data["photos"])) {
                 this.photos = [] as any;
                 for (let item of _data["photos"])
@@ -13692,6 +13913,9 @@ export class AlbumDto implements IAlbumDto {
         data["date"] = this.date ? formatDate(this.date) : undefined as any;
         data["isPublished"] = this.isPublished;
         data["isPublic"] = this.isPublic;
+        data["agendaItemId"] = this.agendaItemId;
+        data["agendaItemTitle"] = this.agendaItemTitle;
+        data["agendaItemDate"] = this.agendaItemDate ? formatDate(this.agendaItemDate) : undefined as any;
         if (Array.isArray(this.photos)) {
             data["photos"] = [];
             for (let item of this.photos)
@@ -13707,6 +13931,9 @@ export interface IAlbumDto {
     date: Date | undefined;
     isPublished: boolean;
     isPublic: boolean;
+    agendaItemId: string | undefined;
+    agendaItemTitle: string | undefined;
+    agendaItemDate: Date | undefined;
     photos: AlbumPhotoDto[];
 
     [key: string]: any;
@@ -13797,6 +14024,8 @@ export class AlbumSummaryDto implements IAlbumSummaryDto {
     coverThumbnailVersion!: string | undefined;
     isPublished!: boolean;
     isPublic!: boolean;
+    agendaItemId!: string | undefined;
+    agendaItemTitle!: string | undefined;
 
     [key: string]: any;
 
@@ -13823,6 +14052,8 @@ export class AlbumSummaryDto implements IAlbumSummaryDto {
             this.coverThumbnailVersion = _data["coverThumbnailVersion"];
             this.isPublished = _data["isPublished"];
             this.isPublic = _data["isPublic"];
+            this.agendaItemId = _data["agendaItemId"];
+            this.agendaItemTitle = _data["agendaItemTitle"];
         }
     }
 
@@ -13847,6 +14078,8 @@ export class AlbumSummaryDto implements IAlbumSummaryDto {
         data["coverThumbnailVersion"] = this.coverThumbnailVersion;
         data["isPublished"] = this.isPublished;
         data["isPublic"] = this.isPublic;
+        data["agendaItemId"] = this.agendaItemId;
+        data["agendaItemTitle"] = this.agendaItemTitle;
         return data;
     }
 }
@@ -13860,6 +14093,8 @@ export interface IAlbumSummaryDto {
     coverThumbnailVersion: string | undefined;
     isPublished: boolean;
     isPublic: boolean;
+    agendaItemId: string | undefined;
+    agendaItemTitle: string | undefined;
 
     [key: string]: any;
 }
@@ -18352,6 +18587,77 @@ export interface IPagedResultOfOutingListItemDto {
     [key: string]: any;
 }
 
+export class PagedResultOfPhotoSummaryDto implements IPagedResultOfPhotoSummaryDto {
+    items!: PhotoSummaryDto[];
+    page!: number;
+    pageSize!: number;
+    totalCount!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IPagedResultOfPhotoSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(PhotoSummaryDto.fromJS(item));
+            }
+            this.page = _data["page"];
+            this.pageSize = _data["pageSize"];
+            this.totalCount = _data["totalCount"];
+        }
+    }
+
+    static fromJS(data: any): PagedResultOfPhotoSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PagedResultOfPhotoSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["page"] = this.page;
+        data["pageSize"] = this.pageSize;
+        data["totalCount"] = this.totalCount;
+        return data;
+    }
+}
+
+export interface IPagedResultOfPhotoSummaryDto {
+    items: PhotoSummaryDto[];
+    page: number;
+    pageSize: number;
+    totalCount: number;
+
+    [key: string]: any;
+}
+
 export class PagedResultOfUserDto implements IPagedResultOfUserDto {
     items!: UserDto[];
     page!: number;
@@ -18806,6 +19112,74 @@ export enum PhotoStatus {
     Failed = "Failed",
 }
 
+export class PhotoSummaryDto implements IPhotoSummaryDto {
+    id!: string;
+    albumId!: string;
+    albumTitle!: string;
+    thumbnailVersion!: string | undefined;
+    approvedTitle!: string | undefined;
+    takenAt!: Date | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IPhotoSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.albumId = _data["albumId"];
+            this.albumTitle = _data["albumTitle"];
+            this.thumbnailVersion = _data["thumbnailVersion"];
+            this.approvedTitle = _data["approvedTitle"];
+            this.takenAt = _data["takenAt"] ? new Date(_data["takenAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PhotoSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PhotoSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["albumId"] = this.albumId;
+        data["albumTitle"] = this.albumTitle;
+        data["thumbnailVersion"] = this.thumbnailVersion;
+        data["approvedTitle"] = this.approvedTitle;
+        data["takenAt"] = this.takenAt ? this.takenAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPhotoSummaryDto {
+    id: string;
+    albumId: string;
+    albumTitle: string;
+    thumbnailVersion: string | undefined;
+    approvedTitle: string | undefined;
+    takenAt: Date | undefined;
+
+    [key: string]: any;
+}
+
 export class ProblemDetails implements IProblemDetails {
     type?: string | undefined;
     title?: string | undefined;
@@ -18914,6 +19288,54 @@ export class ProposePhotoTitleRequest implements IProposePhotoTitleRequest {
 
 export interface IProposePhotoTitleRequest {
     text: string;
+
+    [key: string]: any;
+}
+
+export class RandomUserPhotoDto implements IRandomUserPhotoDto {
+    photo!: PhotoSummaryDto | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IRandomUserPhotoDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.photo = _data["photo"] ? PhotoSummaryDto.fromJS(_data["photo"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): RandomUserPhotoDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new RandomUserPhotoDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["photo"] = this.photo ? this.photo.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface IRandomUserPhotoDto {
+    photo: PhotoSummaryDto | undefined;
 
     [key: string]: any;
 }
@@ -20663,6 +21085,7 @@ export class UpsertAlbumRequest implements IUpsertAlbumRequest {
     title!: string;
     date!: Date | undefined;
     isPublic!: boolean;
+    agendaItemId?: string | undefined;
 
     [key: string]: any;
 
@@ -20684,6 +21107,7 @@ export class UpsertAlbumRequest implements IUpsertAlbumRequest {
             this.title = _data["title"];
             this.date = _data["date"] ? new Date(_data["date"].toString()) : undefined as any;
             this.isPublic = _data["isPublic"];
+            this.agendaItemId = _data["agendaItemId"];
         }
     }
 
@@ -20703,6 +21127,7 @@ export class UpsertAlbumRequest implements IUpsertAlbumRequest {
         data["title"] = this.title;
         data["date"] = this.date ? formatDate(this.date) : undefined as any;
         data["isPublic"] = this.isPublic;
+        data["agendaItemId"] = this.agendaItemId;
         return data;
     }
 }
@@ -20711,6 +21136,7 @@ export interface IUpsertAlbumRequest {
     title: string;
     date: Date | undefined;
     isPublic: boolean;
+    agendaItemId?: string | undefined;
 
     [key: string]: any;
 }
@@ -22532,6 +22958,65 @@ export class UserGroupPermissionDto implements IUserGroupPermissionDto {
 export interface IUserGroupPermissionDto {
     permission: BluePermission;
     userGroupCategoryRoleId: string | undefined;
+
+    [key: string]: any;
+}
+
+export class UserPhotosDto implements IUserPhotosDto {
+    photos!: PagedResultOfPhotoSummaryDto;
+    totalPhotos!: number;
+    coAppearingPeopleCount!: number;
+
+    [key: string]: any;
+
+    constructor(data?: IUserPhotosDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.photos = new PagedResultOfPhotoSummaryDto();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.photos = _data["photos"] ? PagedResultOfPhotoSummaryDto.fromJS(_data["photos"]) : new PagedResultOfPhotoSummaryDto();
+            this.totalPhotos = _data["totalPhotos"];
+            this.coAppearingPeopleCount = _data["coAppearingPeopleCount"];
+        }
+    }
+
+    static fromJS(data: any): UserPhotosDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UserPhotosDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["photos"] = this.photos ? this.photos.toJSON() : undefined as any;
+        data["totalPhotos"] = this.totalPhotos;
+        data["coAppearingPeopleCount"] = this.coAppearingPeopleCount;
+        return data;
+    }
+}
+
+export interface IUserPhotosDto {
+    photos: PagedResultOfPhotoSummaryDto;
+    totalPhotos: number;
+    coAppearingPeopleCount: number;
 
     [key: string]: any;
 }

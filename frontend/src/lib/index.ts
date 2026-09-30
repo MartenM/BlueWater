@@ -34,6 +34,7 @@ export { default as AvailabilityTimeline } from './components/AvailabilityTimeli
 export { default as MaterialReservationTimeline } from './components/MaterialReservationTimeline.svelte';
 export { default as OutingTimelineOverlay } from './components/OutingTimelineOverlay.svelte';
 export { default as MemberPicker } from './components/MemberPicker.svelte';
+export { default as AgendaItemPicker } from './components/AgendaItemPicker.svelte';
 export { default as ClusterPicker } from './components/ClusterPicker.svelte';
 export { default as GroupForm } from './components/GroupForm.svelte';
 export { default as InstanceMemberManager } from './components/InstanceMemberManager.svelte';
@@ -46,6 +47,7 @@ export { default as Button } from './components/common/Button.svelte';
 export { default as Modal } from './components/common/Modal.svelte';
 export { default as ConfirmDialog } from './components/common/ConfirmDialog.svelte';
 export { default as DataTable } from './components/common/DataTable.svelte';
+export { default as Tabs } from './components/common/Tabs.svelte';
 export { default as PhotoImage } from './components/gallery/PhotoImage.svelte';
 export { default as AlbumCard } from './components/gallery/AlbumCard.svelte';
 export { default as GalleryNotFound } from './components/gallery/GalleryNotFound.svelte';

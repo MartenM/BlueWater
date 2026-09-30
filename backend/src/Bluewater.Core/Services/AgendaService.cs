@@ -64,6 +64,24 @@ public class AgendaService : IAgendaService
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<AgendaItemDto>> SearchAsync(string? term, int count)
+    {
+        count = Math.Clamp(count, 1, 50);
+
+        var query = _db.AgendaItems.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            var lowered = term.Trim().ToLower();
+            query = query.Where(x => x.Title.ToLower().Contains(lowered));
+        }
+
+        return await query
+            .OrderByDescending(x => x.Date).ThenByDescending(x => x.Time)
+            .Take(count)
+            .Select(ProjectToDto)
+            .ToListAsync();
+    }
+
     public async Task<AgendaItemDto> GetAsync(Guid id)
     {
         return await _db.AgendaItems

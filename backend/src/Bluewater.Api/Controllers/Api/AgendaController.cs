@@ -43,6 +43,14 @@ public class AgendaController : ControllerBase
         return _service.ListUpcomingAsync(count);
     }
 
+    /// <summary>Searches agenda items by title, most recent first (for pickers).</summary>
+    [HttpGet("search")]
+    [EndpointName("searchAgendaItems")]
+    public Task<IReadOnlyList<AgendaItemDto>> Search(string? term, int count = 10)
+    {
+        return _service.SearchAsync(term, count);
+    }
+
     /// <summary>Gets a single agenda item by id.</summary>
     [HttpGet("{id:guid}")]
     public Task<AgendaItemDto> Get(Guid id)

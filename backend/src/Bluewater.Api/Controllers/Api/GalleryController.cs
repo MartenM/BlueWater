@@ -25,26 +25,29 @@ public class GalleryController : ControllerBase
     private readonly IGallerySettingsService _settingsService;
     private readonly IPhotoTagService _tagService;
     private readonly IPhotoTitleService _titleService;
+    private readonly IUserPhotoFeedService _userPhotoFeedService;
 
     public GalleryController(
         IGalleryAlbumService albumService,
         IGalleryPhotoService photoService,
         IGallerySettingsService settingsService,
         IPhotoTagService tagService,
-        IPhotoTitleService titleService)
+        IPhotoTitleService titleService,
+        IUserPhotoFeedService userPhotoFeedService)
     {
         _albumService = albumService;
         _photoService = photoService;
         _settingsService = settingsService;
         _tagService = tagService;
         _titleService = titleService;
+        _userPhotoFeedService = userPhotoFeedService;
     }
 
     /// <summary>Lists the albums visible to the caller, most recent first.</summary>
     [HttpGet("albums")]
-    public Task<PagedResult<AlbumSummaryDto>> ListAlbums(int page = 1, int pageSize = 20)
+    public Task<PagedResult<AlbumSummaryDto>> ListAlbums(int page = 1, int pageSize = 20, Guid? agendaItemId = null)
     {
-        return _albumService.ListAsync(page, pageSize);
+        return _albumService.ListAsync(page, pageSize, agendaItemId);
     }
 
     /// <summary>Gets an album with its photos. Unprocessed photos are only included for managers.</summary>
@@ -169,6 +172,24 @@ public class GalleryController : ControllerBase
     public Task<List<ActiveMemberDto>> SearchMembers(string? search)
     {
         return _tagService.SearchMembersAsync(search);
+    }
+
+    /// <summary>Lists the photos a member is (approved-)tagged in, as visible to the caller.</summary>
+    [BlueAuthorize(BluePermission.GalleryView, BluePermission.GalleryModerate, BluePermission.GalleryManage)]
+    [HttpGet("users/{userId:guid}/photos")]
+    [EndpointName("GetUserPhotos")]
+    public Task<UserPhotosDto> GetUserPhotos(Guid userId, int page = 1, int pageSize = 20)
+    {
+        return _userPhotoFeedService.GetAsync(userId, page, pageSize);
+    }
+
+    /// <summary>Gets one random photo a member is tagged in, for the profile teaser.</summary>
+    [BlueAuthorize(BluePermission.GalleryView, BluePermission.GalleryModerate, BluePermission.GalleryManage)]
+    [HttpGet("users/{userId:guid}/photos/random")]
+    [EndpointName("GetRandomUserPhoto")]
+    public Task<RandomUserPhotoDto> GetRandomUserPhoto(Guid userId)
+    {
+        return _userPhotoFeedService.GetRandomAsync(userId);
     }
 
     /// <summary>Streams a photo's square thumbnail, e.g. for use as an &lt;img src&gt;.</summary>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
@@ -7,6 +7,8 @@
 	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs } from '$lib';
 	import { AlertLevel } from '$lib/alert';
 	import { BluePermission } from '$lib/api/apiClient';
+	import type { AlbumSummaryDto } from '$lib/api/apiClient';
+	import AlbumCard from '$lib/components/gallery/AlbumCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -23,6 +25,18 @@
 	let deleteError = $state<string | null>(null);
 	let deleting = $state(false);
 	let deleteDialog = $state<HTMLDialogElement>();
+	let albums = $state<AlbumSummaryDto[]>([]);
+
+	// Loaded client-side: the album list depends on the viewer's gallery rights (cookie), and a failure
+	// here shouldn't break the agenda item itself - the section just stays hidden.
+	onMount(async () => {
+		if (!item) return;
+		try {
+			albums = (await apiClient.albumsGET(1, 12, item.id)).items;
+		} catch {
+			albums = [];
+		}
+	});
 
 	function formatTime(time: string): string {
 		const [hours, minutes] = time.split(':');
@@ -76,6 +90,17 @@
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- description is rendered Markdown, sanitized in $lib/markdown -->
 			{@html renderMarkdown(item.description)}
 		</div>
+
+		{#if albums.length > 0}
+			<section class="mt-8" aria-labelledby="agenda-photos-heading">
+				<h2 id="agenda-photos-heading" class="text-lg font-semibold text-gray-900">Foto's</h2>
+				<ul class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+					{#each albums as album (album.id)}
+						<li><AlbumCard {album} /></li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<HasPermission permission={BluePermission.AgendaModify}>
 			<div class="mt-8 flex gap-3 border-t border-gray-200 pt-6">

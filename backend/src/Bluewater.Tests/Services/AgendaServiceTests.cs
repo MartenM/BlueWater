@@ -249,6 +249,39 @@ public class AgendaServiceTests : SqliteServiceTestBase
         await Should.ThrowAsync<BlueNotFoundException>(() => _sut.DeleteAsync(Guid.NewGuid()));
     }
 
+    [Fact]
+    public async Task SearchAsync_MatchesTitleCaseInsensitively_MostRecentFirst()
+    {
+        var older = await AddItemAsync("Regatta Amsterdam", date: new DateOnly(2025, 5, 1));
+        var newer = await AddItemAsync("Grote REGATTA", date: new DateOnly(2026, 5, 1));
+        await AddItemAsync("Borrel", date: new DateOnly(2026, 6, 1));
+
+        var result = await _sut.SearchAsync("regatta", 10);
+
+        result.Select(x => x.Id).ShouldBe([newer.Id, older.Id]);
+    }
+
+    [Fact]
+    public async Task SearchAsync_WithoutTerm_ReturnsMostRecent_LimitedToCount()
+    {
+        await AddItemAsync("A", date: new DateOnly(2026, 1, 1));
+        var b = await AddItemAsync("B", date: new DateOnly(2026, 2, 1));
+        var c = await AddItemAsync("C", date: new DateOnly(2026, 3, 1));
+
+        var result = await _sut.SearchAsync(null, 2);
+
+        result.Select(x => x.Id).ShouldBe([c.Id, b.Id]);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ExcludesSoftDeletedItems()
+    {
+        var item = await AddItemAsync("Regatta");
+        await _sut.DeleteAsync(item.Id);
+
+        (await _sut.SearchAsync("regatta", 10)).ShouldBeEmpty();
+    }
+
     private async Task<AgendaItem> AddItemAsync(
         string title, DateOnly? date = null, DateOnly? endDate = null)
     {

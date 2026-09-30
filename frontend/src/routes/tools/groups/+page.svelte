@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { Button, HasPermission, Modal, Spinner, breadcrumbs } from '$lib';
+	import { Button, HasPermission, Modal, Spinner, Tabs, breadcrumbs } from '$lib';
 	import {
 		BluePermission,
 		type SeasonDto,
@@ -105,25 +105,14 @@
 	{/if}
 </div>
 
-<div class="mt-4 flex gap-4 border-b border-gray-200">
-	<button
-		type="button"
-		onclick={() => (activeTab = 'groups')}
-		class="-mb-px border-b-2 px-1 py-2 text-sm font-medium {activeTab === 'groups'
-			? 'border-primary text-primary-hover'
-			: 'border-transparent text-gray-500 hover:text-gray-700'}"
-	>
-		Groepen
-	</button>
-	<button
-		type="button"
-		onclick={() => (activeTab = 'categories')}
-		class="-mb-px border-b-2 px-1 py-2 text-sm font-medium {activeTab === 'categories'
-			? 'border-primary text-primary-hover'
-			: 'border-transparent text-gray-500 hover:text-gray-700'}"
-	>
-		Categorieën
-	</button>
+<div class="mt-4">
+	<Tabs
+		tabs={[
+			{ id: 'groups', label: 'Groepen' },
+			{ id: 'categories', label: 'Categorieën' }
+		]}
+		bind:active={activeTab}
+	/>
 </div>
 
 {#if loading}

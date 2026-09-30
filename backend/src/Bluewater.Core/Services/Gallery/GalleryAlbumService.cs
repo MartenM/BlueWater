@@ -26,12 +26,16 @@ public class GalleryAlbumService : IGalleryAlbumService
         _backgroundJobClient = backgroundJobClient;
     }
 
-    public async Task<PagedResult<AlbumSummaryDto>> ListAsync(int page, int pageSize)
+    public async Task<PagedResult<AlbumSummaryDto>> ListAsync(int page, int pageSize, Guid? agendaItemId = null)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         var query = _db.PhotoAlbums.VisibleAlbums(_currentUser);
+        if (agendaItemId is not null)
+        {
+            query = query.Where(x => x.AgendaItemId == agendaItemId);
+        }
 
         var totalCount = await query.CountAsync();
         var rows = await query
@@ -50,6 +54,10 @@ public class GalleryAlbumService : IGalleryAlbumService
                     .FirstOrDefault(),
                 x.IsPublished,
                 x.IsPublic,
+                // The AgendaItem navigation is null when the item is soft-deleted (query filter), so that
+                // is treated as "not linked" even though the FK column still holds its id.
+                AgendaItemId = x.AgendaItem != null ? x.AgendaItemId : null,
+                AgendaItemTitle = x.AgendaItem != null ? x.AgendaItem.Title : null,
                 x.CreatedAt
             })
             .OrderByDescending(x => x.Date)
@@ -74,7 +82,9 @@ public class GalleryAlbumService : IGalleryAlbumService
                 x.CoverPhotoId,
                 x.CoverPhotoId is { } coverId ? coverThumbnails.GetValueOrDefault(coverId) : null,
                 x.IsPublished,
-                x.IsPublic))
+                x.IsPublic,
+                x.AgendaItemId,
+                x.AgendaItemTitle))
             .ToList();
 
         return new PagedResult<AlbumSummaryDto>(items, page, pageSize, totalCount);
@@ -99,7 +109,8 @@ public class GalleryAlbumService : IGalleryAlbumService
             Id = Guid.NewGuid(),
             Title = request.Title,
             Date = request.Date,
-            IsPublic = request.IsPublic
+            IsPublic = request.IsPublic,
+            AgendaItemId = request.AgendaItemId
         };
 
         _db.PhotoAlbums.Add(album);
@@ -116,6 +127,7 @@ public class GalleryAlbumService : IGalleryAlbumService
         album.Title = request.Title;
         album.Date = request.Date;
         album.IsPublic = request.IsPublic;
+        album.AgendaItemId = request.AgendaItemId;
 
         await _db.SaveChangesAsync();
 
@@ -199,6 +211,22 @@ public class GalleryAlbumService : IGalleryAlbumService
             .Select(x => (DateOnly?)DateOnly.FromDateTime(x.TakenAt!.Value))
             .Min();
 
-        return new AlbumDto(album.Id, album.Title, date, album.IsPublished, album.IsPublic, photoDtos);
+        var agendaItem = album.AgendaItemId is { } agendaItemId
+            ? await _db.AgendaItems.AsNoTracking()
+                .Where(x => x.Id == agendaItemId)
+                .Select(x => new { x.Id, x.Title, x.Date })
+                .FirstOrDefaultAsync()
+            : null;
+
+        return new AlbumDto(
+            album.Id,
+            album.Title,
+            date,
+            album.IsPublished,
+            album.IsPublic,
+            agendaItem?.Id,
+            agendaItem?.Title,
+            agendaItem?.Date,
+            photoDtos);
     }
 }

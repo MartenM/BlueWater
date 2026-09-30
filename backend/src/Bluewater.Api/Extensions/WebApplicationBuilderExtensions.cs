@@ -172,6 +172,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IPhotoTagService, Bluewater.Core.Services.Gallery.PhotoTagService>();
         builder.Services.AddScoped<IPhotoTitleService, Bluewater.Core.Services.Gallery.PhotoTitleService>();
         builder.Services.AddScoped<IGalleryModerationService, Bluewater.Core.Services.Gallery.GalleryModerationService>();
+        builder.Services.AddScoped<IUserPhotoFeedService, Bluewater.Core.Services.Gallery.UserPhotoFeedService>();
         builder.Services.AddOptions<SignupOptions>()
             .Bind(builder.Configuration.GetSection("Signup"))
             .ValidateOnStart();

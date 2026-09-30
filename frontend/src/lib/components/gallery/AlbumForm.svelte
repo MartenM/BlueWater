@@ -8,6 +8,7 @@
 	import ConfirmDialog from '../common/ConfirmDialog.svelte';
 	import BlueAlert from '../BlueAlert.svelte';
 	import FormField from '../FormField.svelte';
+	import AgendaItemPicker from '../AgendaItemPicker.svelte';
 
 	let {
 		album,
@@ -34,6 +35,7 @@
 	let title = $state(untrack(() => album?.title) ?? '');
 	let date = $state(toInputValue(untrack(() => album?.date)));
 	let isPublic = $state(untrack(() => album?.isPublic) ?? false);
+	let agendaItemId = $state<string | null>(untrack(() => album?.agendaItemId) ?? null);
 	let publicDialog = $state<HTMLDialogElement>();
 	let publicConfirmed = false;
 	const form = new FormState();
@@ -59,7 +61,15 @@
 <BlueForm
 	{form}
 	{submitLabel}
-	onsubmit={() => onSubmit(new UpsertAlbumRequest({ title, date: fromInputValue(date), isPublic }))}
+	onsubmit={() =>
+		onSubmit(
+			new UpsertAlbumRequest({
+				title,
+				date: fromInputValue(date),
+				isPublic,
+				agendaItemId: agendaItemId ?? undefined
+			})
+		)}
 >
 	<FormField label="Titel" errors={form.errorsFor('title')}>
 		{#snippet children(invalid)}
@@ -84,6 +94,16 @@
 					: 'border-gray-300'}"
 			/>
 			<span class="text-xs text-gray-500">Leeg = datum van de foto's</span>
+		{/snippet}
+	</FormField>
+
+	<FormField label="Agenda-item (optioneel)" errors={form.errorsFor('agendaItemId')}>
+		{#snippet children(invalid)}
+			<AgendaItemPicker
+				bind:value={agendaItemId}
+				selectedTitle={untrack(() => album?.agendaItemTitle) ?? null}
+				{invalid}
+			/>
 		{/snippet}
 	</FormField>
 

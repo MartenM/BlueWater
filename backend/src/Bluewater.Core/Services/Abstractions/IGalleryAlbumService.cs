@@ -5,7 +5,7 @@ namespace Bluewater.Core.Services.Abstractions;
 
 public interface IGalleryAlbumService
 {
-    Task<PagedResult<AlbumSummaryDto>> ListAsync(int page, int pageSize);
+    Task<PagedResult<AlbumSummaryDto>> ListAsync(int page, int pageSize, Guid? agendaItemId = null);
     Task<AlbumDto> GetAsync(Guid id);
     Task<AlbumDto> CreateAsync(UpsertAlbumRequest request);
     Task<AlbumDto> UpdateAsync(Guid id, UpsertAlbumRequest request);

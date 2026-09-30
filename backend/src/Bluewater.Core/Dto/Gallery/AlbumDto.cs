@@ -6,4 +6,7 @@ public record AlbumDto(
     DateOnly? Date,
     bool IsPublished,
     bool IsPublic,
+    Guid? AgendaItemId,
+    string? AgendaItemTitle,
+    DateOnly? AgendaItemDate,
     List<AlbumPhotoDto> Photos);
