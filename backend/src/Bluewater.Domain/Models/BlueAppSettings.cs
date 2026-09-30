@@ -1,3 +1,5 @@
+using Bluewater.Domain.Models.Files;
+
 namespace Bluewater.Domain.Models;
 
 public class BlueAppSettings
@@ -12,4 +14,7 @@ public class BlueAppSettings
 
     public BlueSeason CurrentSeason { get; set; } = null!;
     public Guid CurrentSeasonId { get; set; }
+
+    public Guid? GalleryWatermarkFileId { get; set; }
+    public StoredFile? GalleryWatermarkFile { get; set; }
 }

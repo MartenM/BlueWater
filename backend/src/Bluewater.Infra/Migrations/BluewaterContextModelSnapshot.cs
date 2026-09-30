@@ -157,6 +157,9 @@ namespace Bluewater.Infra.Migrations
                     b.Property<Guid>("CurrentSeasonId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("GalleryWatermarkFileId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("LoginEnabled")
                         .HasColumnType("boolean");
 
@@ -170,6 +173,8 @@ namespace Bluewater.Infra.Migrations
 
                     b.HasIndex("CurrentSeasonId")
                         .IsUnique();
+
+                    b.HasIndex("GalleryWatermarkFileId");
 
                     b.ToTable("AppSettings");
                 });
@@ -703,6 +708,113 @@ namespace Bluewater.Infra.Migrations
                     b.HasIndex("ManufacturerId");
 
                     b.ToTable("OarSets");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Gallery.Photo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AlbumId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DisplayFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OriginalFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("TakenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ThumbnailFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ViewCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayFileId");
+
+                    b.HasIndex("OriginalFileId");
+
+                    b.HasIndex("ThumbnailFileId");
+
+                    b.HasIndex("AlbumId", "TakenAt");
+
+                    b.ToTable("Photos");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Gallery.PhotoAlbum", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsPublished", "Date");
+
+                    b.ToTable("PhotoAlbums");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Groups.UserGroup", b =>
@@ -1958,7 +2070,14 @@ namespace Bluewater.Infra.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Bluewater.Domain.Models.Files.StoredFile", "GalleryWatermarkFile")
+                        .WithMany()
+                        .HasForeignKey("GalleryWatermarkFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("CurrentSeason");
+
+                    b.Navigation("GalleryWatermarkFile");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.BlueUser", b =>
@@ -2117,6 +2236,33 @@ namespace Bluewater.Infra.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Manufacturer");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Gallery.Photo", b =>
+                {
+                    b.HasOne("Bluewater.Domain.Models.Gallery.PhotoAlbum", "Album")
+                        .WithMany("Photos")
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bluewater.Domain.Models.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("DisplayFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Bluewater.Domain.Models.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("OriginalFileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Bluewater.Domain.Models.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("ThumbnailFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Album");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Groups.UserGroup", b =>
@@ -2514,6 +2660,11 @@ namespace Bluewater.Infra.Migrations
             modelBuilder.Entity("Bluewater.Domain.Models.Clusters.MemberCluster", b =>
                 {
                     b.Navigation("Criteria");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Gallery.PhotoAlbum", b =>
+                {
+                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Groups.UserGroup", b =>

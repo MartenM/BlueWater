@@ -54,6 +54,10 @@ public static class WebApplicationBuilderExtensions
             .Bind(builder.Configuration.GetSection("Mail"))
             .ValidateOnStart();
 
+        builder.Services.AddOptions<GalleryOptions>()
+            .Bind(builder.Configuration.GetSection("Gallery"))
+            .ValidateOnStart();
+
         builder.AddDatabase();
         builder.AddBlueCors();
         builder.AddMailAndBackgroundJobs();
@@ -160,6 +164,11 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.MailingRecipientSendJob>();
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.MailProofSendJob>();
         builder.Services.AddScoped<IMailTrackingService, MailTrackingService>();
+        builder.Services.AddSingleton<IImageProcessingService, ImageProcessingService>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Gallery.PhotoProcessingJob>();
+        builder.Services.AddScoped<IGalleryAlbumService, Bluewater.Core.Services.Gallery.GalleryAlbumService>();
+        builder.Services.AddScoped<IGalleryPhotoService, Bluewater.Core.Services.Gallery.GalleryPhotoService>();
+        builder.Services.AddScoped<IGallerySettingsService, Bluewater.Core.Services.Gallery.GallerySettingsService>();
         builder.Services.AddOptions<SignupOptions>()
             .Bind(builder.Configuration.GetSection("Signup"))
             .ValidateOnStart();

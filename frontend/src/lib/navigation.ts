@@ -13,6 +13,7 @@ export const navItems: NavItem[] = [
 		children: [
 			{ label: 'Nieuws', href: '/news' },
 			{ label: 'Agenda', href: '/agenda' },
+			{ label: "Foto's", href: '/gallery' },
 			{ label: 'Inschrijvingen', href: '/signup' }
 		]
 	},
@@ -46,6 +47,7 @@ export const navItems: NavItem[] = [
 			{ label: 'Examens', href: '/tools/exams' },
 			{ label: 'Clusters', href: '/tools/clusters' },
 			{ label: 'Mail', href: '/tools/mail' },
+			{ label: 'Fotoalbums', href: '/tools/gallery' },
 			{ label: 'Inschrijvingen', href: '/tools/signup' }
 		]
 	},

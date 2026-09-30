@@ -10,6 +10,7 @@ using Bluewater.Domain.Models.Exams;
 using Bluewater.Domain.Models.Signup;
 using Bluewater.Domain.Models.Files;
 using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.MaterialPlanner;
 using Bluewater.Domain.Models.Mail;
@@ -72,6 +73,8 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
     public DbSet<MailingTargetGroupInstance> MailingTargetGroupInstances => Set<MailingTargetGroupInstance>();
     public DbSet<MailingRecipient> MailingRecipients => Set<MailingRecipient>();
     public DbSet<MailingRecipientLink> MailingRecipientLinks => Set<MailingRecipientLink>();
+    public DbSet<PhotoAlbum> PhotoAlbums => Set<PhotoAlbum>();
+    public DbSet<Photo> Photos => Set<Photo>();
 
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -145,6 +148,11 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
             e.HasOne(x => x.CurrentSeason)
                 .WithOne()
                 .HasForeignKey<BlueAppSettings>(x => x.CurrentSeasonId);
+
+            e.HasOne(x => x.GalleryWatermarkFile)
+                .WithMany()
+                .HasForeignKey(x => x.GalleryWatermarkFileId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<UserGroupCategory>(e =>
@@ -635,6 +643,46 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        builder.Entity<PhotoAlbum>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Title)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            e.HasIndex(x => new { x.IsPublished, x.Date });
+        });
+
+        builder.Entity<Photo>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Status).HasConversion<string>();
+
+            e.HasIndex(x => new { x.AlbumId, x.TakenAt });
+
+            e.HasOne(x => x.Album)
+                .WithMany(x => x.Photos)
+                .HasForeignKey(x => x.AlbumId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.OriginalFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.DisplayFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.ThumbnailFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             if (typeof(IAuditable).IsAssignableFrom(entityType.ClrType))
@@ -644,6 +692,10 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                     .Invoke(null, [builder]);
             }
         }
+
+        // Configured after the IAuditable loop above: an unnamed HasQueryFilter replaces the previous one,
+        // so setting it earlier would be overwritten by the plain DeletedAt filter.
+        builder.Entity<Photo>().HasQueryFilter(x => x.DeletedAt == null && x.Album.DeletedAt == null);
     }
 
     private static readonly MethodInfo ApplySoftDeleteFilterMethod =

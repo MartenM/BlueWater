@@ -32,4 +32,8 @@ public enum BluePermission
     MaterialPlannerOverride = 28,
     AdminModifyMailTemplates = 29,
     AdminModifyMailings = 30,
+    GalleryView = 31,
+    GalleryTag = 32,
+    GalleryModerate = 33,
+    GalleryManage = 34,
 }
