@@ -71,6 +71,23 @@ The site spans two contexts with different density needs — don't force one den
 Use cards for content that's meant to be browsed (news, events, listings) and
 tables/lists for content that's meant to be scanned or compared (schedules, rosters, bookings).
 
+### Page composition
+
+Check these when a page combines several interactive pieces (e.g. a detail page with actions
+below the content):
+
+- **Controls sit with what they change.** Put an action directly next to the data it affects with no divider between them. Don't
+  group unrelated actions in one section just because they share a permission.
+- **Dividers separate topics, not steps.** Use one `border-t` between unrelated sections and
+  never stack consecutive ruled-off strips.
+- **Consistent sizing within a group.** Buttons and inputs on the same row or in the same section
+  use the same size (`sm` vs `md`). Compact inline actions use `size="sm"`.
+- **Feedback appears next to its trigger.** Success/error alerts render right below the control
+  that caused them, not at the bottom of the page. Separate actions get separate feedback slots.
+- **Labels match the field style.** Use `FormField` (or a `sr-only` label when a placeholder is
+  self-explanatory), not ad-hoc `<span>` labels styled differently from the rest of the form.
+- **One term per concept** across buttons, labels, and messages
+
 ## Navigation
 
 Single top nav bar, used consistently across guest and member areas — not the old site's

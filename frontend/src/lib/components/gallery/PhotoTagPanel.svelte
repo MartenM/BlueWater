@@ -16,7 +16,6 @@
 	import BlueAlert from '../BlueAlert.svelte';
 	import FormField from '../FormField.svelte';
 	import MemberPicker from '../MemberPicker.svelte';
-	import BlueForm from '../common/BlueForm.svelte';
 	import Button from '../common/Button.svelte';
 	import ConfirmDialog from '../common/ConfirmDialog.svelte';
 
@@ -88,7 +87,7 @@
 	});
 
 	function removeMyTag() {
-		return run(() => apiClient.removeOwnPhotoTag(photoId), 'Je tag is verwijderd.');
+		return run(() => apiClient.removeOwnPhotoTag(photoId), 'Je bent ontkoppeld.');
 	}
 
 	function confirmUntag(member: ITaggedMemberDto) {
@@ -105,74 +104,90 @@
 		);
 	}
 
+	let titleProposed = $state(false);
+
 	async function proposeTitle() {
+		titleProposed = false;
 		await apiClient.proposePhotoTitle(photoId, new ProposePhotoTitleRequest({ text: titleText }));
 		titleText = '';
-		feedback = { level: AlertLevel.Success, message: 'Titel voorgesteld, wacht op goedkeuring.' };
+		titleProposed = true;
+	}
+
+	function handleProposeTitle(event: SubmitEvent) {
+		event.preventDefault();
+		titleForm.submit(proposeTitle);
 	}
 </script>
 
-{#if canSeeMembers}
+{#if canSeeMembers || canTag}
 	<section class="mt-6" aria-labelledby="photo-tags-heading">
 		<h2 id="photo-tags-heading" class="text-sm font-semibold text-gray-900">Op deze foto</h2>
-		{#if tags.length === 0}
-			<p class="mt-1 text-sm text-gray-500">Nog niemand gekoppeld.</p>
-		{:else}
-			<ul class="mt-2 flex flex-wrap gap-2">
-				{#each tags as member (member.userId)}
-					<li
-						class="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-sm text-gray-800"
-					>
-						<a href={resolve('/profile/[id]', { id: member.userId })} class="hover:underline">
-							{member.fullname}
-						</a>
-						{#if canModerate}
-							<button
-								type="button"
-								onclick={() => confirmUntag(member)}
-								disabled={busy}
-								class="rounded text-gray-500 hover:text-red-600 disabled:opacity-60"
-								aria-label="{member.fullname} ontkoppelen"
-							>
-								<X class="size-3.5" aria-hidden="true" />
-							</button>
-						{/if}
-					</li>
-				{/each}
-			</ul>
+		{#if canSeeMembers}
+			{#if tags.length === 0}
+				<p class="mt-1 text-sm text-gray-500">Nog niemand gekoppeld.</p>
+			{:else}
+				<ul class="mt-2 flex flex-wrap gap-2">
+					{#each tags as member (member.userId)}
+						<li
+							class="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1 text-sm text-gray-800"
+						>
+							<a href={resolve('/profile/[id]', { id: member.userId })} class="hover:underline">
+								{member.fullname}
+							</a>
+							{#if canModerate}
+								<button
+									type="button"
+									onclick={() => confirmUntag(member)}
+									disabled={busy}
+									class="rounded text-gray-500 hover:text-red-600 disabled:opacity-60"
+									aria-label="{member.fullname} ontkoppelen"
+								>
+									<X class="size-3.5" aria-hidden="true" />
+								</button>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{/if}
+
+		{#if canTag}
+			<div class="mt-3 flex flex-wrap items-center gap-3">
+				{#if myTagStatus}
+					{#if myTagStatus === ModerationStatus.Pending}
+						<span class="text-sm text-gray-600">Je koppeling wacht op goedkeuring.</span>
+					{/if}
+					<Button variant="secondary" size="sm" onclick={removeMyTag} disabled={busy}>
+						Ontkoppel mij
+					</Button>
+				{:else}
+					<Button size="sm" onclick={tagMyself} disabled={busy}>Ik sta op deze foto!</Button>
+				{/if}
+				<label class="w-full sm:w-64">
+					<span class="sr-only">Koppel ander lid</span>
+					<MemberPicker
+						bind:value={otherMemberId}
+						disabled={busy}
+						placeholder="Koppel ander lid..."
+						search={(term) => apiClient.searchGalleryMembers(term)}
+					/>
+				</label>
+			</div>
+		{/if}
+
+		{#if feedback}
+			<div class="mt-3">
+				<BlueAlert level={feedback.level}>{feedback.message}</BlueAlert>
+			</div>
 		{/if}
 	</section>
 {/if}
 
 {#if canTag}
-	<section class="mt-6 flex flex-col gap-4 border-t border-gray-200 pt-6">
-		<div class="flex flex-wrap items-center gap-3">
-			{#if myTagStatus}
-				{#if myTagStatus === ModerationStatus.Pending}
-					<span class="text-sm text-gray-600">Je tag wacht op goedkeuring.</span>
-				{/if}
-				<Button variant="secondary" size="sm" onclick={removeMyTag} disabled={busy}>
-					Verwijder mijn tag
-				</Button>
-			{:else}
-				<Button size="sm" onclick={tagMyself} disabled={busy}>Ik sta op deze foto!</Button>
-			{/if}
-		</div>
-
-		<div class="max-w-sm">
-			<span class="text-sm font-medium text-gray-700">Koppel ander lid</span>
-			<div class="mt-1">
-				<MemberPicker
-					bind:value={otherMemberId}
-					disabled={busy}
-					search={(term) => apiClient.searchGalleryMembers(term)}
-				/>
-			</div>
-		</div>
-
-		<div class="max-w-sm">
-			<BlueForm form={titleForm} submitLabel="Titel voorstellen" onsubmit={proposeTitle}>
-				<FormField label="Titel" errors={titleForm.errorsFor('text')}>
+	<form class="mt-6 border-t border-gray-200 pt-6" onsubmit={handleProposeTitle}>
+		<div class="flex max-w-md items-end gap-2">
+			<div class="flex-1">
+				<FormField label="Titel voor deze foto" errors={titleForm.errorsFor('text')}>
 					{#snippet children(invalid)}
 						<input
 							type="text"
@@ -182,15 +197,21 @@
 						/>
 					{/snippet}
 				</FormField>
-			</BlueForm>
+			</div>
+			<Button type="submit" variant="secondary" size="sm" loading={titleForm.submitting}>
+				Titel voorstellen
+			</Button>
 		</div>
-	</section>
-{/if}
-
-{#if feedback}
-	<div class="mt-4">
-		<BlueAlert level={feedback.level}>{feedback.message}</BlueAlert>
-	</div>
+		{#if titleForm.formError}
+			<div class="mt-3">
+				<BlueAlert level={AlertLevel.Danger}>{titleForm.formError}</BlueAlert>
+			</div>
+		{:else if titleProposed}
+			<div class="mt-3">
+				<BlueAlert level={AlertLevel.Success}>Titel voorgesteld, wacht op goedkeuring.</BlueAlert>
+			</div>
+		{/if}
+	</form>
 {/if}
 
 <ConfirmDialog

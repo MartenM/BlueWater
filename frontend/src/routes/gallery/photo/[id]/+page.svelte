@@ -130,7 +130,7 @@
 		{/key}
 
 		<HasPermission permission={BluePermission.GalleryModerate}>
-			<div class="mt-8 border-t border-gray-200 pt-6">
+			<div class="mt-8">
 				<button
 					type="button"
 					onclick={() => deleteDialog?.showModal()}
