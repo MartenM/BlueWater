@@ -1,3 +1,5 @@
+using Bluewater.Core.Services.Content;
+using Hangfire;
 using Bluewater.Infra.Context;
 using Bluewater.Infra.Options;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +23,13 @@ public static class WebApplicationExtensions
             await seeder.SeedDevelopmentAsync();
         else
             await seeder.SeedProductionAsync();
+
+        // Content tree (navbar + starter pages): both environments, only while the tree is empty.
+        await scope.ServiceProvider.GetRequiredService<ContentSeeder>().SeedAsync();
+
+        // Daily removal of expired opt-in page redirects (they're ignored once expired anyway).
+        scope.ServiceProvider.GetRequiredService<IRecurringJobManager>()
+            .AddOrUpdate<PageRedirectCleanupJob>(PageRedirectCleanupJob.RecurringJobId, job => job.ExecuteAsync(), Cron.Daily());
 
         return app;
     }

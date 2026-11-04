@@ -36,4 +36,5 @@ public enum BluePermission
     GalleryTag = 32,
     GalleryModerate = 33,
     GalleryManage = 34,
+    PagesManage = 35,
 }

@@ -12,16 +12,16 @@ Implemented so far: auth (login/refresh), news, agenda, user profiles, user mana
 
 ## Key file locations
 
-| What                                    | Where                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| New route page                          | `src/routes/<path>/+page.svelte` + `+page.server.ts` for server-side data loading |
-| Shared UI components                    | `src/lib/components/`                                                             |
-| Common primitives (Button, Modal, etc.) | `src/lib/components/common/`                                                      |
-| Form building blocks                    | `src/lib/forms/` (`FormState`, `FormField`, `apiError`)                           |
-| Generated API client (do not edit)      | `src/lib/api/apiClient.ts`                                                        |
-| Shared exports                          | `src/lib/index.ts`                                                                |
-| Navigation items                        | `src/lib/navigation.ts`                                                           |
-| Global styles / Tailwind theme          | `src/routes/layout.css`                                                           |
+| What                                                          | Where                                                                             |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| New route page                                                | `src/routes/<path>/+page.svelte` + `+page.server.ts` for server-side data loading |
+| Shared UI components                                          | `src/lib/components/`                                                             |
+| Common primitives (Button, Modal, etc.)                       | `src/lib/components/common/`                                                      |
+| Form building blocks                                          | `src/lib/forms/` (`FormState`, `FormField`, `apiError`)                           |
+| Generated API client (do not edit)                            | `src/lib/api/apiClient.ts`                                                        |
+| Shared exports                                                | `src/lib/index.ts`                                                                |
+| Navigation items (type only; data from `GET /api/navigation`) | `src/lib/navigation.ts`                                                           |
+| Global styles / Tailwind theme                                | `src/routes/layout.css`                                                           |
 
 ## Don'ts
 
@@ -55,10 +55,11 @@ E2E specs (`e2e/*.spec.ts`) are part of the deliverable, not scratch verificatio
 - **Svelte runes**: forced on for project source via `vite.config.ts` (`runes` compiler option keyed on whether the path is under `node_modules`), so all `.svelte`/`.svelte.ts` files use Svelte 5 runes (`$state`, `$props`, etc.) rather than legacy reactive syntax.
 - **`$lib` alias**: maps to `src/lib`; re-export shared modules through `src/lib/index.ts`.
 - **Formatting**: tabs, single quotes, no trailing commas, 100 print width (`.prettierrc`).
-- **Navigation**: top nav (`src/lib/components/NavBar.svelte` + `NavMenuItem.svelte`, rendered from `+layout.svelte`) is driven by the `NavItem[]` array in `src/lib/navigation.ts` (currently hardcoded; shaped to match the planned navigation API endpoint so it can later be swapped for a fetched value without touching the components). `NavMenuItem` carries a file-level `eslint-disable` for `svelte/no-navigation-without-resolve` since item hrefs are data-driven strings, not static route literals `resolve()` can check.
+- **Navigation**: top nav (`src/lib/components/NavBar.svelte` + `NavMenuItem.svelte`, rendered from `+layout.svelte`) is driven by `NavItem[]` fetched from `GET /api/navigation` in the root `+layout.server.ts` (the menu is managed in the content tree and filtered per visitor by the backend; `src/lib/navigation.ts` only holds the type). `NavMenuItem` carries a file-level `eslint-disable` for `svelte/no-navigation-without-resolve` since item hrefs are data-driven strings, not static route literals `resolve()` can check.
 - **Data fetching strategy**:
   - _Private / restricted pages_ (require authentication): fetch data entirely from the client via the generated API client — no `+page.server.ts` load function. This avoids server-side token handling and keeps auth concerns in the client.
   - _Public / unrestricted pages_ (accessible without login): use SSR via `+page.server.ts` for any full page navigation (first load, pagination, filtering via URL params, etc.) for SEO and fast paint. Use client-side API requests only for in-page interactions that don't change the URL (e.g. toggling a section, loading a preview).
+  - _Exception — CMS pages (`src/routes/page/[...path]`)_: always SSR via `serverApiClient` (which forwards the access token), even when a page is members-only or restricted. A page's visibility is only known after fetching it, and the anonymous → `/login?redirectTo=` vs logged-in-without-access → 404 behaviour needs a server load.
 - **Search inputs**: list pages with a search field must use a debounce (300 ms) via `$effect` + `setTimeout`/`clearTimeout` — no submit button. Reset `page` to 1 on each debounced trigger. See `src/routes/tools/fleet/+page.svelte` for the reference pattern.
 - **Forms**: any form that submits to the API (create/edit dialogs, pages, etc.) must use the shared building blocks in `src/lib/forms/` instead of hand-rolling submit/error state:
   - `FormState` (`src/lib/forms/formState.svelte.ts`) — holds `submitting`/`formError`/`fieldErrors`; wrap the submit handler in `form.submit(() => onSubmit(...))`.

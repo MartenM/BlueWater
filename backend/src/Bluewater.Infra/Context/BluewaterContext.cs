@@ -6,6 +6,7 @@ using Bluewater.Domain.Models.Agenda;
 using Bluewater.Domain.Models.Availability;
 using Bluewater.Domain.Models.Auth;
 using Bluewater.Domain.Models.Clusters;
+using Bluewater.Domain.Models.Content;
 using Bluewater.Domain.Models.Exams;
 using Bluewater.Domain.Models.Signup;
 using Bluewater.Domain.Models.Files;
@@ -77,6 +78,12 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
     public DbSet<Photo> Photos => Set<Photo>();
     public DbSet<PhotoTag> PhotoTags => Set<PhotoTag>();
     public DbSet<PhotoTitle> PhotoTitles => Set<PhotoTitle>();
+    public DbSet<ContentNode> ContentNodes => Set<ContentNode>();
+    public DbSet<ContentNodeViewCluster> ContentNodeViewClusters => Set<ContentNodeViewCluster>();
+    public DbSet<ContentNodeEditorCluster> ContentNodeEditorClusters => Set<ContentNodeEditorCluster>();
+    public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
+    public DbSet<PageAsset> PageAssets => Set<PageAsset>();
+    public DbSet<PageRedirect> PageRedirects => Set<PageRedirect>();
 
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -731,6 +738,125 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
             e.HasOne(x => x.Photo)
                 .WithMany(x => x.Titles)
                 .HasForeignKey(x => x.PhotoId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ContentNode>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Visibility).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.MenuLabel).IsRequired().HasMaxLength(100);
+            e.Property(x => x.Slug).HasMaxLength(100);
+            e.Property(x => x.BuiltInRouteKey).HasMaxLength(100);
+            e.Property(x => x.ExternalUrl).HasMaxLength(2000);
+            e.Property(x => x.DraftTitle).HasMaxLength(200);
+
+            e.HasIndex(x => x.ParentId);
+            e.HasIndex(x => x.ArchiveBatchId);
+
+            e.HasOne(x => x.Parent)
+                .WithMany(x => x.Children)
+                .HasForeignKey(x => x.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ContentNodeViewCluster>(e =>
+        {
+            e.HasKey(x => new { x.ContentNodeId, x.MemberClusterId });
+
+            e.HasQueryFilter(x => x.DeletedAt == null && x.ContentNode.DeletedAt == null && x.MemberCluster.DeletedAt == null);
+
+            e.HasOne(x => x.ContentNode)
+                .WithMany(x => x.ViewClusters)
+                .HasForeignKey(x => x.ContentNodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.MemberCluster)
+                .WithMany()
+                .HasForeignKey(x => x.MemberClusterId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<ContentNodeEditorCluster>(e =>
+        {
+            e.HasKey(x => new { x.ContentNodeId, x.MemberClusterId });
+
+            e.HasQueryFilter(x => x.DeletedAt == null && x.ContentNode.DeletedAt == null && x.MemberCluster.DeletedAt == null);
+
+            e.HasOne(x => x.ContentNode)
+                .WithMany(x => x.EditorClusters)
+                .HasForeignKey(x => x.ContentNodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.MemberCluster)
+                .WithMany()
+                .HasForeignKey(x => x.MemberClusterId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PageRevision>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Title).IsRequired().HasMaxLength(200);
+            e.Property(x => x.ContentJson).IsRequired();
+
+            e.HasIndex(x => new { x.ContentNodeId, x.Number }).IsUnique();
+
+            e.HasOne(x => x.ContentNode)
+                .WithMany(x => x.Revisions)
+                .HasForeignKey(x => x.ContentNodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PageAsset>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.FileName).IsRequired().HasMaxLength(255);
+            e.Property(x => x.ContentType).IsRequired().HasMaxLength(100);
+
+            e.HasIndex(x => x.ContentNodeId);
+
+            // Assets follow their page: hidden while the owning page is archived, back on restore.
+            e.HasQueryFilter(x => x.DeletedAt == null && x.ContentNode.DeletedAt == null);
+
+            e.HasOne(x => x.ContentNode)
+                .WithMany()
+                .HasForeignKey(x => x.ContentNodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.OriginalFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.DisplayFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne<StoredFile>()
+                .WithMany()
+                .HasForeignKey(x => x.ThumbnailFileId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PageRedirect>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.OldPath).IsRequired().HasMaxLength(1000);
+
+            e.HasIndex(x => x.OldPath);
+
+            e.HasOne(x => x.ContentNode)
+                .WithMany()
+                .HasForeignKey(x => x.ContentNodeId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

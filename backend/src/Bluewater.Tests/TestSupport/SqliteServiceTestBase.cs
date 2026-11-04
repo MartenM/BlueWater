@@ -160,6 +160,17 @@ public abstract class SqliteServiceTestBase : IDisposable
         services.AddScoped<IPhotoTitleService, Bluewater.Core.Services.Gallery.PhotoTitleService>();
         services.AddScoped<IGalleryModerationService, Bluewater.Core.Services.Gallery.GalleryModerationService>();
         services.AddScoped<IUserPhotoFeedService, Bluewater.Core.Services.Gallery.UserPhotoFeedService>();
+        services.AddScoped<IContentAccessService, Bluewater.Core.Services.Content.ContentAccessService>();
+        services.AddScoped<INavigationService, Bluewater.Core.Services.Content.NavigationService>();
+        services.AddScoped<IPageTreeService, Bluewater.Core.Services.Content.PageTreeService>();
+        services.AddScoped<IPageService, Bluewater.Core.Services.Content.PageService>();
+        services.AddScoped<IPageAssetService, Bluewater.Core.Services.Content.PageAssetService>();
+        services.AddScoped<Bluewater.Core.Services.Content.PageContentValidator>();
+        services.AddScoped<Bluewater.Core.Services.Content.Components.PageComponentRegistry>();
+        services.AddScoped<Bluewater.Core.Services.Content.Components.IPageComponent, Bluewater.Core.Services.Content.Components.MemberListComponent>();
+        services.AddScoped<Bluewater.Core.Services.Content.PageAssetProcessingJob>();
+        services.AddScoped<Bluewater.Core.Services.Content.PageRedirectCleanupJob>();
+        services.AddScoped<ContentSeeder>();
 
         _serviceProvider = services.BuildServiceProvider();
         _scope = _serviceProvider.CreateScope();

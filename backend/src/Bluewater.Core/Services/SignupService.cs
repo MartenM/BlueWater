@@ -3,7 +3,6 @@ using Bluewater.Core.Dto.Signup;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Options;
 using Bluewater.Core.Services.Abstractions;
-using Bluewater.Domain.Models.Clusters;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Signup;
 using Bluewater.Infra.Context;
@@ -17,6 +16,7 @@ public class SignupService : ISignupService
 {
     private readonly BluewaterContext _db;
     private readonly ICurrentUserService _currentUser;
+    private readonly IMemberClusterService _memberClusters;
     private readonly SignupOptions _options;
     private readonly IValidator<UpsertSignupRequest> _signupValidator;
     private readonly IValidator<SubmitResponseRequest> _responseValidator;
@@ -24,12 +24,14 @@ public class SignupService : ISignupService
     public SignupService(
         BluewaterContext db,
         ICurrentUserService currentUser,
+        IMemberClusterService memberClusters,
         IOptions<SignupOptions> options,
         IValidator<UpsertSignupRequest> signupValidator,
         IValidator<SubmitResponseRequest> responseValidator)
     {
         _db = db;
         _currentUser = currentUser;
+        _memberClusters = memberClusters;
         _options = options.Value;
         _signupValidator = signupValidator;
         _responseValidator = responseValidator;
@@ -41,7 +43,7 @@ public class SignupService : ISignupService
 
     public async Task<List<SignupListItemDto>> ListForMemberAsync()
     {
-        var accessibleClusterIds = await GetAccessibleClusterIdsAsync(_currentUser.Id);
+        var accessibleClusterIds = await _memberClusters.GetClusterIdsForUserAsync(_currentUser.Id);
         var cutoff = DateTime.UtcNow.AddDays(-_options.HideAfterDays);
 
         var signups = await _db.Signups
@@ -60,7 +62,7 @@ public class SignupService : ISignupService
 
     public async Task<SignupDetailDto> GetForMemberAsync(Guid signupId)
     {
-        var accessibleClusterIds = await GetAccessibleClusterIdsAsync(_currentUser.Id);
+        var accessibleClusterIds = await _memberClusters.GetClusterIdsForUserAsync(_currentUser.Id);
 
         var signup = await LoadSignupWithDetails(signupId);
 
@@ -129,7 +131,7 @@ public class SignupService : ISignupService
     {
         await _responseValidator.ValidateAndThrowAsync(request);
 
-        var accessibleClusterIds = await GetAccessibleClusterIdsAsync(_currentUser.Id);
+        var accessibleClusterIds = await _memberClusters.GetClusterIdsForUserAsync(_currentUser.Id);
         var signup = await LoadSignupWithDetails(signupId);
 
         if (!signup.Clusters.Any(sc => accessibleClusterIds.Contains(sc.MemberClusterId)))
@@ -498,38 +500,6 @@ public class SignupService : ISignupService
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
-
-    private async Task<HashSet<Guid>> GetAccessibleClusterIdsAsync(Guid userId)
-    {
-        var currentSeasonId = await GetCurrentSeasonIdAsync();
-
-        var categoryClusterIds = await _db.MemberClusterCriteria
-            .Where(c => c.Type == ClusterCriterionType.GroupCategory
-                && _db.UserGroupInstanceMembers.Any(m =>
-                    m.UserId == userId
-                    && m.UserGroupInstance.SeasonId == currentSeasonId
-                    && m.UserGroupInstance.UserGroup.UserGroupCategoryId == c.UserGroupCategoryId
-                    && (c.UserGroupCategoryRoleId == null || m.UserGroupCategoryRoleId == c.UserGroupCategoryRoleId)))
-            .Select(c => c.MemberClusterId)
-            .ToListAsync();
-
-        var groupClusterIds = await _db.MemberClusterCriteria
-            .Where(c => c.Type == ClusterCriterionType.Group
-                && _db.UserGroupInstanceMembers.Any(m =>
-                    m.UserId == userId
-                    && m.UserGroupInstance.SeasonId == currentSeasonId
-                    && m.UserGroupInstance.UserGroupId == c.UserGroupId))
-            .Select(c => c.MemberClusterId)
-            .ToListAsync();
-
-        return categoryClusterIds.Union(groupClusterIds).ToHashSet();
-    }
-
-    private async Task<Guid> GetCurrentSeasonIdAsync()
-    {
-        var settings = await _db.AppSettings.FirstAsync();
-        return settings.CurrentSeasonId;
-    }
 
     private async Task<Domain.Models.Signup.Signup> LoadSignupWithDetails(Guid signupId)
     {

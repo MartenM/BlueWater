@@ -173,6 +173,16 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IPhotoTitleService, Bluewater.Core.Services.Gallery.PhotoTitleService>();
         builder.Services.AddScoped<IGalleryModerationService, Bluewater.Core.Services.Gallery.GalleryModerationService>();
         builder.Services.AddScoped<IUserPhotoFeedService, Bluewater.Core.Services.Gallery.UserPhotoFeedService>();
+        builder.Services.AddScoped<IContentAccessService, Bluewater.Core.Services.Content.ContentAccessService>();
+        builder.Services.AddScoped<INavigationService, Bluewater.Core.Services.Content.NavigationService>();
+        builder.Services.AddScoped<IPageTreeService, Bluewater.Core.Services.Content.PageTreeService>();
+        builder.Services.AddScoped<IPageService, Bluewater.Core.Services.Content.PageService>();
+        builder.Services.AddScoped<IPageAssetService, Bluewater.Core.Services.Content.PageAssetService>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Content.PageContentValidator>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Content.Components.PageComponentRegistry>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Content.Components.IPageComponent, Bluewater.Core.Services.Content.Components.MemberListComponent>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Content.PageAssetProcessingJob>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Content.PageRedirectCleanupJob>();
         builder.Services.AddOptions<SignupOptions>()
             .Bind(builder.Configuration.GetSection("Signup"))
             .ValidateOnStart();
@@ -188,6 +198,7 @@ public static class WebApplicationBuilderExtensions
 
         builder.Services.AddDbContext<BluewaterContext>(options => options.UseNpgsql(connectionString));
         builder.Services.AddScoped<BluewaterContextSeeder>();
+        builder.Services.AddScoped<ContentSeeder>();
 
         return builder;
     }

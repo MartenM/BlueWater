@@ -153,6 +153,35 @@ public class MemberClusterService : IMemberClusterService
         return false;
     }
 
+    public async Task<HashSet<Guid>> GetClusterIdsForUserAsync(Guid userId)
+    {
+        // No current season configured yet (fresh install) means nobody is in any cluster.
+        var settings = await _db.AppSettings.FirstOrDefaultAsync();
+        if (settings == null) return [];
+        var currentSeasonId = settings.CurrentSeasonId;
+
+        var categoryClusterIds = await _db.MemberClusterCriteria
+            .Where(c => c.Type == ClusterCriterionType.GroupCategory
+                && _db.UserGroupInstanceMembers.Any(m =>
+                    m.UserId == userId
+                    && m.UserGroupInstance.SeasonId == currentSeasonId
+                    && m.UserGroupInstance.UserGroup.UserGroupCategoryId == c.UserGroupCategoryId
+                    && (c.UserGroupCategoryRoleId == null || m.UserGroupCategoryRoleId == c.UserGroupCategoryRoleId)))
+            .Select(c => c.MemberClusterId)
+            .ToListAsync();
+
+        var groupClusterIds = await _db.MemberClusterCriteria
+            .Where(c => c.Type == ClusterCriterionType.Group
+                && _db.UserGroupInstanceMembers.Any(m =>
+                    m.UserId == userId
+                    && m.UserGroupInstance.SeasonId == currentSeasonId
+                    && m.UserGroupInstance.UserGroupId == c.UserGroupId))
+            .Select(c => c.MemberClusterId)
+            .ToListAsync();
+
+        return categoryClusterIds.Union(groupClusterIds).ToHashSet();
+    }
+
     private async Task<HashSet<Guid>> ResolveUserIdsForCriterion(MemberClusterCriterion criterion, Guid currentSeasonId)
     {
         IQueryable<Guid> query = criterion.Type switch

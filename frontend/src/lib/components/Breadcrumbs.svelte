@@ -2,18 +2,14 @@
 	import House from '@lucide/svelte/icons/house';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { page } from '$app/state';
-	import { navItems, type NavItem } from '$lib/navigation';
+	import type { NavItem } from '$lib/navigation';
 	import { breadcrumbs, type BreadcrumbItem } from '$lib/breadcrumbs.svelte';
 
 	function flattenNavItems(items: NavItem[]): Record<string, string> {
 		const map: Record<string, string> = {};
 		for (const item of items) {
-			if (item.href) map[item.href] = item.label;
-			if (item.children) {
-				for (const child of item.children) {
-					if (child.href) map[child.href] = child.label;
-				}
-			}
+			if (item.href && !item.external) map[item.href] = item.label;
+			Object.assign(map, flattenNavItems(item.children ?? []));
 		}
 		return map;
 	}
@@ -26,7 +22,7 @@
 	}
 
 	function deriveTrail(pathname: string): BreadcrumbItem[] {
-		const navLabels = flattenNavItems(navItems);
+		const navLabels = flattenNavItems((page.data.nav as NavItem[] | undefined) ?? []);
 		const segments = pathname.split('/').filter(Boolean);
 
 		let bestMatch: BreadcrumbItem | null = null;
@@ -46,7 +42,7 @@
 	const trail = $derived(breadcrumbs.trail ?? deriveTrail(page.url.pathname));
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- crumb hrefs are data-driven (from navigation.ts or page-supplied overrides), not static route literals resolve() can check -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -- crumb hrefs are data-driven (from the navigation API or page-supplied overrides), not static route literals resolve() can check -->
 {#if page.url.pathname !== '/'}
 	<nav aria-label="Breadcrumb" class="border-b border-gray-200 bg-gray-50">
 		<ol class="mx-auto flex max-w-7xl items-center gap-1 px-4 py-2 text-sm sm:px-6 lg:px-8">
@@ -55,7 +51,7 @@
 					<House class="size-4" />
 				</a>
 			</li>
-			{#each trail as crumb, i (crumb.label)}
+			{#each trail as crumb, i (i)}
 				<li class="flex items-center gap-1">
 					<ChevronRight class="size-4 text-gray-400" />
 					{#if crumb.href && i < trail.length - 1}

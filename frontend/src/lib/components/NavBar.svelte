@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { navItems } from '$lib/navigation';
+	import type { NavItem } from '$lib/navigation';
 	import AuthNudge from './AuthNudge.svelte';
 	import NavMenuItem from './NavMenuItem.svelte';
 
-	let openLabel = $state<string | null>(null);
+	let { items }: { items: NavItem[] } = $props();
+
+	let openId = $state<string | null>(null);
 </script>
 
 <header class="relative">
@@ -13,15 +15,15 @@
 			<img src="/images/logo/crop/Logo_Gyas_Totaal.svg" alt="Club logo" class="h-15 w-auto" />
 		</a>
 		<ul class="flex items-center gap-1">
-			{#each navItems as item (item.label)}
+			{#each items as item (item.id)}
 				<NavMenuItem
 					{item}
-					open={openLabel === item.label}
+					open={openId === item.id}
 					onOpenChange={(open) => {
 						if (open) {
-							openLabel = item.label;
-						} else if (openLabel === item.label) {
-							openLabel = null;
+							openId = item.id;
+						} else if (openId === item.id) {
+							openId = null;
 						}
 					}}
 				/>

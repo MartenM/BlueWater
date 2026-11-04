@@ -8418,6 +8418,72 @@ export class Client {
     }
 
     /**
+     * @return OK
+     */
+    getNavigation(): Promise<NavigationItemDto[]> {
+        let url_ = this.baseUrl + "/api/navigation";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetNavigation(_response);
+        });
+    }
+
+    protected processGetNavigation(response: Response): Promise<NavigationItemDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(NavigationItemDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<NavigationItemDto[]>(null as any);
+    }
+
+    /**
      * @param page (optional) 
      * @param pageSize (optional) 
      * @return OK
@@ -10106,6 +10172,1369 @@ export class Client {
             });
         }
         return Promise.resolve<OutingChangelogEntryDto[]>(null as any);
+    }
+
+    /**
+     * @param file (optional) 
+     * @return OK
+     */
+    uploadPageAsset(nodeId: string, file: FileParameter | undefined): Promise<PageAssetDto> {
+        let url_ = this.baseUrl + "/api/pages/{nodeId}/assets";
+        if (nodeId === undefined || nodeId === null)
+            throw new globalThis.Error("The parameter 'nodeId' must be defined.");
+        url_ = url_.replace("{nodeId}", encodeURIComponent("" + nodeId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (file === null || file === undefined)
+            throw new globalThis.Error("The parameter 'file' cannot be null.");
+        else
+            content_.append("file", file.data, file.fileName ? file.fileName : "file");
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUploadPageAsset(_response);
+        });
+    }
+
+    protected processUploadPageAsset(response: Response): Promise<PageAssetDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageAssetDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageAssetDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    listPageAssets(nodeId: string): Promise<PageAssetDto[]> {
+        let url_ = this.baseUrl + "/api/pages/{nodeId}/assets";
+        if (nodeId === undefined || nodeId === null)
+            throw new globalThis.Error("The parameter 'nodeId' must be defined.");
+        url_ = url_.replace("{nodeId}", encodeURIComponent("" + nodeId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processListPageAssets(_response);
+        });
+    }
+
+    protected processListPageAssets(response: Response): Promise<PageAssetDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(PageAssetDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageAssetDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPageAsset(id: string, variant: PageAssetVariant): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/pages/assets/{id}/{variant}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (variant === undefined || variant === null)
+            throw new globalThis.Error("The parameter 'variant' must be defined.");
+        url_ = url_.replace("{variant}", encodeURIComponent("" + variant));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageAsset(_response);
+        });
+    }
+
+    protected processGetPageAsset(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    /**
+     * @param path (optional) 
+     * @return OK
+     */
+    getPageByPath(path: string | undefined): Promise<PageLookupResultDto> {
+        let url_ = this.baseUrl + "/api/pages/by-path?";
+        if (path === null)
+            throw new globalThis.Error("The parameter 'path' cannot be null.");
+        else if (path !== undefined)
+            url_ += "path=" + encodeURIComponent("" + path) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageByPath(_response);
+        });
+    }
+
+    protected processGetPageByPath(response: Response): Promise<PageLookupResultDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageLookupResultDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageLookupResultDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPageDraft(id: string): Promise<PageDraftDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/draft";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageDraft(_response);
+        });
+    }
+
+    protected processGetPageDraft(response: Response): Promise<PageDraftDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageDraftDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageDraftDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    savePageDraft(id: string, body: SavePageDraftRequest): Promise<PageDraftDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/draft";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processSavePageDraft(_response);
+        });
+    }
+
+    protected processSavePageDraft(response: Response): Promise<PageDraftDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageDraftDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageDraftDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    discardPageDraft(id: string): Promise<PageDraftDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/draft";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDiscardPageDraft(_response);
+        });
+    }
+
+    protected processDiscardPageDraft(response: Response): Promise<PageDraftDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageDraftDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageDraftDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    previewPageDraft(id: string): Promise<PageViewDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/draft/preview";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreviewPageDraft(_response);
+        });
+    }
+
+    protected processPreviewPageDraft(response: Response): Promise<PageViewDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageViewDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageViewDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    publishPage(id: string): Promise<PageRevisionSummaryDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/publish";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPublishPage(_response);
+        });
+    }
+
+    protected processPublishPage(response: Response): Promise<PageRevisionSummaryDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageRevisionSummaryDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageRevisionSummaryDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    listPageRevisions(id: string): Promise<PageRevisionSummaryDto[]> {
+        let url_ = this.baseUrl + "/api/pages/{id}/revisions";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processListPageRevisions(_response);
+        });
+    }
+
+    protected processListPageRevisions(response: Response): Promise<PageRevisionSummaryDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(PageRevisionSummaryDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageRevisionSummaryDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPageRevision(id: string, revisionId: string): Promise<PageRevisionDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/revisions/{revisionId}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (revisionId === undefined || revisionId === null)
+            throw new globalThis.Error("The parameter 'revisionId' must be defined.");
+        url_ = url_.replace("{revisionId}", encodeURIComponent("" + revisionId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageRevision(_response);
+        });
+    }
+
+    protected processGetPageRevision(response: Response): Promise<PageRevisionDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageRevisionDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageRevisionDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    restorePageRevision(id: string, revisionId: string): Promise<PageDraftDto> {
+        let url_ = this.baseUrl + "/api/pages/{id}/revisions/{revisionId}/restore";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (revisionId === undefined || revisionId === null)
+            throw new globalThis.Error("The parameter 'revisionId' must be defined.");
+        url_ = url_.replace("{revisionId}", encodeURIComponent("" + revisionId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRestorePageRevision(_response);
+        });
+    }
+
+    protected processRestorePageRevision(response: Response): Promise<PageDraftDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PageDraftDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PageDraftDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPageMemberPicture(id: string, userId: string): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/pages/{id}/members/{userId}/picture";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageMemberPicture(_response);
+        });
+    }
+
+    protected processGetPageMemberPicture(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getPageTree(): Promise<ContentNodeAdminDto[]> {
+        let url_ = this.baseUrl + "/api/page-tree";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetPageTree(_response);
+        });
+    }
+
+    protected processGetPageTree(response: Response): Promise<ContentNodeAdminDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ContentNodeAdminDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ContentNodeAdminDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    createContentNode(body: CreateContentNodeRequest): Promise<ContentNodeAdminDto> {
+        let url_ = this.baseUrl + "/api/page-tree/nodes";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateContentNode(_response);
+        });
+    }
+
+    protected processCreateContentNode(response: Response): Promise<ContentNodeAdminDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ContentNodeAdminDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ContentNodeAdminDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    updateContentNode(id: string, body: UpdateContentNodeSettingsRequest): Promise<ContentNodeAdminDto> {
+        let url_ = this.baseUrl + "/api/page-tree/nodes/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateContentNode(_response);
+        });
+    }
+
+    protected processUpdateContentNode(response: Response): Promise<ContentNodeAdminDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ContentNodeAdminDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ContentNodeAdminDto>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    moveContentNode(id: string, body: MoveContentNodeRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/page-tree/nodes/{id}/move";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processMoveContentNode(_response);
+        });
+    }
+
+    protected processMoveContentNode(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    archiveContentNode(id: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/page-tree/nodes/{id}/archive";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processArchiveContentNode(_response);
+        });
+    }
+
+    protected processArchiveContentNode(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    listArchivedContent(): Promise<ArchivedContentBatchDto[]> {
+        let url_ = this.baseUrl + "/api/page-tree/archive";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processListArchivedContent(_response);
+        });
+    }
+
+    protected processListArchivedContent(response: Response): Promise<ArchivedContentBatchDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ArchivedContentBatchDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ArchivedContentBatchDto[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    restoreArchivedContent(batchId: string, body: RestoreContentBatchRequest): Promise<void> {
+        let url_ = this.baseUrl + "/api/page-tree/archive/{batchId}/restore";
+        if (batchId === undefined || batchId === null)
+            throw new globalThis.Error("The parameter 'batchId' must be defined.");
+        url_ = url_.replace("{batchId}", encodeURIComponent("" + batchId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRestoreArchivedContent(_response);
+        });
+    }
+
+    protected processRestoreArchivedContent(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    listBuiltInRoutes(): Promise<BuiltInRouteDto[]> {
+        let url_ = this.baseUrl + "/api/page-tree/built-in-routes";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processListBuiltInRoutes(_response);
+        });
+    }
+
+    protected processListBuiltInRoutes(response: Response): Promise<BuiltInRouteDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(BuiltInRouteDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 500) {
+            return response.text().then((_responseText) => {
+            let result500: any = null;
+            let resultData500 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result500 = ProblemDetails.fromJS(resultData500);
+            return throwException("Internal Error", status, _responseText, _headers, result500);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<BuiltInRouteDto[]>(null as any);
     }
 
     /**
@@ -14147,6 +15576,94 @@ export interface IApiStatusResponse {
     [key: string]: any;
 }
 
+export class ArchivedContentBatchDto implements IArchivedContentBatchDto {
+    batchId!: string;
+    rootNodeId!: string;
+    rootLabel!: string;
+    rootType!: ContentNodeType;
+    nodeCount!: number;
+    archivedAt!: Date;
+    archivedByUserId!: string | undefined;
+    archivedByName!: string | undefined;
+    originalParentId!: string | undefined;
+    originalParentLabel!: string | undefined;
+    originalParentAvailable!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IArchivedContentBatchDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.batchId = _data["batchId"];
+            this.rootNodeId = _data["rootNodeId"];
+            this.rootLabel = _data["rootLabel"];
+            this.rootType = _data["rootType"];
+            this.nodeCount = _data["nodeCount"];
+            this.archivedAt = _data["archivedAt"] ? new Date(_data["archivedAt"].toString()) : undefined as any;
+            this.archivedByUserId = _data["archivedByUserId"];
+            this.archivedByName = _data["archivedByName"];
+            this.originalParentId = _data["originalParentId"];
+            this.originalParentLabel = _data["originalParentLabel"];
+            this.originalParentAvailable = _data["originalParentAvailable"];
+        }
+    }
+
+    static fromJS(data: any): ArchivedContentBatchDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ArchivedContentBatchDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["batchId"] = this.batchId;
+        data["rootNodeId"] = this.rootNodeId;
+        data["rootLabel"] = this.rootLabel;
+        data["rootType"] = this.rootType;
+        data["nodeCount"] = this.nodeCount;
+        data["archivedAt"] = this.archivedAt ? this.archivedAt.toISOString() : undefined as any;
+        data["archivedByUserId"] = this.archivedByUserId;
+        data["archivedByName"] = this.archivedByName;
+        data["originalParentId"] = this.originalParentId;
+        data["originalParentLabel"] = this.originalParentLabel;
+        data["originalParentAvailable"] = this.originalParentAvailable;
+        return data;
+    }
+}
+
+export interface IArchivedContentBatchDto {
+    batchId: string;
+    rootNodeId: string;
+    rootLabel: string;
+    rootType: ContentNodeType;
+    nodeCount: number;
+    archivedAt: Date;
+    archivedByUserId: string | undefined;
+    archivedByName: string | undefined;
+    originalParentId: string | undefined;
+    originalParentLabel: string | undefined;
+    originalParentAvailable: boolean;
+
+    [key: string]: any;
+}
+
 export class AssignExamRequest implements IAssignExamRequest {
     userId!: string;
     examTypeId!: string;
@@ -14759,12 +16276,88 @@ export enum BluePermission {
     GalleryTag = "GalleryTag",
     GalleryModerate = "GalleryModerate",
     GalleryManage = "GalleryManage",
+    PagesManage = "PagesManage",
 }
 
 export enum BlueUserSex {
     Male = "Male",
     Female = "Female",
     Unknown = "Unknown",
+}
+
+export class BuiltInRouteDto implements IBuiltInRouteDto {
+    key!: string;
+    path!: string;
+    defaultLabel!: string;
+    requiresLogin!: boolean;
+    anyOfPermissions!: BluePermission[];
+
+    [key: string]: any;
+
+    constructor(data?: IBuiltInRouteDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.anyOfPermissions = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.key = _data["key"];
+            this.path = _data["path"];
+            this.defaultLabel = _data["defaultLabel"];
+            this.requiresLogin = _data["requiresLogin"];
+            if (Array.isArray(_data["anyOfPermissions"])) {
+                this.anyOfPermissions = [] as any;
+                for (let item of _data["anyOfPermissions"])
+                    this.anyOfPermissions!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): BuiltInRouteDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new BuiltInRouteDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["key"] = this.key;
+        data["path"] = this.path;
+        data["defaultLabel"] = this.defaultLabel;
+        data["requiresLogin"] = this.requiresLogin;
+        if (Array.isArray(this.anyOfPermissions)) {
+            data["anyOfPermissions"] = [];
+            for (let item of this.anyOfPermissions)
+                data["anyOfPermissions"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IBuiltInRouteDto {
+    key: string;
+    path: string;
+    defaultLabel: string;
+    requiresLogin: boolean;
+    anyOfPermissions: BluePermission[];
+
+    [key: string]: any;
 }
 
 export enum ClusterCriterionType {
@@ -14824,6 +16417,256 @@ export interface IClusterMemberDto {
     userId: string;
     fullname: string;
     email: string;
+
+    [key: string]: any;
+}
+
+export class ContentNodeAdminDto implements IContentNodeAdminDto {
+    id!: string;
+    parentId!: string | undefined;
+    type!: ContentNodeType;
+    menuLabel!: string;
+    slug!: string | undefined;
+    sortOrder!: number;
+    showInMenu!: boolean;
+    visibility!: ContentVisibility;
+    builtInRouteKey!: string | undefined;
+    externalUrl!: string | undefined;
+    viewClusterIds!: string[];
+    editorClusterIds!: string[];
+    path!: string | undefined;
+    isPublished!: boolean;
+    hasDraft!: boolean;
+    children!: ContentNodeAdminDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IContentNodeAdminDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.viewClusterIds = [];
+            this.editorClusterIds = [];
+            this.children = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.parentId = _data["parentId"];
+            this.type = _data["type"];
+            this.menuLabel = _data["menuLabel"];
+            this.slug = _data["slug"];
+            this.sortOrder = _data["sortOrder"];
+            this.showInMenu = _data["showInMenu"];
+            this.visibility = _data["visibility"];
+            this.builtInRouteKey = _data["builtInRouteKey"];
+            this.externalUrl = _data["externalUrl"];
+            if (Array.isArray(_data["viewClusterIds"])) {
+                this.viewClusterIds = [] as any;
+                for (let item of _data["viewClusterIds"])
+                    this.viewClusterIds!.push(item);
+            }
+            if (Array.isArray(_data["editorClusterIds"])) {
+                this.editorClusterIds = [] as any;
+                for (let item of _data["editorClusterIds"])
+                    this.editorClusterIds!.push(item);
+            }
+            this.path = _data["path"];
+            this.isPublished = _data["isPublished"];
+            this.hasDraft = _data["hasDraft"];
+            if (Array.isArray(_data["children"])) {
+                this.children = [] as any;
+                for (let item of _data["children"])
+                    this.children!.push(ContentNodeAdminDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ContentNodeAdminDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ContentNodeAdminDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["parentId"] = this.parentId;
+        data["type"] = this.type;
+        data["menuLabel"] = this.menuLabel;
+        data["slug"] = this.slug;
+        data["sortOrder"] = this.sortOrder;
+        data["showInMenu"] = this.showInMenu;
+        data["visibility"] = this.visibility;
+        data["builtInRouteKey"] = this.builtInRouteKey;
+        data["externalUrl"] = this.externalUrl;
+        if (Array.isArray(this.viewClusterIds)) {
+            data["viewClusterIds"] = [];
+            for (let item of this.viewClusterIds)
+                data["viewClusterIds"].push(item);
+        }
+        if (Array.isArray(this.editorClusterIds)) {
+            data["editorClusterIds"] = [];
+            for (let item of this.editorClusterIds)
+                data["editorClusterIds"].push(item);
+        }
+        data["path"] = this.path;
+        data["isPublished"] = this.isPublished;
+        data["hasDraft"] = this.hasDraft;
+        if (Array.isArray(this.children)) {
+            data["children"] = [];
+            for (let item of this.children)
+                data["children"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IContentNodeAdminDto {
+    id: string;
+    parentId: string | undefined;
+    type: ContentNodeType;
+    menuLabel: string;
+    slug: string | undefined;
+    sortOrder: number;
+    showInMenu: boolean;
+    visibility: ContentVisibility;
+    builtInRouteKey: string | undefined;
+    externalUrl: string | undefined;
+    viewClusterIds: string[];
+    editorClusterIds: string[];
+    path: string | undefined;
+    isPublished: boolean;
+    hasDraft: boolean;
+    children: ContentNodeAdminDto[];
+
+    [key: string]: any;
+}
+
+export enum ContentNodeType {
+    Group = "Group",
+    Page = "Page",
+    BuiltIn = "BuiltIn",
+    External = "External",
+}
+
+export enum ContentVisibility {
+    Public = "Public",
+    Members = "Members",
+    Restricted = "Restricted",
+}
+
+export class CreateContentNodeRequest implements ICreateContentNodeRequest {
+    parentId!: string | undefined;
+    type!: ContentNodeType;
+    menuLabel!: string;
+    slug!: string | undefined;
+    showInMenu!: boolean;
+    visibility!: ContentVisibility;
+    builtInRouteKey!: string | undefined;
+    externalUrl!: string | undefined;
+    viewClusterIds!: string[] | undefined;
+    editorClusterIds!: string[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateContentNodeRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.parentId = _data["parentId"];
+            this.type = _data["type"];
+            this.menuLabel = _data["menuLabel"];
+            this.slug = _data["slug"];
+            this.showInMenu = _data["showInMenu"];
+            this.visibility = _data["visibility"];
+            this.builtInRouteKey = _data["builtInRouteKey"];
+            this.externalUrl = _data["externalUrl"];
+            if (Array.isArray(_data["viewClusterIds"])) {
+                this.viewClusterIds = [] as any;
+                for (let item of _data["viewClusterIds"])
+                    this.viewClusterIds!.push(item);
+            }
+            if (Array.isArray(_data["editorClusterIds"])) {
+                this.editorClusterIds = [] as any;
+                for (let item of _data["editorClusterIds"])
+                    this.editorClusterIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateContentNodeRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateContentNodeRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["parentId"] = this.parentId;
+        data["type"] = this.type;
+        data["menuLabel"] = this.menuLabel;
+        data["slug"] = this.slug;
+        data["showInMenu"] = this.showInMenu;
+        data["visibility"] = this.visibility;
+        data["builtInRouteKey"] = this.builtInRouteKey;
+        data["externalUrl"] = this.externalUrl;
+        if (Array.isArray(this.viewClusterIds)) {
+            data["viewClusterIds"] = [];
+            for (let item of this.viewClusterIds)
+                data["viewClusterIds"].push(item);
+        }
+        if (Array.isArray(this.editorClusterIds)) {
+            data["editorClusterIds"] = [];
+            for (let item of this.editorClusterIds)
+                data["editorClusterIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateContentNodeRequest {
+    parentId: string | undefined;
+    type: ContentNodeType;
+    menuLabel: string;
+    slug: string | undefined;
+    showInMenu: boolean;
+    visibility: ContentVisibility;
+    builtInRouteKey: string | undefined;
+    externalUrl: string | undefined;
+    viewClusterIds: string[] | undefined;
+    editorClusterIds: string[] | undefined;
 
     [key: string]: any;
 }
@@ -15655,6 +17498,50 @@ export class IsMemberDto implements IIsMemberDto {
 
 export interface IIsMemberDto {
     isMember: boolean;
+
+    [key: string]: any;
+}
+
+export class JsonElement implements IJsonElement {
+
+    [key: string]: any;
+
+    constructor(data?: IJsonElement) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+        }
+    }
+
+    static fromJS(data: any): JsonElement {
+        data = typeof data === 'object' ? data : {};
+        let result = new JsonElement();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        return data;
+    }
+}
+
+export interface IJsonElement {
 
     [key: string]: any;
 }
@@ -17141,6 +19028,133 @@ export interface IMemberClusterDto {
     [key: string]: any;
 }
 
+export class MemberListDataDto implements IMemberListDataDto {
+    showPhoto!: boolean;
+    showRole!: boolean;
+    members!: MemberListEntryDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IMemberListDataDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.members = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.showPhoto = _data["showPhoto"];
+            this.showRole = _data["showRole"];
+            if (Array.isArray(_data["members"])) {
+                this.members = [] as any;
+                for (let item of _data["members"])
+                    this.members!.push(MemberListEntryDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): MemberListDataDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MemberListDataDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["showPhoto"] = this.showPhoto;
+        data["showRole"] = this.showRole;
+        if (Array.isArray(this.members)) {
+            data["members"] = [];
+            for (let item of this.members)
+                data["members"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IMemberListDataDto {
+    showPhoto: boolean;
+    showRole: boolean;
+    members: MemberListEntryDto[];
+
+    [key: string]: any;
+}
+
+export class MemberListEntryDto implements IMemberListEntryDto {
+    userId!: string;
+    displayName!: string;
+    roleName!: string | undefined;
+    hasPhoto!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IMemberListEntryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.userId = _data["userId"];
+            this.displayName = _data["displayName"];
+            this.roleName = _data["roleName"];
+            this.hasPhoto = _data["hasPhoto"];
+        }
+    }
+
+    static fromJS(data: any): MemberListEntryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new MemberListEntryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["userId"] = this.userId;
+        data["displayName"] = this.displayName;
+        data["roleName"] = this.roleName;
+        data["hasPhoto"] = this.hasPhoto;
+        return data;
+    }
+}
+
+export interface IMemberListEntryDto {
+    userId: string;
+    displayName: string;
+    roleName: string | undefined;
+    hasPhoto: boolean;
+
+    [key: string]: any;
+}
+
 export class ModerationQueueDto implements IModerationQueueDto {
     tags!: PendingTagGroupDto[];
     titles!: PendingTitleGroupDto[];
@@ -17219,6 +19233,62 @@ export enum ModerationStatus {
     Rejected = "Rejected",
 }
 
+export class MoveContentNodeRequest implements IMoveContentNodeRequest {
+    newParentId!: string | undefined;
+    index!: number;
+    createRedirect!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IMoveContentNodeRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.newParentId = _data["newParentId"];
+            this.index = _data["index"];
+            this.createRedirect = _data["createRedirect"];
+        }
+    }
+
+    static fromJS(data: any): MoveContentNodeRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new MoveContentNodeRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["newParentId"] = this.newParentId;
+        data["index"] = this.index;
+        data["createRedirect"] = this.createRedirect;
+        return data;
+    }
+}
+
+export interface IMoveContentNodeRequest {
+    newParentId: string | undefined;
+    index: number;
+    createRedirect: boolean;
+
+    [key: string]: any;
+}
+
 export class MyWeekAvailabilityDto implements IMyWeekAvailabilityDto {
     weekStart!: Date;
     days!: AvailabilityDayDto[];
@@ -17278,6 +19348,81 @@ export class MyWeekAvailabilityDto implements IMyWeekAvailabilityDto {
 export interface IMyWeekAvailabilityDto {
     weekStart: Date;
     days: AvailabilityDayDto[];
+
+    [key: string]: any;
+}
+
+export class NavigationItemDto implements INavigationItemDto {
+    id!: string;
+    label!: string;
+    href!: string | undefined;
+    external!: boolean;
+    children!: NavigationItemDto[];
+
+    [key: string]: any;
+
+    constructor(data?: INavigationItemDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.children = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.label = _data["label"];
+            this.href = _data["href"];
+            this.external = _data["external"];
+            if (Array.isArray(_data["children"])) {
+                this.children = [] as any;
+                for (let item of _data["children"])
+                    this.children!.push(NavigationItemDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): NavigationItemDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new NavigationItemDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["label"] = this.label;
+        data["href"] = this.href;
+        data["external"] = this.external;
+        if (Array.isArray(this.children)) {
+            data["children"] = [];
+            for (let item of this.children)
+                data["children"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface INavigationItemDto {
+    id: string;
+    label: string;
+    href: string | undefined;
+    external: boolean;
+    children: NavigationItemDto[];
 
     [key: string]: any;
 }
@@ -18161,6 +20306,342 @@ export enum OutingView {
     RowedHistory = "RowedHistory",
 }
 
+export class PageAssetDto implements IPageAssetDto {
+    id!: string;
+    nodeId!: string;
+    kind!: PageAssetKind;
+    fileName!: string;
+    contentType!: string;
+    size!: number;
+    status!: PageAssetStatus;
+    createdAt!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IPageAssetDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.nodeId = _data["nodeId"];
+            this.kind = _data["kind"];
+            this.fileName = _data["fileName"];
+            this.contentType = _data["contentType"];
+            this.size = _data["size"];
+            this.status = _data["status"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PageAssetDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageAssetDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["nodeId"] = this.nodeId;
+        data["kind"] = this.kind;
+        data["fileName"] = this.fileName;
+        data["contentType"] = this.contentType;
+        data["size"] = this.size;
+        data["status"] = this.status;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPageAssetDto {
+    id: string;
+    nodeId: string;
+    kind: PageAssetKind;
+    fileName: string;
+    contentType: string;
+    size: number;
+    status: PageAssetStatus;
+    createdAt: Date;
+
+    [key: string]: any;
+}
+
+export enum PageAssetKind {
+    Image = "Image",
+    Document = "Document",
+}
+
+export enum PageAssetStatus {
+    Processing = "Processing",
+    Ready = "Ready",
+    Failed = "Failed",
+}
+
+export enum PageAssetVariant {
+    Original = "Original",
+    Display = "Display",
+    Thumbnail = "Thumbnail",
+}
+
+export class PageBreadcrumbDto implements IPageBreadcrumbDto {
+    label!: string;
+    href!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IPageBreadcrumbDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.label = _data["label"];
+            this.href = _data["href"];
+        }
+    }
+
+    static fromJS(data: any): PageBreadcrumbDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageBreadcrumbDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["label"] = this.label;
+        data["href"] = this.href;
+        return data;
+    }
+}
+
+export interface IPageBreadcrumbDto {
+    label: string;
+    href: string | undefined;
+
+    [key: string]: any;
+}
+
+export class PageChildDto implements IPageChildDto {
+    id!: string;
+    label!: string;
+    href!: string;
+    type!: ContentNodeType;
+
+    [key: string]: any;
+
+    constructor(data?: IPageChildDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.label = _data["label"];
+            this.href = _data["href"];
+            this.type = _data["type"];
+        }
+    }
+
+    static fromJS(data: any): PageChildDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageChildDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["label"] = this.label;
+        data["href"] = this.href;
+        data["type"] = this.type;
+        return data;
+    }
+}
+
+export interface IPageChildDto {
+    id: string;
+    label: string;
+    href: string;
+    type: ContentNodeType;
+
+    [key: string]: any;
+}
+
+export class PageComponentDataDto implements IPageComponentDataDto {
+    name!: string;
+    memberList!: MemberListDataDto | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IPageComponentDataDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.name = _data["name"];
+            this.memberList = _data["memberList"] ? MemberListDataDto.fromJS(_data["memberList"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PageComponentDataDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageComponentDataDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["name"] = this.name;
+        data["memberList"] = this.memberList ? this.memberList.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPageComponentDataDto {
+    name: string;
+    memberList: MemberListDataDto | undefined;
+
+    [key: string]: any;
+}
+
+export class PageDraftDto implements IPageDraftDto {
+    nodeId!: string;
+    title!: string;
+    content!: JsonElement;
+    hasDraft!: boolean;
+    isPublished!: boolean;
+    publishedRevisionNumber!: number | undefined;
+    draftUpdatedAt!: Date | undefined;
+    path!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IPageDraftDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.content = new JsonElement();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.nodeId = _data["nodeId"];
+            this.title = _data["title"];
+            this.content = _data["content"] ? JsonElement.fromJS(_data["content"]) : new JsonElement();
+            this.hasDraft = _data["hasDraft"];
+            this.isPublished = _data["isPublished"];
+            this.publishedRevisionNumber = _data["publishedRevisionNumber"];
+            this.draftUpdatedAt = _data["draftUpdatedAt"] ? new Date(_data["draftUpdatedAt"].toString()) : undefined as any;
+            this.path = _data["path"];
+        }
+    }
+
+    static fromJS(data: any): PageDraftDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageDraftDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["nodeId"] = this.nodeId;
+        data["title"] = this.title;
+        data["content"] = this.content ? this.content.toJSON() : undefined as any;
+        data["hasDraft"] = this.hasDraft;
+        data["isPublished"] = this.isPublished;
+        data["publishedRevisionNumber"] = this.publishedRevisionNumber;
+        data["draftUpdatedAt"] = this.draftUpdatedAt ? this.draftUpdatedAt.toISOString() : undefined as any;
+        data["path"] = this.path;
+        return data;
+    }
+}
+
+export interface IPageDraftDto {
+    nodeId: string;
+    title: string;
+    content: JsonElement;
+    hasDraft: boolean;
+    isPublished: boolean;
+    publishedRevisionNumber: number | undefined;
+    draftUpdatedAt: Date | undefined;
+    path: string;
+
+    [key: string]: any;
+}
+
 export class PagedResultOfAgendaItemDto implements IPagedResultOfAgendaItemDto {
     items!: AgendaItemDto[];
     page!: number;
@@ -18725,6 +21206,332 @@ export interface IPagedResultOfUserDto {
     page: number;
     pageSize: number;
     totalCount: number;
+
+    [key: string]: any;
+}
+
+export class PageLookupResultDto implements IPageLookupResultDto {
+    page!: PageViewDto | undefined;
+    redirectTo!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IPageLookupResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.page = _data["page"] ? PageViewDto.fromJS(_data["page"]) : undefined as any;
+            this.redirectTo = _data["redirectTo"];
+        }
+    }
+
+    static fromJS(data: any): PageLookupResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageLookupResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["page"] = this.page ? this.page.toJSON() : undefined as any;
+        data["redirectTo"] = this.redirectTo;
+        return data;
+    }
+}
+
+export interface IPageLookupResultDto {
+    page: PageViewDto | undefined;
+    redirectTo: string | undefined;
+
+    [key: string]: any;
+}
+
+export class PageRevisionDto implements IPageRevisionDto {
+    id!: string;
+    number!: number;
+    title!: string;
+    content!: JsonElement;
+    componentData!: { [key: string]: PageComponentDataDto; };
+    publishedAt!: Date;
+    publishedByName!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IPageRevisionDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.content = new JsonElement();
+            this.componentData = {};
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.number = _data["number"];
+            this.title = _data["title"];
+            this.content = _data["content"] ? JsonElement.fromJS(_data["content"]) : new JsonElement();
+            if (_data["componentData"]) {
+                this.componentData = {} as any;
+                for (let key in _data["componentData"]) {
+                    if (_data["componentData"].hasOwnProperty(key))
+                        (this.componentData as any)![key] = _data["componentData"][key] ? PageComponentDataDto.fromJS(_data["componentData"][key]) : new PageComponentDataDto();
+                }
+            }
+            this.publishedAt = _data["publishedAt"] ? new Date(_data["publishedAt"].toString()) : undefined as any;
+            this.publishedByName = _data["publishedByName"];
+        }
+    }
+
+    static fromJS(data: any): PageRevisionDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageRevisionDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["number"] = this.number;
+        data["title"] = this.title;
+        data["content"] = this.content ? this.content.toJSON() : undefined as any;
+        if (this.componentData) {
+            data["componentData"] = {};
+            for (let key in this.componentData) {
+                if (this.componentData.hasOwnProperty(key))
+                    (data["componentData"] as any)[key] = this.componentData[key] ? this.componentData[key].toJSON() : undefined as any;
+            }
+        }
+        data["publishedAt"] = this.publishedAt ? this.publishedAt.toISOString() : undefined as any;
+        data["publishedByName"] = this.publishedByName;
+        return data;
+    }
+}
+
+export interface IPageRevisionDto {
+    id: string;
+    number: number;
+    title: string;
+    content: JsonElement;
+    componentData: { [key: string]: PageComponentDataDto; };
+    publishedAt: Date;
+    publishedByName: string | undefined;
+
+    [key: string]: any;
+}
+
+export class PageRevisionSummaryDto implements IPageRevisionSummaryDto {
+    id!: string;
+    number!: number;
+    title!: string;
+    publishedAt!: Date;
+    publishedByName!: string | undefined;
+    isCurrent!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IPageRevisionSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.number = _data["number"];
+            this.title = _data["title"];
+            this.publishedAt = _data["publishedAt"] ? new Date(_data["publishedAt"].toString()) : undefined as any;
+            this.publishedByName = _data["publishedByName"];
+            this.isCurrent = _data["isCurrent"];
+        }
+    }
+
+    static fromJS(data: any): PageRevisionSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageRevisionSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["number"] = this.number;
+        data["title"] = this.title;
+        data["publishedAt"] = this.publishedAt ? this.publishedAt.toISOString() : undefined as any;
+        data["publishedByName"] = this.publishedByName;
+        data["isCurrent"] = this.isCurrent;
+        return data;
+    }
+}
+
+export interface IPageRevisionSummaryDto {
+    id: string;
+    number: number;
+    title: string;
+    publishedAt: Date;
+    publishedByName: string | undefined;
+    isCurrent: boolean;
+
+    [key: string]: any;
+}
+
+export class PageViewDto implements IPageViewDto {
+    id!: string;
+    title!: string;
+    path!: string;
+    content!: JsonElement;
+    componentData!: { [key: string]: PageComponentDataDto; };
+    breadcrumbs!: PageBreadcrumbDto[];
+    children!: PageChildDto[];
+    isPublished!: boolean;
+    canEdit!: boolean;
+    hasDraft!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IPageViewDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.content = new JsonElement();
+            this.componentData = {};
+            this.breadcrumbs = [];
+            this.children = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.title = _data["title"];
+            this.path = _data["path"];
+            this.content = _data["content"] ? JsonElement.fromJS(_data["content"]) : new JsonElement();
+            if (_data["componentData"]) {
+                this.componentData = {} as any;
+                for (let key in _data["componentData"]) {
+                    if (_data["componentData"].hasOwnProperty(key))
+                        (this.componentData as any)![key] = _data["componentData"][key] ? PageComponentDataDto.fromJS(_data["componentData"][key]) : new PageComponentDataDto();
+                }
+            }
+            if (Array.isArray(_data["breadcrumbs"])) {
+                this.breadcrumbs = [] as any;
+                for (let item of _data["breadcrumbs"])
+                    this.breadcrumbs!.push(PageBreadcrumbDto.fromJS(item));
+            }
+            if (Array.isArray(_data["children"])) {
+                this.children = [] as any;
+                for (let item of _data["children"])
+                    this.children!.push(PageChildDto.fromJS(item));
+            }
+            this.isPublished = _data["isPublished"];
+            this.canEdit = _data["canEdit"];
+            this.hasDraft = _data["hasDraft"];
+        }
+    }
+
+    static fromJS(data: any): PageViewDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PageViewDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["title"] = this.title;
+        data["path"] = this.path;
+        data["content"] = this.content ? this.content.toJSON() : undefined as any;
+        if (this.componentData) {
+            data["componentData"] = {};
+            for (let key in this.componentData) {
+                if (this.componentData.hasOwnProperty(key))
+                    (data["componentData"] as any)[key] = this.componentData[key] ? this.componentData[key].toJSON() : undefined as any;
+            }
+        }
+        if (Array.isArray(this.breadcrumbs)) {
+            data["breadcrumbs"] = [];
+            for (let item of this.breadcrumbs)
+                data["breadcrumbs"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.children)) {
+            data["children"] = [];
+            for (let item of this.children)
+                data["children"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["isPublished"] = this.isPublished;
+        data["canEdit"] = this.canEdit;
+        data["hasDraft"] = this.hasDraft;
+        return data;
+    }
+}
+
+export interface IPageViewDto {
+    id: string;
+    title: string;
+    path: string;
+    content: JsonElement;
+    componentData: { [key: string]: PageComponentDataDto; };
+    breadcrumbs: PageBreadcrumbDto[];
+    children: PageChildDto[];
+    isPublished: boolean;
+    canEdit: boolean;
+    hasDraft: boolean;
 
     [key: string]: any;
 }
@@ -19506,6 +22313,58 @@ export interface IReorderRolesRequest {
     [key: string]: any;
 }
 
+export class RestoreContentBatchRequest implements IRestoreContentBatchRequest {
+    restoreToOriginalParent!: boolean;
+    newParentId!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IRestoreContentBatchRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.restoreToOriginalParent = _data["restoreToOriginalParent"];
+            this.newParentId = _data["newParentId"];
+        }
+    }
+
+    static fromJS(data: any): RestoreContentBatchRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new RestoreContentBatchRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["restoreToOriginalParent"] = this.restoreToOriginalParent;
+        data["newParentId"] = this.newParentId;
+        return data;
+    }
+}
+
+export interface IRestoreContentBatchRequest {
+    restoreToOriginalParent: boolean;
+    newParentId: string | undefined;
+
+    [key: string]: any;
+}
+
 export class ReviewRequest implements IReviewRequest {
     ids!: string[];
     approve!: boolean;
@@ -19565,6 +22424,61 @@ export class ReviewRequest implements IReviewRequest {
 export interface IReviewRequest {
     ids: string[];
     approve: boolean;
+
+    [key: string]: any;
+}
+
+export class SavePageDraftRequest implements ISavePageDraftRequest {
+    title!: string;
+    content!: JsonElement;
+
+    [key: string]: any;
+
+    constructor(data?: ISavePageDraftRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.content = new JsonElement();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.title = _data["title"];
+            this.content = _data["content"] ? JsonElement.fromJS(_data["content"]) : new JsonElement();
+        }
+    }
+
+    static fromJS(data: any): SavePageDraftRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new SavePageDraftRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["title"] = this.title;
+        data["content"] = this.content ? this.content.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ISavePageDraftRequest {
+    title: string;
+    content: JsonElement;
 
     [key: string]: any;
 }
@@ -20806,6 +23720,102 @@ export class TagPhotoRequest implements ITagPhotoRequest {
 
 export interface ITagPhotoRequest {
     userId: string;
+
+    [key: string]: any;
+}
+
+export class UpdateContentNodeSettingsRequest implements IUpdateContentNodeSettingsRequest {
+    menuLabel!: string;
+    slug!: string | undefined;
+    showInMenu!: boolean;
+    visibility!: ContentVisibility;
+    builtInRouteKey!: string | undefined;
+    externalUrl!: string | undefined;
+    viewClusterIds!: string[] | undefined;
+    editorClusterIds!: string[] | undefined;
+    createRedirect!: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IUpdateContentNodeSettingsRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.menuLabel = _data["menuLabel"];
+            this.slug = _data["slug"];
+            this.showInMenu = _data["showInMenu"];
+            this.visibility = _data["visibility"];
+            this.builtInRouteKey = _data["builtInRouteKey"];
+            this.externalUrl = _data["externalUrl"];
+            if (Array.isArray(_data["viewClusterIds"])) {
+                this.viewClusterIds = [] as any;
+                for (let item of _data["viewClusterIds"])
+                    this.viewClusterIds!.push(item);
+            }
+            if (Array.isArray(_data["editorClusterIds"])) {
+                this.editorClusterIds = [] as any;
+                for (let item of _data["editorClusterIds"])
+                    this.editorClusterIds!.push(item);
+            }
+            this.createRedirect = _data["createRedirect"];
+        }
+    }
+
+    static fromJS(data: any): UpdateContentNodeSettingsRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateContentNodeSettingsRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["menuLabel"] = this.menuLabel;
+        data["slug"] = this.slug;
+        data["showInMenu"] = this.showInMenu;
+        data["visibility"] = this.visibility;
+        data["builtInRouteKey"] = this.builtInRouteKey;
+        data["externalUrl"] = this.externalUrl;
+        if (Array.isArray(this.viewClusterIds)) {
+            data["viewClusterIds"] = [];
+            for (let item of this.viewClusterIds)
+                data["viewClusterIds"].push(item);
+        }
+        if (Array.isArray(this.editorClusterIds)) {
+            data["editorClusterIds"] = [];
+            for (let item of this.editorClusterIds)
+                data["editorClusterIds"].push(item);
+        }
+        data["createRedirect"] = this.createRedirect;
+        return data;
+    }
+}
+
+export interface IUpdateContentNodeSettingsRequest {
+    menuLabel: string;
+    slug: string | undefined;
+    showInMenu: boolean;
+    visibility: ContentVisibility;
+    builtInRouteKey: string | undefined;
+    externalUrl: string | undefined;
+    viewClusterIds: string[] | undefined;
+    editorClusterIds: string[] | undefined;
+    createRedirect: boolean;
 
     [key: string]: any;
 }

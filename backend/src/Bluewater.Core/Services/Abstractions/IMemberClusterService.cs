@@ -13,4 +13,10 @@ public interface IMemberClusterService
     Task RemoveCriterionAsync(Guid clusterId, Guid criterionId);
     Task<List<ClusterMemberDto>> ResolveMembersAsync(Guid clusterId);
     Task<bool> IsMemberAsync(Guid clusterId, Guid userId);
+
+    /// <summary>
+    /// Ids of every cluster the user belongs to via their current-season group memberships.
+    /// Shared by features that restrict access by cluster (signups, content pages).
+    /// </summary>
+    Task<HashSet<Guid>> GetClusterIdsForUserAsync(Guid userId);
 }

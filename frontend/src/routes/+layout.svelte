@@ -14,7 +14,7 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 <NavigationProgress />
 <div class="flex min-h-screen flex-col">
-	<NavBar />
+	<NavBar items={data.nav} />
 	<Breadcrumbs />
 	<main class="flex-1">
 		{@render children()}
