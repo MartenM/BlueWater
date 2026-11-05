@@ -9,10 +9,12 @@ using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Mail;
 using Bluewater.Domain.Models.News;
 using Bluewater.Domain.Models.Signup;
+using Bluewater.Infra.Options;
 using Bluewater.Infra.Services.Abstractions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Bluewater.Infra.Context;
 
@@ -25,18 +27,21 @@ public class BluewaterContextSeeder
         BluewaterContext context,
         UserManager<BlueUser> userManager,
         IFileStorageService fileStorageService,
-        ILogger<BluewaterContextSeeder> logger)
+        ILogger<BluewaterContextSeeder> logger,
+        IOptions<SeedingOptions> options)
     {
         _context = context;
         _userManager = userManager;
         _fileStorageService = fileStorageService;
         _logger = logger;
+        _options = options.Value;
     }
 
     private readonly BluewaterContext _context;
     private readonly UserManager<BlueUser> _userManager;
     private readonly IFileStorageService _fileStorageService;
     private readonly ILogger<BluewaterContextSeeder> _logger;
+    private readonly SeedingOptions _options;
 
     public async Task SeedDevelopmentAsync()
     {
@@ -52,7 +57,7 @@ public class BluewaterContextSeeder
 
         var faker = new Faker("nl") { Random = new Randomizer(FakerSeed) };
 
-        var adminUser = await CreateAdminUserAsync("admin");
+        var adminUser = await CreateAdminUserAsync(string.IsNullOrEmpty(_options.AdminPassword) ? "admin" : _options.AdminPassword);
         var memberUsers = await CreateMemberUsersAsync(faker, count: 20);
 
         var season = CreateSeason();

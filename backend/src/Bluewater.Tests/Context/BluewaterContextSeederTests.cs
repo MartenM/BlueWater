@@ -1,13 +1,36 @@
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Infra.Context;
+using Bluewater.Infra.Options;
 using Bluewater.Infra.Services.Abstractions;
 using Bluewater.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Bluewater.Tests.Context;
 
 public class BluewaterContextSeederTests : SqliteServiceTestBase
 {
+    [Fact]
+    public async Task SeedDevelopmentAsync_UsesAdminPassword_WhenNotConfigured()
+    {
+        await GetService<BluewaterContextSeeder>().SeedDevelopmentAsync();
+
+        var admin = await Db.Users.FirstAsync(x => x.UserName == "admin");
+        (await UserManager.CheckPasswordAsync(admin, "admin")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task SeedDevelopmentAsync_UsesConfiguredAdminPassword()
+    {
+        GetService<IOptions<SeedingOptions>>().Value.AdminPassword = "Configured1!";
+
+        await GetService<BluewaterContextSeeder>().SeedDevelopmentAsync();
+
+        var admin = await Db.Users.FirstAsync(x => x.UserName == "admin");
+        (await UserManager.CheckPasswordAsync(admin, "Configured1!")).ShouldBeTrue();
+        (await UserManager.CheckPasswordAsync(admin, "admin")).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task SeedAsync_AssignsPlaceholderProfilePicture_ToAdminUser()
     {
