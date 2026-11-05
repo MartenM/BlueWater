@@ -3,16 +3,18 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY Bluewater.sln ./
+# Publish for the target architecture only. Without this, Magick.NET ships native binaries for every
+# OS, making the publish layer too big to push through Cloudflare's 100 MB upload limit.
+ARG TARGETARCH
+
 COPY src/Bluewater.Api/Bluewater.Api.csproj src/Bluewater.Api/
 COPY src/Bluewater.Core/Bluewater.Core.csproj src/Bluewater.Core/
 COPY src/Bluewater.Domain/Bluewater.Domain.csproj src/Bluewater.Domain/
 COPY src/Bluewater.Infra/Bluewater.Infra.csproj src/Bluewater.Infra/
-COPY src/Bluewater.Tests/Bluewater.Tests.csproj src/Bluewater.Tests/
-RUN dotnet restore Bluewater.sln
+RUN dotnet restore src/Bluewater.Api/Bluewater.Api.csproj -a $TARGETARCH
 
 COPY . .
-RUN dotnet publish src/Bluewater.Api/Bluewater.Api.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/Bluewater.Api/Bluewater.Api.csproj -c Release -a $TARGETARCH --self-contained false -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
