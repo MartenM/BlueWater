@@ -13,6 +13,15 @@
 # pod is replaced. After replacing the Postgres pod, restart the API so it re-creates the schema:
 #   kubectl -n bluewater rollout restart deployment/api
 #
+# To keep uploaded files, store them in S3 instead. The bucket must already exist. In the ConfigMap, replace
+# the FileStorage section with the first block, and add the second to appsettings.Production.json in the Secret:
+#   "FileStorage": {
+#     "Provider": "S3",
+#     "S3": { "ServiceUrl": "https://s3.example.com", "Region": "us-east-1", "Bucket": "bluewater", "ForcePathStyle": true }
+#   }
+#
+#   "FileStorage": { "S3": { "AccessKey": "CHANGE_ME", "SecretKey": "CHANGE_ME" } }
+#
 # The API reads its config from mounted files, which don't update in a running pod. Restart it the
 # same way after changing the ConfigMap or Secret.
 #

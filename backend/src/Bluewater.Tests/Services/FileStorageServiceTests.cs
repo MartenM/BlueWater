@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bluewater.Tests.Services;
 
-public class LocalFileStorageServiceTests : SqliteServiceTestBase
+public class FileStorageServiceTests : SqliteServiceTestBase
 {
     private readonly IFileStorageService _sut;
 
-    public LocalFileStorageServiceTests()
+    public FileStorageServiceTests()
     {
         _sut = GetService<IFileStorageService>();
     }
@@ -30,7 +30,7 @@ public class LocalFileStorageServiceTests : SqliteServiceTestBase
 
         (await Db.StoredFiles.CountAsync(x => x.Id == result.Id)).ShouldBe(1);
 
-        var path = Path.Combine(FileStorageRootPath, "png", $"{result.Id}.png");
+        var path = Path.Combine(FileStorageRootPath, result.Id.ToString());
         File.Exists(path).ShouldBeTrue();
         (await File.ReadAllBytesAsync(path)).ShouldBe(bytes);
     }
@@ -41,7 +41,6 @@ public class LocalFileStorageServiceTests : SqliteServiceTestBase
         var result = await _sut.StoreAsync(new MemoryStream("data"u8.ToArray()), "no-extension", "application/octet-stream");
 
         result.Extension.ShouldBe("bin");
-        File.Exists(Path.Combine(FileStorageRootPath, "bin", $"{result.Id}.bin")).ShouldBeTrue();
     }
 
     [Fact]
@@ -71,7 +70,7 @@ public class LocalFileStorageServiceTests : SqliteServiceTestBase
     public async Task DeleteAsync_RemovesDbRow_AndPhysicalFile()
     {
         var stored = await _sut.StoreAsync(new MemoryStream("bye"u8.ToArray()), "note.txt", "text/plain");
-        var path = Path.Combine(FileStorageRootPath, "txt", $"{stored.Id}.txt");
+        var path = Path.Combine(FileStorageRootPath, stored.Id.ToString());
 
         await _sut.DeleteAsync(stored.Id);
 

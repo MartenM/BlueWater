@@ -18,6 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="AWSSDK.S3" Version="4.0.104.10" />
       <PackageReference Include="Bogus" Version="35.6.5" />
       <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.17.2" />
       <PackageReference Include="MailKit" Version="4.17.0" />

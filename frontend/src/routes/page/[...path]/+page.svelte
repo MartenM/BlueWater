@@ -21,8 +21,6 @@
 	});
 </script>
 
-<svelte:head><title>{cmsPage.title}</title></svelte:head>
-
 <!-- eslint-disable svelte/no-navigation-without-resolve -- CMS page hrefs are data-driven paths from the content tree -->
 <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
 	{#if cmsPage.canEdit && !cmsPage.isPublished}

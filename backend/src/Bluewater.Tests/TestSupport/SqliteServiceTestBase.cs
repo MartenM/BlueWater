@@ -149,7 +149,8 @@ public abstract class SqliteServiceTestBase : IDisposable
 
         _fileStorageRootPath = Path.Combine(Path.GetTempPath(), "bluewater-tests", Guid.NewGuid().ToString());
         services.Configure<LocalFileStorageOptions>(o => o.RootPath = _fileStorageRootPath);
-        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        services.AddSingleton<IFileContentStore, LocalFileContentStore>();
+        services.AddScoped<IFileStorageService, FileStorageService>();
         services.Configure<GalleryOptions>(_ => { });
         services.AddSingleton<IImageProcessingService, ImageProcessingService>();
         services.AddScoped<Bluewater.Core.Services.Gallery.PhotoProcessingJob>();

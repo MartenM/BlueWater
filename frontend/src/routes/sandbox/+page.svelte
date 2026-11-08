@@ -4,8 +4,6 @@
 	import HasPermission from '$lib/components/HasPermission.svelte';
 </script>
 
-<svelte:head><title>Sandbox</title></svelte:head>
-
 <div class="mx-auto max-w-5xl space-y-6 px-4 py-10">
 	<div>
 		<h1 class="text-xl font-semibold">Sandbox</h1>

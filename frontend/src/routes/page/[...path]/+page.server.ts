@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageViewDto } from '$lib/api/apiClient';
 import { serverApiClient } from '$lib/server/api/client';
+import type { PageMeta } from '$lib/site';
 import type { PageServerLoad } from './$types';
 
 function status(err: unknown): number | undefined {
@@ -38,5 +39,8 @@ export const load: PageServerLoad = async ({ params, url, cookies, fetch }) => {
 	}
 
 	// structuredClone turns the generated DTO class instances into plain objects SvelteKit can serialize.
-	return { page: structuredClone(result.page) as PageViewDto };
+	return {
+		page: structuredClone(result.page) as PageViewDto,
+		meta: { title: result.page.title } satisfies PageMeta
+	};
 };

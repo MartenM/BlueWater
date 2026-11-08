@@ -1,4 +1,5 @@
 using System.Text;
+using Amazon.S3;
 using Bluewater.Api.Authorization;
 using Bluewater.Api.Options;
 using Bluewater.Core.Options;
@@ -17,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using TokenOptions = Bluewater.Infra.Options.TokenOptions;
 
@@ -42,10 +44,6 @@ public static class WebApplicationBuilderExtensions
             .Bind(builder.Configuration.GetSection("Cors"))
             .ValidateOnStart();
 
-        builder.Services.AddOptions<LocalFileStorageOptions>()
-            .Bind(builder.Configuration.GetSection("FileStorage:Local"))
-            .ValidateOnStart();
-
         builder.Services.AddOptions<SeedingOptions>()
             .Bind(builder.Configuration.GetSection("Seeding"))
             .ValidateOnStart();
@@ -58,6 +56,7 @@ public static class WebApplicationBuilderExtensions
             .Bind(builder.Configuration.GetSection("Gallery"))
             .ValidateOnStart();
 
+        builder.AddFileStorage();
         builder.AddDatabase();
         builder.AddBlueCors();
         builder.AddMailAndBackgroundJobs();
@@ -152,7 +151,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
         builder.Services.AddScoped<IMaterialReservationService, MaterialReservationService>();
         builder.Services.AddScoped<IAppSettingsService, AppSettingsService>();
-        builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        builder.Services.AddScoped<IFileStorageService, FileStorageService>();
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.IMergeTokenRenderer, Bluewater.Core.Services.Mail.MergeTokenRenderer>();
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.IMailContentRenderer, Bluewater.Core.Services.Mail.MailContentRenderer>();
         builder.Services.AddScoped<IMailLayoutService, MailLayoutService>();
@@ -189,6 +188,45 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddValidatorsFromAssemblyContaining<UpsertNewsPostRequestValidator>();
 
         return builder;
+    }
+
+    private static void AddFileStorage(this WebApplicationBuilder builder)
+    {
+        var provider = builder.Configuration["FileStorage:Provider"] ?? "Local";
+        switch (provider)
+        {
+            case "Local":
+                builder.Services.AddOptions<LocalFileStorageOptions>()
+                    .Bind(builder.Configuration.GetSection("FileStorage:Local"))
+                    .ValidateOnStart();
+                builder.Services.AddSingleton<IFileContentStore, LocalFileContentStore>();
+                break;
+            case "S3":
+                var section = builder.Configuration.GetSection("FileStorage:S3");
+                // Checked here rather than with ValidateOnStart, which only runs after the startup migrations and seeding.
+                var missing = new[]
+                    {
+                        nameof(S3FileStorageOptions.ServiceUrl),
+                        nameof(S3FileStorageOptions.Region),
+                        nameof(S3FileStorageOptions.Bucket),
+                        nameof(S3FileStorageOptions.AccessKey),
+                        nameof(S3FileStorageOptions.SecretKey)
+                    }
+                    .Where(name => string.IsNullOrWhiteSpace(section[name]))
+                    .ToList();
+                if (missing.Count > 0)
+                {
+                    throw new InvalidOperationException($"FileStorage:S3 is missing required settings: {string.Join(", ", missing)}.");
+                }
+
+                builder.Services.AddOptions<S3FileStorageOptions>().Bind(section);
+                builder.Services.AddSingleton<IAmazonS3>(sp =>
+                    S3FileContentStore.CreateClient(sp.GetRequiredService<IOptions<S3FileStorageOptions>>().Value));
+                builder.Services.AddSingleton<IFileContentStore, S3FileContentStore>();
+                break;
+            default:
+                throw new InvalidOperationException($"Unknown FileStorage:Provider '{provider}'. Expected 'Local' or 'S3'.");
+        }
     }
 
     private static WebApplicationBuilder AddDatabase(this WebApplicationBuilder builder)

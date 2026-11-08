@@ -1,37 +1,29 @@
 using Bluewater.Domain.Models.Files;
 using Bluewater.Infra.Context;
-using Bluewater.Infra.Options;
 using Bluewater.Infra.Services.Abstractions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace Bluewater.Infra.Services;
 
-public class LocalFileStorageService : IFileStorageService
+public class FileStorageService : IFileStorageService
 {
     private readonly BluewaterContext _db;
     private readonly ICurrentUserAccessor _currentUserAccessor;
-    private readonly IOptions<LocalFileStorageOptions> _options;
+    private readonly IFileContentStore _contentStore;
 
-    public LocalFileStorageService(BluewaterContext db, ICurrentUserAccessor currentUserAccessor, IOptions<LocalFileStorageOptions> options)
+    public FileStorageService(BluewaterContext db, ICurrentUserAccessor currentUserAccessor, IFileContentStore contentStore)
     {
         _db = db;
         _currentUserAccessor = currentUserAccessor;
-        _options = options;
+        _contentStore = contentStore;
     }
 
     public async Task<StoredFile> StoreAsync(Stream content, string originalFileName, string contentType, CancellationToken cancellationToken = default)
     {
         var extension = SanitizeExtension(originalFileName);
         var id = Guid.NewGuid();
-        var path = BuildPath(extension, id);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-
-        await using (var fileStream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 4096, useAsync: true))
-        {
-            await content.CopyToAsync(fileStream, cancellationToken);
-        }
+        var sizeBytes = await _contentStore.WriteAsync(id, content, contentType, cancellationToken);
 
         var storedFile = new StoredFile
         {
@@ -39,7 +31,7 @@ public class LocalFileStorageService : IFileStorageService
             OriginalFileName = originalFileName,
             Extension = extension,
             ContentType = contentType,
-            SizeBytes = new FileInfo(path).Length,
+            SizeBytes = sizeBytes,
             UploadedAt = DateTime.UtcNow,
             UploadedByUserId = _currentUserAccessor.UserId ?? Guid.Empty
         };
@@ -53,14 +45,7 @@ public class LocalFileStorageService : IFileStorageService
     public async Task<(StoredFile Metadata, Stream Content)> RetrieveAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var metadata = await Find(id, cancellationToken);
-        var path = BuildPath(metadata.Extension, metadata.Id);
-
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException($"StoredFile '{id}' was not found on disk.", path);
-        }
-
-        Stream content = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 4096, useAsync: true);
+        var content = await _contentStore.OpenReadAsync(metadata.Id, cancellationToken);
         return (metadata, content);
     }
 
@@ -71,11 +56,7 @@ public class LocalFileStorageService : IFileStorageService
         _db.StoredFiles.Remove(metadata);
         await _db.SaveChangesAsync(cancellationToken);
 
-        var path = BuildPath(metadata.Extension, metadata.Id);
-        if (File.Exists(path))
-        {
-            File.Delete(path);
-        }
+        await _contentStore.DeleteAsync(metadata.Id, cancellationToken);
     }
 
     private async Task<StoredFile> Find(Guid id, CancellationToken cancellationToken)
@@ -83,9 +64,6 @@ public class LocalFileStorageService : IFileStorageService
         return await _db.StoredFiles.FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             ?? throw new FileNotFoundException($"StoredFile '{id}' was not found.");
     }
-
-    private string BuildPath(string extension, Guid id) =>
-        Path.Combine(_options.Value.RootPath, extension, $"{id}.{extension}");
 
     private static string SanitizeExtension(string originalFileName)
     {

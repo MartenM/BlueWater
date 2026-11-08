@@ -11,6 +11,19 @@ public class ImageProcessingServiceTests
     private readonly ImageProcessingService _sut = new(Options.Create(new GalleryOptions()));
 
     [Fact]
+    public void Process_AcceptsNonSeekableStreams_AsReturnedByS3()
+    {
+        var original = new NonSeekableStream(TestImages.Jpeg(800, 600));
+        var watermark = new NonSeekableStream(TestImages.Png(100, 50, MagickColors.Blue));
+
+        var result = _sut.Process(original, watermark);
+
+        using var display = new MagickImage(result.Display);
+        display.Width.ShouldBe(800u);
+        display.Height.ShouldBe(600u);
+    }
+
+    [Fact]
     public void Process_AutoOrients_ResizesDisplay_AndCropsSquareThumbnail()
     {
         // Orientation 6 = stored landscape, displayed rotated 90° clockwise (portrait).

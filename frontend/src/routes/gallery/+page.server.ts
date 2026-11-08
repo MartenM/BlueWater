@@ -1,6 +1,9 @@
 import { serverApiClient } from '$lib/server/api/client';
 import { ALBUM_PAGE_SIZE } from '$lib/gallery';
+import type { PageMeta } from '$lib/site';
 import type { PageServerLoad } from './$types';
+
+const meta: PageMeta = { title: "Foto's" };
 
 export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
 	const page = Number(url.searchParams.get('page') ?? '1') || 1;
@@ -9,12 +12,13 @@ export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
 	try {
 		const result = await client.albumsGET(page, ALBUM_PAGE_SIZE, undefined);
 		return {
+			meta,
 			page,
 			items: result.items.map((item) => ({ ...item })),
 			totalCount: result.totalCount,
 			error: false
 		};
 	} catch {
-		return { page, items: [], totalCount: 0, error: true };
+		return { meta, page, items: [], totalCount: 0, error: true };
 	}
 };

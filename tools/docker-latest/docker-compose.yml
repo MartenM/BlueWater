@@ -33,6 +33,14 @@ services:
       Cors__AllowedOrigins__0: http://localhost:8080
       Cookie__Secure: "false"
       FileStorage__Local__RootPath: /app/AppData/files
+      # To store files in S3 instead. The bucket must already exist.
+      # FileStorage__Provider: S3
+      # FileStorage__S3__ServiceUrl: https://s3.example.com
+      # FileStorage__S3__Region: us-east-1
+      # FileStorage__S3__Bucket: bluewater
+      # FileStorage__S3__AccessKey: CHANGE_ME
+      # FileStorage__S3__SecretKey: CHANGE_ME
+      # FileStorage__S3__ForcePathStyle: "true"
     ports:
       - "8081:8080"
 

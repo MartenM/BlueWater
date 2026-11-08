@@ -2,6 +2,7 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.png';
 	import { Breadcrumbs, Footer, NavBar, NavigationProgress, session } from '$lib';
+	import PageMeta from '$lib/components/PageMeta.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -12,6 +13,7 @@
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<PageMeta />
 <NavigationProgress />
 <div class="flex min-h-screen flex-col">
 	<NavBar items={data.nav} />
