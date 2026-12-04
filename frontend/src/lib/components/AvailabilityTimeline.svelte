@@ -30,6 +30,8 @@
 	let containerEl = $state<HTMLDivElement>();
 	let containerWidth = $state(0);
 
+	// Initial copy only; the resync $effect below keeps it in step with `blocks`.
+	// svelte-ignore state_referenced_locally
 	let workingBlocks = $state<TimeBlock[]>([...blocks]);
 
 	// Preview overlay shown while a drag is active. index === null means a brand-new block

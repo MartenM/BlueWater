@@ -18,7 +18,7 @@
 
 	let { params }: PageProps = $props();
 
-	const signupId = params.id;
+	const signupId = $derived(params.id);
 
 	let detail = $state<SignupDetailDto | null>(null);
 	let loadError = $state(false);

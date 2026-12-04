@@ -132,8 +132,8 @@ public class MailingServiceTests : SqliteServiceTestBase
         recipient.Sent.ShouldBeFalse(); // marked Sent by the job (not run here), not by SendAsync itself
         recipient.Email.ShouldBe("member@example.com");
         recipient.RenderedSubject.ShouldBe("Hi " + user.Firstname);
-        recipient.RenderedHtmlBody.ShouldContain("/api/mail/r/");
-        recipient.RenderedHtmlBody.ShouldContain("/api/mail/p/" + recipient.TrackingToken + ".gif");
+        recipient.RenderedHtmlBody!.ShouldContain("/api/mail/r/");
+        recipient.RenderedHtmlBody!.ShouldContain("/api/mail/p/" + recipient.TrackingToken + ".gif");
 
         BackgroundJobClient.EnqueuedJobs.Count.ShouldBe(1);
     }

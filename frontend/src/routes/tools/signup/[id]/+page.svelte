@@ -30,7 +30,7 @@
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
-	const signupId = params.id;
+	const signupId = $derived(params.id);
 
 	let detail = $state<SignupAdminDetailDto | null>(null);
 	let categories = $state<SignupCategoryDto[]>([]);

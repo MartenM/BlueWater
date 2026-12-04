@@ -199,7 +199,7 @@ public class PageServiceTests : SqliteServiceTestBase
         await _sut.SaveDraftAsync(page.Id, Request("Titel",
             DocOf("""{"type":"paragraph","attrs":{"textAlign":"left"},"content":[{"type":"text","text":"x"}]}""")));
         Db.ChangeTracker.Clear();
-        (await Db.ContentNodes.FindAsync(page.Id))!.DraftContentJson.ShouldNotContain("textAlign");
+        (await Db.ContentNodes.FindAsync(page.Id))!.DraftContentJson!.ShouldNotContain("textAlign");
 
         await Should.ThrowAsync<BlueValidationException>(() =>
             _sut.SaveDraftAsync(page.Id, Request("Titel", DocOf("""{"type":"script"}"""))));
