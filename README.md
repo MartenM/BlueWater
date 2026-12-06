@@ -4,7 +4,16 @@ Project BlueWater started out as a port of the old Gyas site. Functionally the o
 ## Goals
  - Keep BlueWater agnostic to any club. It's not just the Gyas site; it can also serve other clubs (for example, Oud Gyas).
  - Stay in line with the old functionality, while improving on it.
- - Make migrating from the old site possible, without copying the existing data structures 1:1.
+ - Make migrating from the old site possible, without copying the existing data structures 1:1
+
+ This means that there is room for improvement where needed, but also that we ensure that we know what works is kept.
+
+## Screenshots
+| Home | Fleet management |
+| --- | --- |
+| <img src="docs/screenshots/home/home.png" width="400" alt="Home page"> | <img src="docs/screenshots/fleet/fleet.png" width="400" alt="Fleet management"> |
+
+More in [docs/screenshots.md](docs/screenshots.md).
 
 ## Architecture
 ```mermaid
