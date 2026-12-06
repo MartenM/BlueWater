@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using Amazon.S3;
 using Bluewater.Api.Authorization;
 using Bluewater.Api.Options;
@@ -17,6 +18,7 @@ using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -56,9 +58,12 @@ public static class WebApplicationBuilderExtensions
             .Bind(builder.Configuration.GetSection("Gallery"))
             .ValidateOnStart();
 
+        builder.ValidateProductionSecurityConfig();
+
         builder.AddFileStorage();
         builder.AddDatabase();
         builder.AddBlueCors();
+        builder.AddAuthRateLimiting();
         builder.AddMailAndBackgroundJobs();
 
         builder.Services.Configure<IdentityOptions>(options =>
@@ -261,6 +266,71 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IMailTransportService, MailTransportService>();
 
         return builder;
+    }
+
+    public const string AuthRateLimitPolicy = "auth";
+
+    /// <summary>
+    /// Per-client-IP limit on the anonymous auth endpoints, on top of the per-account lockout,
+    /// to slow down password spraying across many accounts.
+    /// </summary>
+    private static WebApplicationBuilder AddAuthRateLimiting(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(AuthRateLimitPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    // Behind the Cloudflare tunnel the connection IP is Traefik's; Cloudflare puts the
+                    // visitor's IP in CF-Connecting-IP. Only trustworthy because the API is reachable
+                    // solely through the tunnel.
+                    context.Request.Headers["CF-Connecting-IP"].FirstOrDefault()
+                        ?? context.Connection.RemoteIpAddress?.ToString()
+                        ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 20,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0
+                    }));
+        });
+
+        return builder;
+    }
+
+    /// <summary>
+    /// appsettings.json ships no JWT secret or CORS origins, so outside Development they must come
+    /// from the environment. Fail fast rather than start with a guessable signing key.
+    /// </summary>
+    private static void ValidateProductionSecurityConfig(this WebApplicationBuilder builder)
+    {
+        if (builder.Environment.IsDevelopment())
+            return;
+
+        var errors = new List<string>();
+        var jwt = builder.Configuration.GetSection("Jwt").Get<TokenOptions>();
+        var secret = jwt?.Secret;
+
+        if (string.IsNullOrWhiteSpace(secret))
+            errors.Add("Jwt:Secret is not set.");
+        else if (secret.Contains("dev-only", StringComparison.OrdinalIgnoreCase))
+            errors.Add("Jwt:Secret is the development placeholder; set a real random secret.");
+        else if (Encoding.UTF8.GetByteCount(secret) < 32)
+            errors.Add("Jwt:Secret must be at least 32 bytes.");
+
+        var cors = builder.Configuration.GetSection("Cors").Get<CorsOptions>();
+        if (cors == null || cors.AllowedOrigins.Length == 0)
+            errors.Add("Cors:AllowedOrigins is empty; set the real frontend origin(s).");
+
+        if (errors.Count > 0)
+            throw new InvalidOperationException(
+                $"Invalid security configuration for environment '{builder.Environment.EnvironmentName}':\n - " +
+                string.Join("\n - ", errors));
+
+        // Secure=false is legitimate for a plain-http local setup (tools/docker-latest), so only warn.
+        var cookie = builder.Configuration.GetSection("Cookie").Get<CookieAuthOptions>() ?? new CookieAuthOptions();
+        if (!cookie.Secure)
+            Console.Error.WriteLine("WARNING: Cookie:Secure is false. Auth cookies will be sent over plain HTTP; set Cookie__Secure=true for any HTTPS deployment.");
     }
 
     private static WebApplicationBuilder AddBlueCors(this WebApplicationBuilder builder)

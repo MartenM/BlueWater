@@ -5,6 +5,8 @@ using Bluewater.Domain.Models.Groups;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Bluewater.Api.Extensions;
 using LoginRequest = Bluewater.Core.Dto.LoginRequest;
 
 namespace Bluewater.Api.Controllers.Api;
@@ -22,6 +24,8 @@ public class AuthController : ControllerBase
         _currentUser = currentUser;
     }
 
+    // Only login: refresh is called server-side by the SvelteKit app, so all users would share its IP.
+    [EnableRateLimiting(WebApplicationBuilderExtensions.AuthRateLimitPolicy)]
     [HttpPost("login")]
     public Task<AuthResponse> Login(LoginRequest request)
     {

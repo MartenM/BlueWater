@@ -26,10 +26,14 @@ services:
       Database__Database: bluewater
       Database__Username: postgres
       Database__Password: example
-      Jwt__Secret: dev-only-secret-key-change-me-please-32-chars-min
+      # Required. The API refuses to start without a random secret of at least 32 bytes,
+      # e.g. `export BLUEWATER_JWT_SECRET=$(openssl rand -base64 48)`.
+      Jwt__Secret: ${BLUEWATER_JWT_SECRET:?Set BLUEWATER_JWT_SECRET to a random string of 32+ chars}
       Jwt__Issuer: Bluewater
       Jwt__Audience: Bluewater
       Jwt__ExpireTime: "12:00:00"
+      # For a real deployment: set the public frontend origin(s) here and serve over HTTPS
+      # with Cookie__Secure "true". "false" only works for this plain-http localhost setup.
       Cors__AllowedOrigins__0: http://localhost:8080
       Cookie__Secure: "false"
       FileStorage__Local__RootPath: /app/AppData/files

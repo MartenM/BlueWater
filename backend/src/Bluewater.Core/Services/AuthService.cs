@@ -42,10 +42,18 @@ public class AuthService : IAuthService
         if (user == null)
             throw new UnauthorizedAccessException("Invalid credentials");
 
-        var valid = await _userManager.CheckPasswordAsync(user, request.Password);
+        // CheckPasswordAsync doesn't touch lockout state, so enforce the configured
+        // IdentityOptions.Lockout policy here.
+        if (await _userManager.IsLockedOutAsync(user))
+            throw new UnauthorizedAccessException("Too many failed login attempts. Try again later.");
 
-        if (!valid)
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
+        {
+            await _userManager.AccessFailedAsync(user);
             throw new UnauthorizedAccessException("Invalid credentials");
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
 
         var permissions = await GetCurrentPermissionsAsync(user.Id);
         var accessToken = _tokenService.CreateAccessToken(user, permissions);
