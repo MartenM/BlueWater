@@ -34,8 +34,27 @@ The frontend's API client is generated from the backend's OpenAPI spec with NSwa
 | [`frontend/`](frontend/README.md) | SvelteKit site |
 | [`tools/`](tools/README.md) | Dev services, Docker Compose and Kubernetes examples |
 
+## Dependencies
+Install these before working on BlueWater locally:
+
+| Dependency | Version | Used for |
+| --- | --- | --- |
+| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 | Building, running and testing the backend |
+| [Node.js](https://nodejs.org/) | 26 (the version the frontend Docker image uses) | Running the frontend |
+| [pnpm](https://pnpm.io/) | 10.18.0 (pinned in `frontend/package.json`; `corepack enable` installs it) | Frontend package manager |
+| [Docker](https://www.docker.com/) with Docker Compose | recent | Dev services: PostgreSQL (5432), SeaweedFS S3 (8333), MailHog (SMTP 1025, web UI 8025) |
+
+Optional, only needed for some tasks:
+
+| Dependency | Install | Used for |
+| --- | --- | --- |
+| NSwag CLI | `npm install -g nswag` | `pnpm generate:api`, which regenerates the frontend API client (the backend must be running) |
+| EF Core CLI | `dotnet tool install --global dotnet-ef` | Adding and applying database migrations |
+| Playwright browsers | `pnpm exec playwright install` (in `frontend/`) | Running the E2E tests (`pnpm test:e2e`) |
+
+Everything else (NuGet and npm packages) is restored by `dotnet build` and `pnpm install`.
+
 ## Getting started
-Prerequisites: .NET 10 SDK, Node.js with pnpm, Docker.
 
 1. Start the dev services (Postgres, S3, MailHog):
    ```
