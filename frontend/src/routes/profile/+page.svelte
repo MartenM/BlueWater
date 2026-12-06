@@ -1,19 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { apiClient } from '$lib/api/client';
-	import { ProfileView, BlueAlert, AlertLevel, breadcrumbs, Page } from '$lib';
-	import type { UserProfileDto } from '$lib/api/apiClient';
+	import { ProfileView, AsyncContent, resource, breadcrumbs, Page } from '$lib';
 
-	let profile = $state<UserProfileDto | null>(null);
-	let error = $state(false);
-
-	onMount(async () => {
-		try {
-			profile = await apiClient.me();
-		} catch {
-			error = true;
-		}
-	});
+	const profile = resource(() => apiClient.me());
 
 	$effect(() => {
 		breadcrumbs.set([{ label: 'Mijn profiel' }]);
@@ -22,9 +11,9 @@
 </script>
 
 <Page width="wide">
-	{#if error}
-		<BlueAlert level={AlertLevel.Danger}>Profiel kon niet worden geladen.</BlueAlert>
-	{:else if profile}
-		<ProfileView {profile} />
-	{/if}
+	<AsyncContent resource={profile} errorMessage="Profiel kon niet worden geladen.">
+		{#snippet children(profile)}
+			<ProfileView {profile} />
+		{/snippet}
+	</AsyncContent>
 </Page>

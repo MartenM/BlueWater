@@ -1,25 +1,15 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { UserForm, breadcrumbs } from '$lib';
+	import { UserForm, breadcrumbs, AsyncContent, resource } from '$lib';
 	import { UpdateUserRequest } from '$lib/api/apiClient';
-	import type { CreateUserRequest, UserDto } from '$lib/api/apiClient';
+	import type { CreateUserRequest } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let user = $state<UserDto | null>(null);
-	let error = $state(false);
-
-	onMount(async () => {
-		try {
-			user = await apiClient.getUser(params.id);
-		} catch {
-			error = true;
-		}
-	});
+	const user = resource(() => apiClient.getUser(params.id));
 
 	async function handleEdit(request: CreateUserRequest | UpdateUserRequest) {
 		if (!(request instanceof UpdateUserRequest)) return;
@@ -38,9 +28,9 @@
 
 <h1 class="text-2xl font-bold text-gray-900">Gebruiker bewerken</h1>
 <div class="mt-6">
-	{#if error}
-		<p class="text-sm text-gray-600">Gebruiker kon niet worden geladen.</p>
-	{:else if user}
-		<UserForm {user} mode="edit" submitLabel="Opslaan" onSubmit={handleEdit} />
-	{/if}
+	<AsyncContent resource={user} errorMessage="Gebruiker kon niet worden geladen.">
+		{#snippet children(user)}
+			<UserForm {user} mode="edit" submitLabel="Opslaan" onSubmit={handleEdit} />
+		{/snippet}
+	</AsyncContent>
 </div>

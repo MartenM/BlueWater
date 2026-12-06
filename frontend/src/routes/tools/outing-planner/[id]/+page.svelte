@@ -5,15 +5,15 @@
 	import {
 		ConfirmDialog,
 		Button,
-		Spinner,
 		breadcrumbs,
 		OutingRosterManager,
 		OutingChangelogList,
 		MemberPicker,
-		BlueAlert
+		BlueAlert,
+		AsyncContent,
+		resource
 	} from '$lib';
 	import { InviteParticipantRequest } from '$lib/api/apiClient';
-	import type { OutingChangelogEntryDto, OutingDetailDto } from '$lib/api/apiClient';
 	import { AlertLevel } from '$lib/alert';
 	import { apiClient } from '$lib/api/client';
 	import { dateKey } from '$lib/constants/availability';
@@ -22,10 +22,14 @@
 
 	let { params }: PageProps = $props();
 
-	let outing = $state<OutingDetailDto | null>(null);
-	let changelog = $state<OutingChangelogEntryDto[]>([]);
-	let error = $state(false);
-	let loading = $state(true);
+	const outingResource = resource(async () => {
+		const [outing, changelog] = await Promise.all([
+			apiClient.outingsGET(params.id),
+			apiClient.changelog(params.id)
+		]);
+		return { outing, changelog };
+	});
+	const outing = $derived(outingResource.data?.outing);
 	let actionError = $state<string | null>(null);
 	let busy = $state(false);
 	let now = $state(new Date());
@@ -41,27 +45,9 @@
 
 	const outingHasPassed = $derived(!!outing && outing.outingDate.getTime() <= now.getTime());
 
-	async function load() {
-		loading = true;
-		await refresh();
-	}
-
-	async function refresh() {
-		try {
-			[outing, changelog] = await Promise.all([
-				apiClient.outingsGET(params.id),
-				apiClient.changelog(params.id)
-			]);
-			error = false;
-		} catch {
-			error = true;
-		} finally {
-			loading = false;
-		}
-	}
+	const refresh = () => outingResource.reload();
 
 	onMount(() => {
-		load();
 		const timer = setInterval(() => (now = new Date()), 30000);
 		return () => clearInterval(timer);
 	});
@@ -128,7 +114,8 @@
 		bookBoatBusy = true;
 		bookBoatError = null;
 		try {
-			outing = await apiClient.bookBoat(params.id);
+			const outing = await apiClient.bookBoat(params.id);
+			if (outingResource.data) outingResource.data.outing = outing;
 		} catch (e) {
 			bookBoatError = extractApiError(e).formError ?? 'Reserveren is mislukt.';
 		} finally {
@@ -146,156 +133,155 @@
 	}
 </script>
 
-{#if loading}
-	<Spinner />
-{:else if error || !outing}
-	<p class="text-sm text-gray-600">Outing kon niet worden geladen.</p>
-{:else}
-	<div class="flex items-start justify-between">
-		<div>
-			<h1 class="text-2xl font-bold text-gray-900">
-				{outing.outingDate.toLocaleString('nl-NL', { dateStyle: 'full', timeStyle: 'short' })}
-			</h1>
-			<p class="text-sm text-gray-500">{outing.userGroupInstanceName}</p>
+<AsyncContent resource={outingResource} errorMessage="Outing kon niet worden geladen.">
+	{#snippet children({ outing, changelog })}
+		<div class="flex items-start justify-between">
+			<div>
+				<h1 class="text-2xl font-bold text-gray-900">
+					{outing.outingDate.toLocaleString('nl-NL', { dateStyle: 'full', timeStyle: 'short' })}
+				</h1>
+				<p class="text-sm text-gray-500">{outing.userGroupInstanceName}</p>
+			</div>
+			{#if !outing.confirmed}
+				<div class="flex gap-3">
+					<Button
+						href={resolve('/tools/outing-planner/[id]/edit', { id: params.id })}
+						variant="secondary"
+						size="sm"
+					>
+						Bewerken
+					</Button>
+					<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+						Verwijderen
+					</Button>
+				</div>
+			{/if}
 		</div>
-		{#if !outing.confirmed}
-			<div class="flex gap-3">
-				<Button
-					href={resolve('/tools/outing-planner/[id]/edit', { id: params.id })}
-					variant="secondary"
-					size="sm"
-				>
-					Bewerken
+
+		{#if outing.confirmed}
+			<span
+				class="mt-2 inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
+			>
+				Bevestigd
+			</span>
+		{/if}
+
+		{#if outingHasPassed && !outing.confirmed}
+			<div class="mt-6 flex gap-3">
+				<Button class="flex-1" variant="success" size="sm" disabled={busy} onclick={handleConfirm}>
+					Bevestigen (heeft plaatsgevonden)
 				</Button>
-				<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-					Verwijderen
+				<Button
+					class="flex-1"
+					variant="warning"
+					size="sm"
+					disabled={busy}
+					onclick={() => didNotHappenDialog?.showModal()}
+				>
+					Niet doorgegaan
 				</Button>
 			</div>
 		{/if}
-	</div>
 
-	{#if outing.confirmed}
-		<span
-			class="mt-2 inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
-		>
-			Bevestigd
-		</span>
-	{/if}
+		{#if actionError}
+			<p class="mt-3 text-sm text-red-600">{actionError}</p>
+		{/if}
 
-	{#if outingHasPassed && !outing.confirmed}
-		<div class="mt-6 flex gap-3">
-			<Button class="flex-1" variant="success" size="sm" disabled={busy} onclick={handleConfirm}>
-				Bevestigen (heeft plaatsgevonden)
-			</Button>
-			<Button
-				class="flex-1"
-				variant="warning"
-				size="sm"
-				disabled={busy}
-				onclick={() => didNotHappenDialog?.showModal()}
-			>
-				Niet doorgegaan
-			</Button>
-		</div>
-	{/if}
-
-	{#if actionError}
-		<p class="mt-3 text-sm text-red-600">{actionError}</p>
-	{/if}
-
-	<div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
-		<div class="lg:col-span-1">
-			<dl class="grid grid-cols-1 gap-4">
-				<div>
-					<dt class="text-sm font-medium text-gray-500">Boottype</dt>
-					<dd class="mt-1 text-sm text-gray-900">
-						{outing.boatTypeName ?? outing.boatTypeDifferent ?? '—'}
-					</dd>
-				</div>
-				<div>
-					<dt class="text-sm font-medium text-gray-500">Boot</dt>
-					<dd class="mt-1 text-sm text-gray-900">{outing.boatName ?? '—'}</dd>
-					{#if outing.boatId}
-						<dd class="mt-1.5">
-							{#if outing.boatReservationId}
-								<span class="text-xs text-green-700">Boot gereserveerd ✓</span>
-								<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() result with an appended query string, not a static route literal -->
-								<a
-									href={resolve('/tools/material-planner') + `?date=${dateKey(outing.outingDate)}`}
-									class="ml-2 text-xs text-primary-hover hover:underline"
-								>
-									Bekijk in materiaalplanner
-								</a>
-								<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							{:else if !outing.confirmed}
-								<Button
-									type="button"
-									variant="secondary"
-									size="sm"
-									disabled={bookBoatBusy}
-									onclick={handleBookBoat}
-								>
-									Reserveer boot
-								</Button>
-							{/if}
-							{#if bookBoatError}
-								<p class="mt-1 text-xs text-red-600">{bookBoatError}</p>
-							{/if}
-						</dd>
-					{/if}
-				</div>
-				{#if outing.description}
+		<div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
+			<div class="lg:col-span-1">
+				<dl class="grid grid-cols-1 gap-4">
 					<div>
-						<dt class="text-sm font-medium text-gray-500">Omschrijving</dt>
-						<dd class="mt-1 text-sm text-gray-900">{outing.description}</dd>
+						<dt class="text-sm font-medium text-gray-500">Boottype</dt>
+						<dd class="mt-1 text-sm text-gray-900">
+							{outing.boatTypeName ?? outing.boatTypeDifferent ?? '—'}
+						</dd>
+					</div>
+					<div>
+						<dt class="text-sm font-medium text-gray-500">Boot</dt>
+						<dd class="mt-1 text-sm text-gray-900">{outing.boatName ?? '—'}</dd>
+						{#if outing.boatId}
+							<dd class="mt-1.5">
+								{#if outing.boatReservationId}
+									<span class="text-xs text-green-700">Boot gereserveerd ✓</span>
+									<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() result with an appended query string, not a static route literal -->
+									<a
+										href={resolve('/tools/material-planner') +
+											`?date=${dateKey(outing.outingDate)}`}
+										class="ml-2 text-xs text-primary-hover hover:underline"
+									>
+										Bekijk in materiaalplanner
+									</a>
+									<!-- eslint-enable svelte/no-navigation-without-resolve -->
+								{:else if !outing.confirmed}
+									<Button
+										type="button"
+										variant="secondary"
+										size="sm"
+										disabled={bookBoatBusy}
+										onclick={handleBookBoat}
+									>
+										Reserveer boot
+									</Button>
+								{/if}
+								{#if bookBoatError}
+									<p class="mt-1 text-xs text-red-600">{bookBoatError}</p>
+								{/if}
+							</dd>
+						{/if}
+					</div>
+					{#if outing.description}
+						<div>
+							<dt class="text-sm font-medium text-gray-500">Omschrijving</dt>
+							<dd class="mt-1 text-sm text-gray-900">{outing.description}</dd>
+						</div>
+					{/if}
+				</dl>
+
+				{#if !outing.confirmed}
+					<div class="mt-6">
+						<span class="mb-1 block text-sm font-medium text-gray-700">Iemand uitnodigen</span>
+						<div class="flex items-end gap-2">
+							<div class="flex-1">
+								<MemberPicker bind:value={inviteUserId} disabled={inviteBusy} />
+							</div>
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								disabled={!inviteUserId || inviteBusy}
+								onclick={handleInvite}
+							>
+								Uitnodigen
+							</Button>
+						</div>
+						{#if inviteError}
+							<div class="mt-2">
+								<BlueAlert level={AlertLevel.Danger}>{inviteError}</BlueAlert>
+							</div>
+						{/if}
 					</div>
 				{/if}
-			</dl>
 
-			{#if !outing.confirmed}
-				<div class="mt-6">
-					<span class="mb-1 block text-sm font-medium text-gray-700">Iemand uitnodigen</span>
-					<div class="flex items-end gap-2">
-						<div class="flex-1">
-							<MemberPicker bind:value={inviteUserId} disabled={inviteBusy} />
-						</div>
-						<Button
-							type="button"
-							variant="secondary"
-							size="sm"
-							disabled={!inviteUserId || inviteBusy}
-							onclick={handleInvite}
-						>
-							Uitnodigen
-						</Button>
-					</div>
-					{#if inviteError}
-						<div class="mt-2">
-							<BlueAlert level={AlertLevel.Danger}>{inviteError}</BlueAlert>
-						</div>
-					{/if}
+				<div class="mt-8">
+					<OutingChangelogList entries={changelog} />
 				</div>
-			{/if}
+			</div>
 
-			<div class="mt-8">
-				<OutingChangelogList entries={changelog} />
+			<div class="lg:col-span-2">
+				<OutingRosterManager {outing} onChanged={refresh} />
 			</div>
 		</div>
 
-		<div class="lg:col-span-2">
-			<OutingRosterManager {outing} onChanged={refresh} />
-		</div>
-	</div>
-
-	<ConfirmDialog
-		bind:dialog={deleteDialog}
-		message="Weet je zeker dat je deze outing wil verwijderen?"
-		onConfirm={handleDelete}
-	/>
-	<ConfirmDialog
-		bind:dialog={didNotHappenDialog}
-		message="Markeer deze outing als niet doorgegaan? De outing wordt verwijderd."
-		confirmLabel="Niet doorgegaan"
-		onConfirm={handleDidNotHappen}
-	/>
-{/if}
+		<ConfirmDialog
+			bind:dialog={deleteDialog}
+			message="Weet je zeker dat je deze outing wil verwijderen?"
+			onConfirm={handleDelete}
+		/>
+		<ConfirmDialog
+			bind:dialog={didNotHappenDialog}
+			message="Markeer deze outing als niet doorgegaan? De outing wordt verwijderd."
+			confirmLabel="Niet doorgegaan"
+			onConfirm={handleDidNotHappen}
+		/>
+	{/snippet}
+</AsyncContent>

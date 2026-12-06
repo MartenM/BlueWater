@@ -68,6 +68,8 @@ export * from './gallery';
 export * from './alert';
 export * from './forms/apiError';
 export * from './forms/formState.svelte';
+export * from './resource/resource.svelte';
+export { default as AsyncContent } from './resource/AsyncContent.svelte';
 export { apiClient } from './api/client';
 export * from './auth/auth';
 export { session } from './auth/session.svelte';

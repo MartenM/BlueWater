@@ -1,32 +1,23 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { Spinner, breadcrumbs, OutingForm } from '$lib';
-	import type { OutingDetailDto, UpsertOutingRequest } from '$lib/api/apiClient';
+	import { AsyncContent, resource, breadcrumbs, OutingForm } from '$lib';
+	import type { UpsertOutingRequest } from '$lib/api/apiClient';
 	import { apiClient } from '$lib/api/client';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let outing = $state<OutingDetailDto | null>(null);
-	let error = $state(false);
-	let loading = $state(true);
-
-	onMount(async () => {
-		try {
-			outing = await apiClient.outingsGET(params.id);
-			if (outing.confirmed) {
-				goto(resolve('/tools/outing-planner/[id]', { id: params.id }));
-			}
-		} catch {
-			error = true;
-		} finally {
-			loading = false;
+	const outingResource = resource(async () => {
+		const outing = await apiClient.outingsGET(params.id);
+		if (outing.confirmed) {
+			goto(resolve('/tools/outing-planner/[id]', { id: params.id }));
 		}
+		return outing;
 	});
 
 	$effect(() => {
+		const outing = outingResource.data;
 		if (outing) {
 			breadcrumbs.set([
 				{ label: 'Outing Planner', href: '/tools/outing-planner' },
@@ -46,14 +37,12 @@
 	}
 </script>
 
-{#if loading}
-	<Spinner />
-{:else if error || !outing}
-	<p class="text-sm text-gray-600">Outing kon niet worden geladen.</p>
-{:else}
-	<h1 class="text-2xl font-bold text-gray-900">Outing bewerken</h1>
+<AsyncContent resource={outingResource} errorMessage="Outing kon niet worden geladen.">
+	{#snippet children(outing)}
+		<h1 class="text-2xl font-bold text-gray-900">Outing bewerken</h1>
 
-	<div class="mt-6">
-		<OutingForm {outing} submitLabel="Opslaan" onSubmit={handleSubmit} />
-	</div>
-{/if}
+		<div class="mt-6">
+			<OutingForm {outing} submitLabel="Opslaan" onSubmit={handleSubmit} />
+		</div>
+	{/snippet}
+</AsyncContent>

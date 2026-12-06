@@ -1,24 +1,14 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { ManufacturerForm, breadcrumbs } from '$lib';
-	import type { UpsertManufacturerRequest, ManufacturerDto } from '$lib/api/apiClient';
+	import { ManufacturerForm, breadcrumbs, AsyncContent, resource } from '$lib';
+	import type { UpsertManufacturerRequest } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let manufacturer = $state<ManufacturerDto | null>(null);
-	let error = $state(false);
-
-	onMount(async () => {
-		try {
-			manufacturer = await apiClient.manufacturersGET(params.id);
-		} catch {
-			error = true;
-		}
-	});
+	const manufacturer = resource(() => apiClient.manufacturersGET(params.id));
 
 	$effect(() => {
 		breadcrumbs.set([
@@ -37,9 +27,9 @@
 
 <h1 class="text-2xl font-bold text-gray-900">Fabrikant bewerken</h1>
 <div class="mt-6">
-	{#if error}
-		<p class="text-sm text-gray-600">Fabrikant kon niet worden geladen.</p>
-	{:else if manufacturer}
-		<ManufacturerForm {manufacturer} submitLabel="Opslaan" onSubmit={handleUpdate} />
-	{/if}
+	<AsyncContent resource={manufacturer} errorMessage="Fabrikant kon niet worden geladen.">
+		{#snippet children(manufacturer)}
+			<ManufacturerForm {manufacturer} submitLabel="Opslaan" onSubmit={handleUpdate} />
+		{/snippet}
+	</AsyncContent>
 </div>

@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { Button, ConfirmDialog, Spinner, breadcrumbs } from '$lib';
+	import { Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '$lib';
 	import { MoveContentNodeRequest } from '$lib/api/apiClient';
-	import type { BuiltInRouteDto, ContentNodeAdminDto, MemberClusterDto } from '$lib/api/apiClient';
+	import type { ContentNodeAdminDto } from '$lib/api/apiClient';
 	import { apiClient } from '$lib/api/client';
 	import { extractApiError } from '$lib/forms/apiError';
 	import TreeRow from '$lib/components/pages-admin/TreeRow.svelte';
@@ -13,11 +12,17 @@
 	import { countDescendants, siblingsOf } from '$lib/components/pages-admin/tree';
 	import type { TreeRowActions } from '$lib/components/pages-admin/tree';
 
-	let tree = $state<ContentNodeAdminDto[]>([]);
-	let clusters = $state<MemberClusterDto[]>([]);
-	let builtInRoutes = $state<BuiltInRouteDto[]>([]);
-	let loading = $state(true);
-	let loadError = $state(false);
+	const pageTree = resource(async () => {
+		const [tree, clusters, builtInRoutes] = await Promise.all([
+			apiClient.getPageTree(),
+			apiClient.memberClustersAll(),
+			apiClient.listBuiltInRoutes()
+		]);
+		return { tree, clusters, builtInRoutes };
+	});
+	const tree = $derived(pageTree.data?.tree ?? []);
+	const clusters = $derived(pageTree.data?.clusters ?? []);
+	const builtInRoutes = $derived(pageTree.data?.builtInRoutes ?? []);
 	let actionError = $state<string | null>(null);
 	let busy = $state(false);
 	const collapsed = new SvelteSet<string>();
@@ -34,22 +39,9 @@
 	});
 
 	async function loadTree() {
-		tree = await apiClient.getPageTree();
+		const tree = await apiClient.getPageTree();
+		if (pageTree.data) pageTree.data.tree = tree;
 	}
-
-	onMount(async () => {
-		try {
-			[tree, clusters, builtInRoutes] = await Promise.all([
-				apiClient.getPageTree(),
-				apiClient.memberClustersAll(),
-				apiClient.listBuiltInRoutes()
-			]);
-		} catch {
-			loadError = true;
-		} finally {
-			loading = false;
-		}
-	});
 
 	async function runAction(fn: () => Promise<unknown>) {
 		actionError = null;
@@ -120,28 +112,30 @@
 	<p class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>
 {/if}
 
-<div class="mt-4 rounded-md border border-gray-200 bg-white">
-	{#if loading}
-		<div class="flex justify-center p-8"><Spinner /></div>
-	{:else if loadError}
-		<p class="p-6 text-sm text-red-600">De paginastructuur kon niet worden geladen.</p>
-	{:else if tree.length === 0}
-		<p class="p-6 text-sm text-gray-500">Nog geen menu-items. Maak een hoofdmenu-item aan.</p>
-	{:else}
-		<ul>
-			{#each tree as node, i (node.id)}
-				<TreeRow
-					{node}
-					index={i}
-					siblingCount={tree.length}
-					{collapsed}
-					ontoggle={toggle}
-					{actions}
-					{busy}
-				/>
-			{/each}
-		</ul>
-	{/if}
+<div class="mt-4">
+	<AsyncContent resource={pageTree} errorMessage="De paginastructuur kon niet worden geladen.">
+		{#snippet children({ tree })}
+			<div class="rounded-md border border-gray-200 bg-white">
+				{#if tree.length === 0}
+					<p class="p-6 text-sm text-gray-500">Nog geen menu-items. Maak een hoofdmenu-item aan.</p>
+				{:else}
+					<ul>
+						{#each tree as node, i (node.id)}
+							<TreeRow
+								{node}
+								index={i}
+								siblingCount={tree.length}
+								{collapsed}
+								ontoggle={toggle}
+								{actions}
+								{busy}
+							/>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		{/snippet}
+	</AsyncContent>
 </div>
 
 {#if settingsTarget}

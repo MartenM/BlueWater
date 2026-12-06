@@ -1,42 +1,34 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ConfirmDialog, Button, Spinner, MailTemplateForm, breadcrumbs } from '$lib';
+	import {
+		ConfirmDialog,
+		Button,
+		MailTemplateForm,
+		breadcrumbs,
+		AsyncContent,
+		resource
+	} from '$lib';
 	import { MailTemplateKind } from '$lib/api/apiClient';
-	import type {
-		MailLayoutDto,
-		MailSenderInfoDto,
-		MailTemplateDto,
-		UpsertMailTemplateRequest
-	} from '$lib/api/apiClient';
+	import type { UpsertMailTemplateRequest } from '$lib/api/apiClient';
 	import { apiClient } from '$lib/api/client';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let template = $state<MailTemplateDto | null>(null);
-	let layouts = $state<MailLayoutDto[]>([]);
-	let senders = $state<MailSenderInfoDto[]>([]);
-	let loading = $state(true);
-	let error = $state(false);
 	let deleteDialog = $state<HTMLDialogElement>();
 
-	onMount(async () => {
-		try {
-			[template, layouts, senders] = await Promise.all([
-				apiClient.mailTemplatesGET(params.id),
-				apiClient.mailLayoutsAll(),
-				apiClient.senders()
-			]);
-		} catch {
-			error = true;
-		} finally {
-			loading = false;
-		}
+	const templateResource = resource(async () => {
+		const [template, layouts, senders] = await Promise.all([
+			apiClient.mailTemplatesGET(params.id),
+			apiClient.mailLayoutsAll(),
+			apiClient.senders()
+		]);
+		return { template, layouts, senders };
 	});
 
 	$effect(() => {
+		const template = templateResource.data?.template;
 		if (template) {
 			breadcrumbs.set([
 				{ label: 'Mail', href: '/tools/mail' },
@@ -48,7 +40,8 @@
 	});
 
 	async function handleEdit(request: UpsertMailTemplateRequest) {
-		template = await apiClient.mailTemplatesPUT(params.id, request);
+		const template = await apiClient.mailTemplatesPUT(params.id, request);
+		if (templateResource.data) templateResource.data.template = template;
 	}
 
 	async function handleDelete() {
@@ -57,30 +50,34 @@
 	}
 </script>
 
-{#if loading}
-	<Spinner />
-{:else if error || !template}
-	<p class="text-sm text-gray-600">Sjabloon kon niet worden geladen.</p>
-{:else}
-	<div class="flex items-start justify-between">
-		<h1 class="text-2xl font-bold text-gray-900">{template.name}</h1>
-		{#if template.kind === MailTemplateKind.Mailing}
-			<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-				Verwijderen
-			</Button>
-		{:else}
-			<p class="text-xs text-gray-400">Transactionele sjablonen kunnen niet worden verwijderd.</p>
-		{/if}
-	</div>
+<AsyncContent resource={templateResource} errorMessage="Sjabloon kon niet worden geladen.">
+	{#snippet children({ template, layouts, senders })}
+		<div class="flex items-start justify-between">
+			<h1 class="text-2xl font-bold text-gray-900">{template.name}</h1>
+			{#if template.kind === MailTemplateKind.Mailing}
+				<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+					Verwijderen
+				</Button>
+			{:else}
+				<p class="text-xs text-gray-400">Transactionele sjablonen kunnen niet worden verwijderd.</p>
+			{/if}
+		</div>
 
-	<ConfirmDialog
-		bind:dialog={deleteDialog}
-		message="Weet je zeker dat je '{template.name}' wil verwijderen?"
-		confirmLabel="Verwijderen"
-		onConfirm={handleDelete}
-	/>
+		<ConfirmDialog
+			bind:dialog={deleteDialog}
+			message="Weet je zeker dat je '{template.name}' wil verwijderen?"
+			confirmLabel="Verwijderen"
+			onConfirm={handleDelete}
+		/>
 
-	<div class="mt-6">
-		<MailTemplateForm {template} {layouts} {senders} submitLabel="Opslaan" onSubmit={handleEdit} />
-	</div>
-{/if}
+		<div class="mt-6">
+			<MailTemplateForm
+				{template}
+				{layouts}
+				{senders}
+				submitLabel="Opslaan"
+				onSubmit={handleEdit}
+			/>
+		</div>
+	{/snippet}
+</AsyncContent>

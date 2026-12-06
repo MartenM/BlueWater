@@ -1,24 +1,14 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { ExamTypeForm, breadcrumbs } from '$lib';
-	import type { UpsertExamTypeRequest, ExamTypeDto } from '$lib/api/apiClient';
+	import { ExamTypeForm, breadcrumbs, AsyncContent, resource } from '$lib';
+	import type { UpsertExamTypeRequest } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let examType = $state<ExamTypeDto | null>(null);
-	let error = $state(false);
-
-	onMount(async () => {
-		try {
-			examType = await apiClient.typesGET(params.id);
-		} catch {
-			error = true;
-		}
-	});
+	const examType = resource(() => apiClient.typesGET(params.id));
 
 	$effect(() => {
 		breadcrumbs.set([
@@ -36,9 +26,9 @@
 
 <h1 class="text-2xl font-bold text-gray-900">Examentype bewerken</h1>
 <div class="mt-6">
-	{#if error}
-		<p class="text-sm text-gray-600">Examentype kon niet worden geladen.</p>
-	{:else if examType}
-		<ExamTypeForm {examType} submitLabel="Opslaan" onSubmit={handleUpdate} />
-	{/if}
+	<AsyncContent resource={examType} errorMessage="Examentype kon niet worden geladen.">
+		{#snippet children(examType)}
+			<ExamTypeForm {examType} submitLabel="Opslaan" onSubmit={handleUpdate} />
+		{/snippet}
+	</AsyncContent>
 </div>

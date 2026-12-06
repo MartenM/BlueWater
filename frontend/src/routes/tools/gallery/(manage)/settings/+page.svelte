@@ -1,29 +1,19 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
-	import { BlueAlert, Button, ConfirmDialog, Spinner, breadcrumbs } from '$lib';
+	import { BlueAlert, Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '$lib';
 	import { AlertLevel } from '$lib/alert';
 	import { apiClient } from '$lib/api/client';
 	import { FormState } from '$lib/forms/formState.svelte';
 
-	let watermarkVersion = $state<string | undefined>();
-	let loading = $state(true);
-	let loadError = $state(false);
+	// Plain object (not the DTO class instance) so `watermarkVersion` stays deeply reactive.
+	const settings = resource(async () => ({
+		watermarkVersion: (await apiClient.settings()).watermarkVersion as string | undefined
+	}));
 	let uploadFile = $state<File | null>(null);
 	let removeDialog = $state<HTMLDialogElement>();
 	let fileInput = $state<HTMLInputElement>();
 	const uploadForm = new FormState();
 	const removeForm = new FormState();
-
-	onMount(async () => {
-		try {
-			watermarkVersion = (await apiClient.settings()).watermarkVersion;
-		} catch {
-			loadError = true;
-		} finally {
-			loading = false;
-		}
-	});
 
 	$effect(() => {
 		breadcrumbs.set([{ label: 'Fotoalbums', href: '/tools/gallery' }, { label: 'Instellingen' }]);
@@ -42,7 +32,7 @@
 				data: uploadFile!,
 				fileName: uploadFile!.name
 			});
-			watermarkVersion = result.watermarkVersion;
+			if (settings.data) settings.data.watermarkVersion = result.watermarkVersion;
 			uploadFile = null;
 			if (fileInput) fileInput.value = '';
 		});
@@ -51,7 +41,7 @@
 	function handleRemove() {
 		removeForm.submit(async () => {
 			await apiClient.watermarkDELETE();
-			watermarkVersion = undefined;
+			if (settings.data) settings.data.watermarkVersion = undefined;
 		});
 	}
 </script>
@@ -66,64 +56,62 @@
 			nieuw watermerk pas na "Opnieuw verwerken" op het album.
 		</p>
 
-		{#if loading}
-			<Spinner />
-		{:else if loadError}
-			<p class="mt-4 text-sm text-gray-600">Instellingen konden niet worden geladen.</p>
-		{:else}
-			<div class="mt-4">
-				{#if watermarkVersion}
-					<div
-						class="inline-block rounded-md border border-gray-200 bg-[repeating-conic-gradient(#e5e7eb_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-4"
-					>
-						<img
-							src="{env.PUBLIC_API_BASE_URL}/api/gallery/settings/watermark?v={watermarkVersion}"
-							alt="Watermerk"
-							class="max-h-32"
-						/>
-					</div>
-					<div class="mt-2">
-						<Button
-							variant="danger"
-							size="sm"
-							loading={removeForm.submitting}
-							onclick={() => removeDialog?.showModal()}
+		<AsyncContent resource={settings} errorMessage="Instellingen konden niet worden geladen.">
+			{#snippet children({ watermarkVersion })}
+				<div class="mt-4">
+					{#if watermarkVersion}
+						<div
+							class="inline-block rounded-md border border-gray-200 bg-[repeating-conic-gradient(#e5e7eb_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-4"
 						>
-							Verwijderen
-						</Button>
-					</div>
-					{#if removeForm.formError}
-						<div class="mt-2">
-							<BlueAlert level={AlertLevel.Danger}>{removeForm.formError}</BlueAlert>
+							<img
+								src="{env.PUBLIC_API_BASE_URL}/api/gallery/settings/watermark?v={watermarkVersion}"
+								alt="Watermerk"
+								class="max-h-32"
+							/>
 						</div>
+						<div class="mt-2">
+							<Button
+								variant="danger"
+								size="sm"
+								loading={removeForm.submitting}
+								onclick={() => removeDialog?.showModal()}
+							>
+								Verwijderen
+							</Button>
+						</div>
+						{#if removeForm.formError}
+							<div class="mt-2">
+								<BlueAlert level={AlertLevel.Danger}>{removeForm.formError}</BlueAlert>
+							</div>
+						{/if}
+					{:else}
+						<p class="text-sm text-gray-500">Er is nog geen watermerk ingesteld.</p>
 					{/if}
-				{:else}
-					<p class="text-sm text-gray-500">Er is nog geen watermerk ingesteld.</p>
-				{/if}
-			</div>
-
-			<form class="mt-6 flex flex-wrap items-end gap-2" onsubmit={handleUpload}>
-				<label class="flex flex-col gap-1">
-					<span class="text-sm font-medium text-gray-700">Nieuw watermerk (PNG)</span>
-					<input
-						bind:this={fileInput}
-						type="file"
-						accept="image/png"
-						required
-						onchange={handleFileChange}
-						class="text-sm"
-					/>
-				</label>
-				<Button type="submit" loading={uploadForm.submitting} disabled={!uploadFile}>
-					Uploaden
-				</Button>
-			</form>
-			{#if uploadForm.formError}
-				<div class="mt-2">
-					<BlueAlert level={AlertLevel.Danger}>{uploadForm.formError}</BlueAlert>
 				</div>
-			{/if}
-		{/if}
+
+				<form class="mt-6 flex flex-wrap items-end gap-2" onsubmit={handleUpload}>
+					<label class="flex flex-col gap-1">
+						<span class="text-sm font-medium text-gray-700">Nieuw watermerk (PNG)</span>
+						<input
+							bind:this={fileInput}
+							type="file"
+							accept="image/png"
+							required
+							onchange={handleFileChange}
+							class="text-sm"
+						/>
+					</label>
+					<Button type="submit" loading={uploadForm.submitting} disabled={!uploadFile}>
+						Uploaden
+					</Button>
+				</form>
+				{#if uploadForm.formError}
+					<div class="mt-2">
+						<BlueAlert level={AlertLevel.Danger}>{uploadForm.formError}</BlueAlert>
+					</div>
+				{/if}
+			{/snippet}
+		</AsyncContent>
 	</section>
 </div>
 

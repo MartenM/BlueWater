@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { apiClient } from '$lib/api/client';
 	import { session } from '$lib/auth/session.svelte';
 	import { BluePermission } from '$lib/api/apiClient';
@@ -7,30 +7,23 @@
 	import { AlertLevel } from '$lib/alert';
 	import { FormState } from '$lib/forms/formState.svelte';
 	import BlueAlert from './BlueAlert.svelte';
+	import { resource } from '$lib/resource/resource.svelte';
+	import AsyncContent from '$lib/resource/AsyncContent.svelte';
 
 	let { iconId = $bindable() }: { iconId: string | undefined } = $props();
 
-	let icons = $state<NewsIconDto[]>([]);
 	let iconUrls = $state<Record<string, string>>({});
-	let loading = $state(true);
-	let loadError = $state(false);
+	const icons = resource(async () => {
+		const list = await apiClient.newsIconsAll();
+		await Promise.all(list.map(loadThumbnail));
+		return list;
+	});
 
 	let uploadName = $state('');
 	let uploadFile = $state<File | null>(null);
 	const uploadForm = new FormState();
 
 	const canUpload = $derived(session.hasPermission(BluePermission.NewsIconCreate));
-
-	onMount(async () => {
-		try {
-			icons = await apiClient.newsIconsAll();
-			await Promise.all(icons.map(loadThumbnail));
-		} catch {
-			loadError = true;
-		} finally {
-			loading = false;
-		}
-	});
 
 	onDestroy(() => {
 		for (const url of Object.values(iconUrls)) URL.revokeObjectURL(url);
@@ -57,7 +50,7 @@
 				data: uploadFile!,
 				fileName: uploadFile!.name
 			});
-			icons = [...icons, icon];
+			icons.data = [...(icons.data ?? []), icon];
 			await loadThumbnail(icon);
 			iconId = icon.id;
 			uploadName = '';
@@ -69,38 +62,36 @@
 <div class="flex flex-col gap-3">
 	<span class="text-sm font-medium text-gray-700">Icoon</span>
 
-	{#if loading}
-		<p class="text-sm text-gray-500">Icoonlijst laden…</p>
-	{:else if loadError}
-		<p class="text-sm text-gray-500">Icoonlijst kon niet worden geladen.</p>
-	{:else}
-		<div class="flex flex-wrap gap-3">
-			<button
-				type="button"
-				onclick={() => (iconId = undefined)}
-				class="flex h-16 w-16 items-center justify-center rounded-md border-2 text-xs text-gray-500 {iconId ===
-				undefined
-					? 'border-primary'
-					: 'border-gray-200'}"
-			>
-				Geen
-			</button>
-			{#each icons as icon (icon.id)}
+	<AsyncContent resource={icons} errorMessage="Icoonlijst kon niet worden geladen.">
+		{#snippet children(icons)}
+			<div class="flex flex-wrap gap-3">
 				<button
 					type="button"
-					onclick={() => (iconId = icon.id)}
-					title={icon.name}
-					class="h-16 w-16 overflow-hidden rounded-md border-2 {iconId === icon.id
+					onclick={() => (iconId = undefined)}
+					class="flex h-16 w-16 items-center justify-center rounded-md border-2 text-xs text-gray-500 {iconId ===
+					undefined
 						? 'border-primary'
 						: 'border-gray-200'}"
 				>
-					{#if iconUrls[icon.id]}
-						<img src={iconUrls[icon.id]} alt={icon.name} class="h-full w-full object-cover" />
-					{/if}
+					Geen
 				</button>
-			{/each}
-		</div>
-	{/if}
+				{#each icons as icon (icon.id)}
+					<button
+						type="button"
+						onclick={() => (iconId = icon.id)}
+						title={icon.name}
+						class="h-16 w-16 overflow-hidden rounded-md border-2 {iconId === icon.id
+							? 'border-primary'
+							: 'border-gray-200'}"
+					>
+						{#if iconUrls[icon.id]}
+							<img src={iconUrls[icon.id]} alt={icon.name} class="h-full w-full object-cover" />
+						{/if}
+					</button>
+				{/each}
+			</div>
+		{/snippet}
+	</AsyncContent>
 
 	{#if canUpload}
 		<form

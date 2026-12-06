@@ -1,28 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Spinner, OutingPlannerTeamList, breadcrumbs } from '$lib';
 	import {
-		OutingParticipantRole,
-		type OutingListItemDto,
-		type OutingOverviewGroupDto
-	} from '$lib/api/apiClient';
+		Button,
+		DataTable,
+		OutingPlannerTeamList,
+		breadcrumbs,
+		AsyncContent,
+		resource
+	} from '$lib';
+	import { OutingParticipantRole, type OutingListItemDto } from '$lib/api/apiClient';
 	import { apiClient } from '$lib/api/client';
 
-	let groups = $state<OutingOverviewGroupDto[]>([]);
-	let error = $state(false);
-	let loading = $state(true);
-
-	onMount(async () => {
-		try {
-			groups = await apiClient.mine();
-			error = false;
-		} catch {
-			error = true;
-		} finally {
-			loading = false;
-		}
-	});
+	const overview = resource(() => apiClient.mine());
 
 	onMount(() => {
 		breadcrumbs.set([{ label: 'Outing Planner' }]);
@@ -59,33 +49,33 @@
 
 <div class="mt-6 lg:flex lg:items-start">
 	<div class="lg:w-3/4">
-		{#if loading}
-			<Spinner />
-		{:else if error}
-			<p class="text-sm text-gray-600">Outings konden niet worden geladen.</p>
-		{:else if groups.length === 0}
-			<p class="text-sm text-gray-500">Geen aankomende outings.</p>
-		{:else}
-			<div class="space-y-8">
-				{#each groups as group (group.userGroupInstanceId)}
-					<div>
-						<div class="flex items-center justify-between">
-							<h2 class="text-lg font-semibold text-gray-900">{group.userGroupInstanceName}</h2>
-						</div>
-						<DataTable
-							columns={[
-								{ header: 'Datum', cell: dateCell },
-								{ header: 'Boot', cell: boatCell },
-								{ header: 'Roeiers', cell: rowersCell },
-								{ header: 'Mijn rol', cell: myRoleCell }
-							]}
-							items={group.outings}
-							emptyMessage="Geen outings gevonden."
-						/>
+		<AsyncContent resource={overview} errorMessage="Outings konden niet worden geladen.">
+			{#snippet children(groups)}
+				{#if groups.length === 0}
+					<p class="text-sm text-gray-500">Geen aankomende outings.</p>
+				{:else}
+					<div class="space-y-8">
+						{#each groups as group (group.userGroupInstanceId)}
+							<div>
+								<div class="flex items-center justify-between">
+									<h2 class="text-lg font-semibold text-gray-900">{group.userGroupInstanceName}</h2>
+								</div>
+								<DataTable
+									columns={[
+										{ header: 'Datum', cell: dateCell },
+										{ header: 'Boot', cell: boatCell },
+										{ header: 'Roeiers', cell: rowersCell },
+										{ header: 'Mijn rol', cell: myRoleCell }
+									]}
+									items={group.outings}
+									emptyMessage="Geen outings gevonden."
+								/>
+							</div>
+						{/each}
 					</div>
-				{/each}
-			</div>
-		{/if}
+				{/if}
+			{/snippet}
+		</AsyncContent>
 	</div>
 
 	<div

@@ -1,24 +1,14 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { OarSetForm, breadcrumbs } from '$lib';
-	import type { UpsertOarSetRequest, OarSetDto } from '$lib/api/apiClient';
+	import { OarSetForm, breadcrumbs, AsyncContent, resource } from '$lib';
+	import type { UpsertOarSetRequest } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
 
-	let oarSet = $state<OarSetDto | null>(null);
-	let error = $state(false);
-
-	onMount(async () => {
-		try {
-			oarSet = await apiClient.oarSetsGET(params.id);
-		} catch {
-			error = true;
-		}
-	});
+	const oarSet = resource(() => apiClient.oarSetsGET(params.id));
 
 	$effect(() => {
 		breadcrumbs.set([
@@ -37,9 +27,9 @@
 
 <h1 class="text-2xl font-bold text-gray-900">Riemstel bewerken</h1>
 <div class="mt-6">
-	{#if error}
-		<p class="text-sm text-gray-600">Riemstel kon niet worden geladen.</p>
-	{:else if oarSet}
-		<OarSetForm {oarSet} submitLabel="Opslaan" onSubmit={handleUpdate} />
-	{/if}
+	<AsyncContent resource={oarSet} errorMessage="Riemstel kon niet worden geladen.">
+		{#snippet children(oarSet)}
+			<OarSetForm {oarSet} submitLabel="Opslaan" onSubmit={handleUpdate} />
+		{/snippet}
+	</AsyncContent>
 </div>
