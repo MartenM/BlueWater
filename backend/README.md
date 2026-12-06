@@ -20,14 +20,16 @@ Bluewater.Domain  Domain/Identity entities
 
 See `CLAUDE.md` for more detail on the architecture and current scaffold state.
 
+## Request flow
 
-## Planned features
+```mermaid
+flowchart LR
+    Client([Client]) --> Middleware["Middleware<br/>CORS, auth"]
+    Middleware --> Controller[Controller]
+    Controller --> Service[Service]
+    Service --> Infra["Infra<br/>database, files, mail"]
+    Service -. exception .-> Filters[Exception filters]
+    Filters -. error response .-> Client
+```
 
-- User management
-- Seasons (yearly group instances)
-- User group management (groups span seasons with different members; each group has a category — main groups, competition, commissions, etc. — which also drives permissions)
-- Fleet management
-- Fleet reservations
-- Training planner
-- News
-- Announcements
+Controllers stay thin: they map HTTP to service calls and return DTOs. Business rules and validation live in the services. Exceptions are turned into HTTP responses by the filters registered in `Program.cs`.
