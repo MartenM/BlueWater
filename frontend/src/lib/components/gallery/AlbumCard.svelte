@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { IAlbumSummaryDto } from '$lib/api/apiClient';
-	import { galleryDateFormatter } from '$lib/gallery';
+	import type { IAlbumSummaryDto } from '#lib/api/apiClient.ts';
+	import { galleryDateFormatter } from '#lib/gallery.ts';
 	import PhotoImage from './PhotoImage.svelte';
 
 	let { album }: { album: IAlbumSummaryDto } = $props();

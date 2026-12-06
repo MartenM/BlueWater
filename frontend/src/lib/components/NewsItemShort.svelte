@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { renderMarkdown } from '$lib/markdown';
-	import type { INewsPostDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { renderMarkdown } from '#lib/markdown.ts';
+	import type { INewsPostDto } from '#lib/api/apiClient.ts';
 
 	let { item }: { item: INewsPostDto } = $props();
 
@@ -36,7 +36,7 @@
 		</time>
 		<h3 class="mt-1 text-base font-semibold text-gray-900">{item.title}</h3>
 		<div class="prose prose-sm mt-2 max-w-none text-gray-700">
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText is rendered Markdown, sanitized in $lib/markdown -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText is rendered Markdown, sanitized in #lib/markdown.ts -->
 			{@html renderMarkdown(item.shortText)}
 		</div>
 	</div>

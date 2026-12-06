@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { AvailabilityTimeline, Spinner, breadcrumbs } from '$lib';
+	import { AvailabilityTimeline, Spinner, breadcrumbs } from '#lib';
 	import {
 		AvailabilityBlockInputDto,
 		SetDayAvailabilityRequest,
 		type MyWeekAvailabilityDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { extractApiError } from '$lib/forms/apiError';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
 	import {
 		addDays,
 		dateKey,
 		fromApiTime,
 		startOfWeek,
 		toApiTime
-	} from '$lib/constants/availability';
-	import type { TimeBlock } from '$lib/utils/availabilityMerge';
+	} from '#lib/constants/availability.ts';
+	import type { TimeBlock } from '#lib/utils/availabilityMerge.ts';
 
 	const dayLabels = [
 		'Maandag',

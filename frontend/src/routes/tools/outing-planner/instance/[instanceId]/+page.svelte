@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Pagination, OutingPlannerTeamList, breadcrumbs } from '$lib';
+	import { Button, DataTable, Pagination, OutingPlannerTeamList, breadcrumbs } from '#lib';
 	import {
 		OutingParticipantRole,
 		OutingView,
 		type OutingListItemDto,
 		type UserGroupInstanceDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

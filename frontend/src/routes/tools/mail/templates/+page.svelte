@@ -2,11 +2,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { DataTable, Modal, Button, FormField, breadcrumbs } from '$lib';
-	import { MailTemplateKind, UpsertMailTemplateRequest } from '$lib/api/apiClient';
-	import type { MailTemplateDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { DataTable, Modal, Button, FormField, breadcrumbs } from '#lib';
+	import { MailTemplateKind, UpsertMailTemplateRequest } from '#lib/api/apiClient.ts';
+	import type { MailTemplateDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	let items = $state<MailTemplateDto[]>([]);
 	let error = $state(false);

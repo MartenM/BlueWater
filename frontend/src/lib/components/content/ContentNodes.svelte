@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { attr, type ContentMark, type ContentNode } from '$lib/content/document';
+	import { attr, type ContentMark, type ContentNode } from '#lib/content/document.ts';
 	import ComponentBlock from './ComponentBlock.svelte';
 	import FileLink from './FileLink.svelte';
 	import PageImage from './PageImage.svelte';
@@ -35,8 +35,9 @@
 				{href}
 				target={isExternal(href) ? '_blank' : undefined}
 				rel={isExternal(href) ? 'noopener noreferrer' : undefined}
-				>{@render text(value, marks, i + 1)}</a
 			>
+				{@render text(value, marks, i + 1)}
+			</a>
 		{:else}{@render text(value, marks, i + 1)}{/if}
 	{/if}
 {/snippet}

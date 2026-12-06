@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Upload } from '@lucide/svelte';
-	import type { AlbumPhotoDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { apiErrorMessage, GALLERY_MAX_UPLOAD_BYTES } from '$lib/gallery';
+	import type { AlbumPhotoDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { apiErrorMessage, GALLERY_MAX_UPLOAD_BYTES } from '#lib/gallery.ts';
 
 	let {
 		albumId,

@@ -1,5 +1,5 @@
-import { PageAssetKind, type PageAssetDto } from '$lib/api/apiClient';
-import { apiClient } from '$lib/api/client';
+import { PageAssetKind, type PageAssetDto } from '#lib/api/apiClient.ts';
+import { apiClient } from '#lib/api/client.ts';
 
 // Must match the backend's PageAssetService whitelist (decided by file extension) and size limit.
 export const PAGE_ASSET_MAX_BYTES = 25 * 1024 * 1024;

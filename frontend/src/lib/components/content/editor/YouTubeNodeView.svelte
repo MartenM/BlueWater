@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { BlockNodeViewProps } from '$lib/content/editor/nodeView.svelte';
+	import type { BlockNodeViewProps } from '#lib/content/editor/nodeView.svelte.ts';
 	import BlockFrame from './BlockFrame.svelte';
 
 	let view: BlockNodeViewProps = $props();

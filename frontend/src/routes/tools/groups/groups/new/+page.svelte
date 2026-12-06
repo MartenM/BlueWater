@@ -2,12 +2,12 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { BlueAlert, Button, FormField, Spinner, breadcrumbs } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { UpsertUserGroupRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import type { UserGroupCategoryDto, UserGroupDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { BlueAlert, Button, FormField, Spinner, breadcrumbs } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { UpsertUserGroupRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import type { UserGroupCategoryDto, UserGroupDto } from '#lib/api/apiClient.ts';
 
 	let categories = $state<UserGroupCategoryDto[]>([]);
 	let categoriesLoading = $state(true);

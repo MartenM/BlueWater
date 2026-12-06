@@ -6,7 +6,7 @@
 		OutingTimelineOverlay,
 		Spinner,
 		breadcrumbs
-	} from '$lib';
+	} from '#lib';
 	import {
 		AvailabilityBlockInputDto,
 		SetDayAvailabilityRequest,
@@ -14,18 +14,18 @@
 		type InstanceWeekAvailabilityDto,
 		type OutingTimelineEntryDto,
 		type UserGroupInstanceDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { session } from '$lib/auth/session.svelte';
-	import { extractApiError } from '$lib/forms/apiError';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
 	import {
 		addDays,
 		dateKey,
 		fromApiTime,
 		startOfWeek,
 		toApiTime
-	} from '$lib/constants/availability';
-	import type { TimeBlock } from '$lib/utils/availabilityMerge';
+	} from '#lib/constants/availability.ts';
+	import type { TimeBlock } from '#lib/utils/availabilityMerge.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

@@ -9,10 +9,10 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { UpsertMailLayoutRequest } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib';
+	import { UpsertMailLayoutRequest } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -96,7 +96,7 @@
 						<textarea
 							rows="6"
 							bind:value={headerHtml}
-							class="font-mono text-sm rounded-md focus:border-primary focus:ring-primary {invalid
+							class="rounded-md font-mono text-sm focus:border-primary focus:ring-primary {invalid
 								? 'border-red-400'
 								: 'border-gray-300'}"></textarea>
 					{/snippet}
@@ -106,7 +106,7 @@
 						<textarea
 							rows="6"
 							bind:value={footerHtml}
-							class="font-mono text-sm rounded-md focus:border-primary focus:ring-primary {invalid
+							class="rounded-md font-mono text-sm focus:border-primary focus:ring-primary {invalid
 								? 'border-red-400'
 								: 'border-gray-300'}"></textarea>
 					{/snippet}

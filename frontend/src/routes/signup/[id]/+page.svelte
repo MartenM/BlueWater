@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		BluePermission,
 		SignupInputFieldType,
 		SubmitResponseRequest,
 		UpdateResponseRequest,
 		FieldValueRequest
-	} from '$lib/api/apiClient';
-	import type { SignupDetailDto } from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
+	import type { SignupDetailDto } from '#lib/api/apiClient.ts';
 	import {
 		HasPermission,
 		Button,
@@ -18,10 +18,10 @@
 		resource,
 		breadcrumbs,
 		Page
-	} from '$lib';
-	import { FormField } from '$lib';
-	import MemberPicker from '$lib/components/MemberPicker.svelte';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib';
+	import { FormField } from '#lib';
+	import MemberPicker from '#lib/components/MemberPicker.svelte';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -162,10 +162,10 @@
 			<div class="space-y-8">
 				<!-- Header -->
 				<div class="flex items-start justify-between gap-4">
-					<div class="flex-1 min-w-0">
-						<a href={resolve('/signup')} class="text-sm text-gray-500 hover:underline"
-							>← Inschrijvingen</a
-						>
+					<div class="min-w-0 flex-1">
+						<a href={resolve('/signup')} class="text-sm text-gray-500 hover:underline">
+							← Inschrijvingen
+						</a>
 						<h1 class="mt-2 text-2xl font-bold text-gray-900">{detail.title}</h1>
 						{#if detail.description}
 							<p class="mt-2 text-gray-600">{detail.description}</p>
@@ -185,7 +185,7 @@
 					<!-- Aanmelden button (top-right) -->
 					<HasPermission permission={BluePermission.SignupRespond}>
 						{#if isOpen && !detail.myResponse}
-							<div class="shrink-0 mt-6">
+							<div class="mt-6 shrink-0">
 								<Button variant="primary" onclick={openAanmelden}>Aanmelden</Button>
 							</div>
 						{/if}
@@ -200,8 +200,8 @@
 							<p class="mt-2 text-sm text-gray-500">Nog niemand aangemeld.</p>
 						{:else}
 							<div class="mt-2 overflow-x-auto">
-								<table class="min-w-full text-sm text-left">
-									<thead class="text-gray-500 border-b border-gray-200">
+								<table class="min-w-full text-left text-sm">
+									<thead class="border-b border-gray-200 text-gray-500">
 										<tr>
 											{#if !detail.anonymous}
 												<th class="py-2 pr-4 font-medium">Naam</th>
@@ -358,7 +358,7 @@
 			<!-- Aanmelden / Bewerken dialog -->
 			<Modal bind:dialog={aanmeldenModal}>
 				<div class="p-6">
-					<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					<h2 class="mb-4 text-lg font-semibold text-gray-800">
 						{isEditing ? 'Aanmelding bewerken' : 'Aanmelden'}
 					</h2>
 					<form

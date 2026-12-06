@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { MailPlaceholderDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import type { MailPlaceholderDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	// `templateId` scopes the result to a specific MailTemplate: the backend always includes the
 	// base tokens, plus any extra placeholders registered for that specific Transactional
@@ -32,9 +32,9 @@
 		<ul class="mt-2 space-y-1">
 			{#each placeholders as placeholder (placeholder.token)}
 				<li>
-					<code class="rounded bg-gray-200 px-1 py-0.5 text-xs"
-						>{'{{' + placeholder.token + '}}'}</code
-					>
+					<code class="rounded bg-gray-200 px-1 py-0.5 text-xs">
+						{'{{' + placeholder.token + '}}'}
+					</code>
 					<span class="text-gray-600">— {placeholder.description}</span>
 				</li>
 			{/each}

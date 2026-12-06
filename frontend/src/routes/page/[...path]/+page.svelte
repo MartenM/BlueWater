@@ -2,9 +2,9 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { page as appPage } from '$app/state';
-	import { BlueAlert, breadcrumbs, Spinner, Page } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import ContentRenderer from '$lib/components/content/ContentRenderer.svelte';
+	import { BlueAlert, breadcrumbs, Spinner, Page } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import ContentRenderer from '#lib/components/content/ContentRenderer.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -46,7 +46,7 @@
 
 	{#if editing}
 		<!-- The editor (and TipTap) is loaded on demand so it isn't part of the public page bundle. -->
-		{#await import('$lib/components/content/PageEditor.svelte')}
+		{#await import('#lib/components/content/PageEditor.svelte')}
 			<div class="mt-6 flex justify-center py-12"><Spinner /></div>
 		{:then { default: PageEditor }}
 			{#key cmsPage.id}

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { DataTable, HasPermission, Pagination } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { UserDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { DataTable, HasPermission, Pagination } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { UserDto } from '#lib/api/apiClient.ts';
 
 	const USERS_PAGE_SIZE = 20;
 
@@ -23,7 +23,7 @@
 		if (updateUrl) {
 			const query = `page=${page}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-			pushState(`?${query}`, {});
+			void goto(`?${query}`, { shallow: true });
 		}
 		try {
 			const result = await apiClient.listUsers(page, USERS_PAGE_SIZE, search || undefined);
@@ -37,7 +37,7 @@
 		}
 	}
 
-	// No pushState on the initial load: the router isn't initialized yet during hydration.
+	// No shallow goto on the initial load: the router isn't initialized yet during hydration.
 	onMount(() => reload(1, false));
 
 	function handleSearchSubmit(event: SubmitEvent) {

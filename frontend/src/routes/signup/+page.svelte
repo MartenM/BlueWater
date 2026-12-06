@@ -2,9 +2,9 @@
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import type { SignupListItemDto } from '$lib/api/apiClient';
-	import { breadcrumbs, Page } from '$lib';
+	import { apiClient } from '#lib/api/client.ts';
+	import type { SignupListItemDto } from '#lib/api/apiClient.ts';
+	import { breadcrumbs, Page } from '#lib';
 
 	$effect(() => {
 		breadcrumbs.set([{ label: 'Inschrijvingen' }]);
@@ -66,7 +66,7 @@
 		{#each grouped as [category, catItems] (category)}
 			<section class="mt-8 first:mt-6">
 				<h2
-					class="border-b border-gray-200 pb-1 text-sm font-semibold uppercase tracking-wide text-gray-500"
+					class="border-b border-gray-200 pb-1 text-sm font-semibold tracking-wide text-gray-500 uppercase"
 				>
 					{category}
 				</h2>

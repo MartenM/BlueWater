@@ -2,11 +2,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission, Modal, Button, FormField, breadcrumbs } from '$lib';
-	import { BluePermission, UpsertMemberClusterRequest } from '$lib/api/apiClient';
-	import type { MemberClusterDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { DataTable, HasPermission, Modal, Button, FormField, breadcrumbs } from '#lib';
+	import { BluePermission, UpsertMemberClusterRequest } from '#lib/api/apiClient.ts';
+	import type { MemberClusterDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	let items = $state<MemberClusterDto[]>([]);
 	let error = $state(false);

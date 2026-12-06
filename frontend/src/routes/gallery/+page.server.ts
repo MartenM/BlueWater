@@ -1,6 +1,6 @@
-import { serverApiClient } from '$lib/server/api/client';
-import { ALBUM_PAGE_SIZE } from '$lib/gallery';
-import type { PageMeta } from '$lib/site';
+import { serverApiClient } from '#lib/server/api/client.ts';
+import { ALBUM_PAGE_SIZE } from '#lib/gallery.ts';
+import type { PageMeta } from '#lib/site.ts';
 import type { PageServerLoad } from './$types';
 
 const meta: PageMeta = { title: "Foto's" };

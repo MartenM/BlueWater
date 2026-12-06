@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MailingStatsDto } from '$lib/api/apiClient';
+	import type { MailingStatsDto } from '#lib/api/apiClient.ts';
 
 	let { stats }: { stats: MailingStatsDto } = $props();
 
@@ -10,15 +10,15 @@
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 	<div class="rounded-md border border-gray-200 p-4">
-		<p class="text-xs font-medium uppercase text-gray-500">Verzonden</p>
+		<p class="text-xs font-medium text-gray-500 uppercase">Verzonden</p>
 		<p class="mt-1 text-2xl font-semibold text-gray-900">{stats.sentCount}</p>
 	</div>
 	<div class="rounded-md border border-gray-200 p-4">
-		<p class="text-xs font-medium uppercase text-gray-500">Geopend</p>
+		<p class="text-xs font-medium text-gray-500 uppercase">Geopend</p>
 		<p class="mt-1 text-2xl font-semibold text-gray-900">{stats.openedCount}</p>
 	</div>
 	<div class="rounded-md border border-gray-200 p-4">
-		<p class="text-xs font-medium uppercase text-gray-500">Open rate</p>
+		<p class="text-xs font-medium text-gray-500 uppercase">Open rate</p>
 		<p class="mt-1 text-2xl font-semibold text-gray-900">{openRate}%</p>
 	</div>
 </div>

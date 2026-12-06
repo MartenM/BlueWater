@@ -1,5 +1,5 @@
-import type { NavItem } from '$lib/navigation';
-import { serverApiClient } from '$lib/server/api/client';
+import type { NavItem } from '#lib/navigation.ts';
+import { serverApiClient } from '#lib/server/api/client.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, cookies, fetch }) => {

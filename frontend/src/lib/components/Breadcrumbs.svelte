@@ -2,8 +2,8 @@
 	import House from '@lucide/svelte/icons/house';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { page } from '$app/state';
-	import type { NavItem } from '$lib/navigation';
-	import { breadcrumbs, type BreadcrumbItem } from '$lib/breadcrumbs.svelte';
+	import type { NavItem } from '#lib/navigation.ts';
+	import { breadcrumbs, type BreadcrumbItem } from '#lib/breadcrumbs.svelte.ts';
 
 	function flattenNavItems(items: NavItem[]): Record<string, string> {
 		const map: Record<string, string> = {};

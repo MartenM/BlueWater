@@ -1,5 +1,5 @@
-import { env } from '$env/dynamic/public';
-import { extractApiError } from '$lib/forms/apiError';
+import { PUBLIC_API_BASE_URL } from '$app/env/public';
+import { extractApiError } from '#lib/forms/apiError.ts';
 
 export type PhotoVariant = 'thumbnail' | 'display' | 'original';
 
@@ -12,7 +12,7 @@ export const GALLERY_MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 // members-only albums, so no blob fetching is needed. `version` is the current file id and busts the
 // immutable cache after a reprocess.
 export function photoUrl(id: string, variant: PhotoVariant, version: string): string {
-	return `${env.PUBLIC_API_BASE_URL}/api/gallery/photos/${id}/${variant}?v=${version}`;
+	return `${PUBLIC_API_BASE_URL}/api/gallery/photos/${id}/${variant}?v=${version}`;
 }
 
 // Album dates (DateOnly) and photo TakenAt (camera clock time, stored as UTC without shifting) must be

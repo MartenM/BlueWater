@@ -1,12 +1,16 @@
 <script lang="ts">
-	import { apiClient } from '$lib/api/client';
-	import { OutingParticipantRole, SetParticipantRoleRequest } from '$lib/api/apiClient';
-	import type { ActiveMemberDto, OutingDetailDto, OutingParticipantDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { OutingParticipantRole, SetParticipantRoleRequest } from '#lib/api/apiClient.ts';
+	import type {
+		ActiveMemberDto,
+		OutingDetailDto,
+		OutingParticipantDto
+	} from '#lib/api/apiClient.ts';
 	import BlueAlert from './BlueAlert.svelte';
 	import ProfilePicture from './ProfilePicture.svelte';
 	import Modal from './common/Modal.svelte';
 	import ConfirmDialog from './common/ConfirmDialog.svelte';
-	import { AlertLevel } from '$lib/alert';
+	import { AlertLevel } from '#lib/alert.ts';
 	import { Plus } from '@lucide/svelte';
 
 	let {

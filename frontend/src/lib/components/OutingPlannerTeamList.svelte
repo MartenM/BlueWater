@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import type { OutingHistorySeasonGroupDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import type { OutingHistorySeasonGroupDto } from '#lib/api/apiClient.ts';
 	import Spinner from './Spinner.svelte';
 
 	let { basePath = '/tools/outing-planner' }: { basePath?: string } = $props();

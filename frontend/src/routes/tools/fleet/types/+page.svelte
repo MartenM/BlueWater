@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { EquipmentTypeDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { DataTable, HasPermission } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { EquipmentTypeDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<EquipmentTypeDto[]>([]);
 	let error = $state(false);
@@ -49,8 +49,9 @@
 	{#if item.scull}
 		<span
 			class="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800"
-			>Ja</span
 		>
+			Ja
+		</span>
 	{:else}
 		<span class="text-gray-400">Nee</span>
 	{/if}
@@ -59,8 +60,9 @@
 	{#if item.coxed}
 		<span
 			class="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800"
-			>Ja</span
 		>
+			Ja
+		</span>
 	{:else}
 		<span class="text-gray-400">Nee</span>
 	{/if}
@@ -69,8 +71,9 @@
 	{#if item.isBoat}
 		<span
 			class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
-			>Ja</span
 		>
+			Ja
+		</span>
 	{:else}
 		<span class="text-gray-400">Nee</span>
 	{/if}

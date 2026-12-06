@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Button from '$lib/components/common/Button.svelte';
-	import Modal from '$lib/components/common/Modal.svelte';
-	import FormField from '$lib/components/FormField.svelte';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import Button from '#lib/components/common/Button.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import FormField from '#lib/components/FormField.svelte';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	// Small single-field dialog used for inserting links and YouTube videos.
 	let {
@@ -73,8 +73,10 @@
 						onclick={() => {
 							dialog?.close();
 							onRemove?.();
-						}}>Verwijderen</Button
+						}}
 					>
+						Verwijderen
+					</Button>
 				{/if}
 			</div>
 			<div class="flex gap-3">

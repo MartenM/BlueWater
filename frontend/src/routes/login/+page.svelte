@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { login } from '$lib/auth/auth';
-	import { ApiException } from '$lib/api/apiClient';
+	import { login } from '#lib/auth/auth.ts';
+	import { ApiException } from '#lib/api/apiClient.ts';
 
 	let email = $state('');
 	let password = $state('');

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { NavItem } from '$lib/navigation';
+	import type { NavItem } from '#lib/navigation.ts';
 	import AuthNudge from './AuthNudge.svelte';
 	import NavMenuItem from './NavMenuItem.svelte';
 

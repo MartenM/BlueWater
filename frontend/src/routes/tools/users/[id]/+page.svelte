@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		HasPermission,
 		BlueAlert,
@@ -10,10 +10,10 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import { BluePermission, BlueUserSex } from '$lib/api/apiClient';
+	} from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import { BluePermission, BlueUserSex } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -94,9 +94,9 @@
 		<HasPermission permission={BluePermission.AdminUsersModify}>
 			<form class="mt-4 flex flex-wrap items-end gap-2" onsubmit={handlePictureUpload}>
 				<label class="flex flex-col gap-1">
-					<span class="text-xs font-medium text-gray-700"
-						>Nieuwe profielfoto (PNG/JPEG, 75x100)</span
-					>
+					<span class="text-xs font-medium text-gray-700">
+						Nieuwe profielfoto (PNG/JPEG, 75x100)
+					</span>
 					<input
 						type="file"
 						accept="image/png,image/jpeg"

@@ -1,7 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { SessionUser } from '$lib/auth/session.svelte';
-import type { PageMeta } from '$lib/site';
+import type { SessionUser } from '#lib/auth/session.svelte.ts';
+import type { PageMeta } from '#lib/site.ts';
 
 declare global {
 	namespace App {

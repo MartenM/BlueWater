@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ClusterPicker from './ClusterPicker.svelte';
-	import type { MemberClusterDto, UserGroupInstanceDto } from '$lib/api/apiClient';
+	import type { MemberClusterDto, UserGroupInstanceDto } from '#lib/api/apiClient.ts';
 
 	let {
 		clusters,

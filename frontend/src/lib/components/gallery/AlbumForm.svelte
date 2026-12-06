@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { UpsertAlbumRequest } from '$lib/api/apiClient';
-	import type { AlbumDto } from '$lib/api/apiClient';
-	import { AlertLevel } from '$lib/alert';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { UpsertAlbumRequest } from '#lib/api/apiClient.ts';
+	import type { AlbumDto } from '#lib/api/apiClient.ts';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import BlueForm from '../common/BlueForm.svelte';
 	import ConfirmDialog from '../common/ConfirmDialog.svelte';
 	import BlueAlert from '../BlueAlert.svelte';

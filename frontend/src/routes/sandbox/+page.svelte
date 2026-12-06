@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Page } from '$lib';
-	import { session } from '$lib/auth/session.svelte';
-	import { BluePermission } from '$lib/api/apiClient';
-	import HasPermission from '$lib/components/HasPermission.svelte';
+	import { Page } from '#lib';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import HasPermission from '#lib/components/HasPermission.svelte';
 </script>
 
 <Page width="wide">

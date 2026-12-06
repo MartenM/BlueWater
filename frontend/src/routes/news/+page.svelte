@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { HasPermission, NewsItemShort, Pagination, Page } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { HasPermission, NewsItemShort, Pagination, Page } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	const NEWS_PAGE_SIZE = 5;
@@ -21,7 +21,7 @@
 	function handlePageChange(next: number) {
 		currentPage = next;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-		pushState(`?page=${next}`, {});
+		void goto(`?page=${next}`, { shallow: true });
 		apiClient
 			.newsGET(next, NEWS_PAGE_SIZE)
 			.then((result) => {

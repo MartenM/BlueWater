@@ -4,7 +4,7 @@
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import CircleX from '@lucide/svelte/icons/circle-x';
-	import { AlertLevel } from '$lib/alert';
+	import { AlertLevel } from '#lib/alert.ts';
 
 	let { level = AlertLevel.Info, children }: { level?: AlertLevel; children: Snippet } = $props();
 

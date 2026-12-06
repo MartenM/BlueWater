@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Pagination, breadcrumbs, galleryDateFormatter } from '$lib';
-	import type { AlbumSummaryDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { Button, DataTable, Pagination, breadcrumbs, galleryDateFormatter } from '#lib';
+	import type { AlbumSummaryDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<AlbumSummaryDto[]>([]);
 	let totalCount = $state(0);
@@ -45,12 +45,12 @@
 	<h1 class="text-2xl font-bold text-gray-900">Fotoalbums</h1>
 	<div class="flex items-center gap-4">
 		<a
-			href={resolve('/tools/gallery/settings')}
+			href={resolve('/tools/gallery/(manage)/settings')}
 			class="text-sm font-medium text-primary-hover hover:underline"
 		>
 			Instellingen
 		</a>
-		<Button href={resolve('/tools/gallery/new')}>Nieuw album</Button>
+		<Button href={resolve('/tools/gallery/(manage)/new')}>Nieuw album</Button>
 	</div>
 </div>
 
@@ -73,14 +73,16 @@
 		{#if !item.isPublished}
 			<span
 				class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
-				>Concept</span
 			>
+				Concept
+			</span>
 		{/if}
 		{#if item.isPublic}
 			<span
 				class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
-				>Openbaar</span
 			>
+				Openbaar
+			</span>
 		{/if}
 	</div>
 {/snippet}

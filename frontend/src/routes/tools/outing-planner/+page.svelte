@@ -8,9 +8,9 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { OutingParticipantRole, type OutingListItemDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	} from '#lib';
+	import { OutingParticipantRole, type OutingListItemDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	const overview = resource(() => apiClient.mine());
 

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { UserGroupCategoryRoleDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { BlueAlert } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import Button from '$lib/components/common/Button.svelte';
-	import FormField from '$lib/components/FormField.svelte';
-	import { loadGroups, userGroups } from '$lib/content/editor/groups.svelte';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import type { UserGroupCategoryRoleDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { BlueAlert } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import Button from '#lib/components/common/Button.svelte';
+	import FormField from '#lib/components/FormField.svelte';
+	import { loadGroups, userGroups } from '#lib/content/editor/groups.svelte.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type { PageComponentSettingsProps } from '../registry';
 
 	let { settings, onSave, onCancel }: PageComponentSettingsProps = $props();

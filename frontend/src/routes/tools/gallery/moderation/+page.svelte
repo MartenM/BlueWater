@@ -2,16 +2,16 @@
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { BlueAlert, Button, DataTable, breadcrumbs } from '$lib';
-	import { AlertLevel } from '$lib/alert';
+	import { BlueAlert, Button, DataTable, breadcrumbs } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
 	import {
 		ReviewRequest,
 		type ModerationQueueDto,
 		type PendingTagDto,
 		type PendingTitleDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import PhotoImage from '#lib/components/gallery/PhotoImage.svelte';
 
 	type Kind = 'tags' | 'titles';
 

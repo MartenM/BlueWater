@@ -1,6 +1,6 @@
-import { serverApiClient } from '$lib/server/api/client';
-import { markdownToPlainText } from '$lib/markdown';
-import { metaDescription, type PageMeta } from '$lib/site';
+import { serverApiClient } from '#lib/server/api/client.ts';
+import { markdownToPlainText } from '#lib/markdown.ts';
+import { metaDescription, type PageMeta } from '#lib/site.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, fetch, cookies }) => {

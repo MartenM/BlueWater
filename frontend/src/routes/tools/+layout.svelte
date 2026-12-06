@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Page } from '$lib';
+	import { Page } from '#lib';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

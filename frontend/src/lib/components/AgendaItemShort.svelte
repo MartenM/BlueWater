@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { markdownToPlainText } from '$lib/markdown';
-	import type { IAgendaItemDto } from '$lib/api/apiClient';
+	import { markdownToPlainText } from '#lib/markdown.ts';
+	import type { IAgendaItemDto } from '#lib/api/apiClient.ts';
 
 	let { item }: { item: IAgendaItemDto } = $props();
 
@@ -22,10 +22,10 @@
 	class="flex items-center gap-3 py-2 hover:bg-gray-50"
 >
 	<div class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-md bg-gray-100">
-		<span class="text-sm font-bold leading-none text-gray-900"
-			>{dayFormatter.format(item.date)}</span
-		>
-		<span class="text-[10px] font-medium uppercase leading-none text-gray-500">
+		<span class="text-sm leading-none font-bold text-gray-900">
+			{dayFormatter.format(item.date)}
+		</span>
+		<span class="text-[10px] leading-none font-medium text-gray-500 uppercase">
 			{weekdayFormatter.format(item.date)}
 		</span>
 	</div>

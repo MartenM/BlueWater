@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Button, Modal } from '$lib';
-	import { MoveContentNodeRequest } from '$lib/api/apiClient';
-	import type { ContentNodeAdminDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { Button, Modal } from '#lib';
+	import { MoveContentNodeRequest } from '#lib/api/apiClient.ts';
+	import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import ParentPicker from './ParentPicker.svelte';
 	import { containsPages, descendantIds, findNode } from './tree';
 

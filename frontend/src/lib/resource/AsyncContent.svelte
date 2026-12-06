@@ -5,7 +5,7 @@
 -->
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
-	import Spinner from '$lib/components/Spinner.svelte';
+	import Spinner from '#lib/components/Spinner.svelte';
 	import { errorStatus, type Resource } from './resource.svelte';
 
 	let {

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import { Button } from '$lib';
-	import { AlertLevel } from '$lib/alert';
+	import { apiClient } from '#lib/api/client.ts';
+	import { Button } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
 	import {
 		AssignMemberRoleRequest,
 		InstanceMemberDto,
 		type UserDto,
 		type UserGroupCategoryRoleDto
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 	import BlueAlert from './BlueAlert.svelte';
 	import ConfirmDialog from './common/ConfirmDialog.svelte';
 

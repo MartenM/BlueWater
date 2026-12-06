@@ -1,5 +1,5 @@
 import { Extension, type Editor } from '@tiptap/core';
-import type { ComponentSettings } from '$lib/content/components/registry';
+import type { ComponentSettings } from '#lib/content/components/registry.ts';
 
 /** Callbacks the page editor provides to node views (via the `pageEditorHooks` extension). */
 export interface PageEditorHooks {

@@ -2,14 +2,14 @@
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { Button, HasPermission, Modal, Spinner, Tabs, breadcrumbs } from '$lib';
+	import { apiClient } from '#lib/api/client.ts';
+	import { Button, HasPermission, Modal, Spinner, Tabs, breadcrumbs } from '#lib';
 	import {
 		BluePermission,
 		type SeasonDto,
 		type UserGroupCategoryDto,
 		type UserGroupCategoryOverviewDto
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 
 	const ALL_SEASONS = '';
 

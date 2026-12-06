@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { OutingChangelogType, type OutingChangelogEntryDto } from '$lib/api/apiClient';
+	import { OutingChangelogType, type OutingChangelogEntryDto } from '#lib/api/apiClient.ts';
 
 	let { entries }: { entries: OutingChangelogEntryDto[] } = $props();
 

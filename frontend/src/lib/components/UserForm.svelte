@@ -5,10 +5,10 @@
 		BlueUserSex,
 		CreateUserRequest,
 		UpdateUserRequest
-	} from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import type { UserDto } from '$lib/api/apiClient';
-	import { BlueForm } from '$lib';
+	} from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import type { UserDto } from '#lib/api/apiClient.ts';
+	import { BlueForm } from '#lib';
 	import FormField from './FormField.svelte';
 
 	let {

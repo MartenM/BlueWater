@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { UserForm, breadcrumbs } from '$lib';
-	import { CreateUserRequest } from '$lib/api/apiClient';
-	import type { CreateUserResponse, UpdateUserRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { UserForm, breadcrumbs } from '#lib';
+	import { CreateUserRequest } from '#lib/api/apiClient.ts';
+	import type { CreateUserResponse, UpdateUserRequest } from '#lib/api/apiClient.ts';
 
 	let createdResult = $state<CreateUserResponse | null>(null);
 

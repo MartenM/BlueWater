@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { ManufacturerDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { DataTable, HasPermission } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { ManufacturerDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<ManufacturerDto[]>([]);
 	let error = $state(false);

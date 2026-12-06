@@ -11,13 +11,13 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
+	} from '#lib';
 	import {
 		AddClusterCriterionRequest,
 		BluePermission,
 		ClusterCriterionType,
 		UpsertMemberClusterRequest
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 	import type {
 		ClusterMemberDto,
 		MemberClusterCriterionDto,
@@ -25,9 +25,9 @@
 		UserGroupCategoryDto,
 		UserGroupCategoryRoleDto,
 		UserGroupDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -364,11 +364,9 @@
 											disabled={roles.length === 0}
 											class="rounded-md border-gray-300 focus:border-primary focus:ring-primary disabled:bg-gray-50 disabled:text-gray-400"
 										>
-											<option value=""
-												>{roles.length === 0
-													? '— Geen rollen gedefinieerd —'
-													: '— Alle rollen —'}</option
-											>
+											<option value="">
+												{roles.length === 0 ? '— Geen rollen gedefinieerd —' : '— Alle rollen —'}
+											</option>
 											{#each roles as role (role.id)}
 												<option value={role.id}>{role.namePlural}</option>
 											{/each}
@@ -387,9 +385,9 @@
 										>
 											<option value="">— Selecteer groep —</option>
 											{#each groups as group (group.id)}
-												<option value={group.id}
-													>{group.name} ({group.userGroupCategoryName})</option
-												>
+												<option value={group.id}>
+													{group.name} ({group.userGroupCategoryName})
+												</option>
 											{/each}
 										</select>
 									{/snippet}

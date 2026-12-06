@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 </script>
 
-{#if $navigating}
+{#if navigating.to}
 	<div class="fixed top-0 left-0 z-50 h-1 w-full overflow-hidden">
-		<div class="animate-progress h-full w-full bg-primary origin-left"></div>
+		<div class="animate-progress h-full w-full origin-left bg-primary"></div>
 	</div>
 {/if}
 

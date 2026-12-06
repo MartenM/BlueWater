@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { UpsertOarSetRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import type { OarSetDto, ManufacturerDto } from '$lib/api/apiClient';
-	import { BlueForm, apiClient } from '$lib';
+	import { UpsertOarSetRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import type { OarSetDto, ManufacturerDto } from '#lib/api/apiClient.ts';
+	import { BlueForm, apiClient } from '#lib';
 	import FormField from './FormField.svelte';
 
 	let {

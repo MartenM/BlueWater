@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { apiClient } from '$lib/api/client';
-	import { ProfileView, AsyncContent, resource, breadcrumbs, Page } from '$lib';
+	import { apiClient } from '#lib/api/client.ts';
+	import { ProfileView, AsyncContent, resource, breadcrumbs, Page } from '#lib';
 
 	const profile = resource(() => apiClient.me());
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { BluePermission } from '$lib/api/apiClient';
-	import { session } from '$lib/auth/session.svelte';
+	import type { BluePermission } from '#lib/api/apiClient.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
 
 	let {
 		permission,

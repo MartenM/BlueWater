@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { UpsertUserGroupCategoryRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import type { UserGroupCategoryDto } from '$lib/api/apiClient';
-	import { BlueForm } from '$lib';
+	import { UpsertUserGroupCategoryRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import type { UserGroupCategoryDto } from '#lib/api/apiClient.ts';
+	import { BlueForm } from '#lib';
 	import FormField from './FormField.svelte';
 
 	let {

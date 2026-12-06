@@ -1,7 +1,7 @@
-import { serverApiClient } from '$lib/server/api/client';
-import { galleryDateFormatter, isNotFound, photoUrl } from '$lib/gallery';
-import { PhotoStatus } from '$lib/api/apiClient';
-import type { PageMeta } from '$lib/site';
+import { serverApiClient } from '#lib/server/api/client.ts';
+import { galleryDateFormatter, isNotFound, photoUrl } from '#lib/gallery.ts';
+import { PhotoStatus } from '#lib/api/apiClient.ts';
+import type { PageMeta } from '#lib/site.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, fetch, cookies }) => {

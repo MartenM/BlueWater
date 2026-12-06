@@ -1,15 +1,15 @@
 <script lang="ts">
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Upload from '@lucide/svelte/icons/upload';
-	import { PageAssetKind, PageAssetStatus, type PageAssetDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import Button from '$lib/components/common/Button.svelte';
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Spinner from '$lib/components/Spinner.svelte';
-	import { pageAssetUrl } from '$lib/content/assets';
-	import { acceptFor, checkFile, uploadPageAsset } from '$lib/content/editor/upload';
-	import { formatBytes } from '$lib/content/editor/util';
-	import { apiErrorMessage } from '$lib/gallery';
+	import { PageAssetKind, PageAssetStatus, type PageAssetDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import Button from '#lib/components/common/Button.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Spinner from '#lib/components/Spinner.svelte';
+	import { pageAssetUrl } from '#lib/content/assets.ts';
+	import { acceptFor, checkFile, uploadPageAsset } from '#lib/content/editor/upload.ts';
+	import { formatBytes } from '#lib/content/editor/util.ts';
+	import { apiErrorMessage } from '#lib/gallery.ts';
 
 	let {
 		pageId,

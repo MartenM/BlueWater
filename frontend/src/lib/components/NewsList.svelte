@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ChevronRight } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import NewsItemShort from './NewsItemShort.svelte';
-	import { resource } from '$lib/resource/resource.svelte';
-	import AsyncContent from '$lib/resource/AsyncContent.svelte';
+	import { resource } from '#lib/resource/resource.svelte.ts';
+	import AsyncContent from '#lib/resource/AsyncContent.svelte';
 
 	let { limit = 2 }: { limit?: number } = $props();
 

@@ -1,4 +1,4 @@
-import { ValidationProblemDetails } from '$lib/api/apiClient';
+import { ValidationProblemDetails } from '#lib/api/apiClient.ts';
 
 export interface FormErrors {
 	formError: string | null;

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ChevronLeft, ChevronRight, Eye } from '@lucide/svelte';
-	import { apiClient } from '$lib/api/client';
-	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { BluePermission } from '$lib/api/apiClient';
-	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
-	import GalleryNotFound from '$lib/components/gallery/GalleryNotFound.svelte';
-	import PhotoTagPanel from '$lib/components/gallery/PhotoTagPanel.svelte';
-	import { galleryDateTimeFormatter } from '$lib/gallery';
+	import { apiClient } from '#lib/api/client.ts';
+	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import PhotoImage from '#lib/components/gallery/PhotoImage.svelte';
+	import GalleryNotFound from '#lib/components/gallery/GalleryNotFound.svelte';
+	import PhotoTagPanel from '#lib/components/gallery/PhotoTagPanel.svelte';
+	import { galleryDateTimeFormatter } from '#lib/gallery.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -125,7 +125,7 @@
 				photoId={photo.id}
 				tags={photo.tags}
 				myTagStatus={photo.myTagStatus}
-				onChanged={invalidateAll}
+				onChanged={refreshAll}
 			/>
 		{/key}
 

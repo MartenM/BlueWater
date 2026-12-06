@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { pageAssetUrl } from '$lib/content/assets';
-	import { attr, type ContentNode } from '$lib/content/document';
+	import { pageAssetUrl } from '#lib/content/assets.ts';
+	import { attr, type ContentNode } from '#lib/content/document.ts';
 
 	let { node }: { node: ContentNode } = $props();
 

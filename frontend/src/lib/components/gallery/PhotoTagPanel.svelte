@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { X } from '@lucide/svelte';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		BluePermission,
 		ModerationStatus,
 		ProposePhotoTitleRequest,
 		TagPhotoRequest,
 		type ITaggedMemberDto
-	} from '$lib/api/apiClient';
-	import { session } from '$lib/auth/session.svelte';
-	import { AlertLevel } from '$lib/alert';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import { apiErrorMessage } from '$lib/gallery';
+	} from '#lib/api/apiClient.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import { apiErrorMessage } from '#lib/gallery.ts';
 	import BlueAlert from '../BlueAlert.svelte';
 	import FormField from '../FormField.svelte';
 	import MemberPicker from '../MemberPicker.svelte';

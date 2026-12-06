@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ImageOff from '@lucide/svelte/icons/image-off';
-	import { pageAssetUrl } from '$lib/content/assets';
-	import type { BlockNodeViewProps } from '$lib/content/editor/nodeView.svelte';
+	import { pageAssetUrl } from '#lib/content/assets.ts';
+	import type { BlockNodeViewProps } from '#lib/content/editor/nodeView.svelte.ts';
 	import BlockFrame from './BlockFrame.svelte';
 
 	let view: BlockNodeViewProps = $props();

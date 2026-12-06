@@ -12,8 +12,8 @@
 		MailingPreviewPanel,
 		Pagination,
 		breadcrumbs
-	} from '$lib';
-	import { MailTemplateKind, MailingStatus } from '$lib/api/apiClient';
+	} from '#lib';
+	import { MailTemplateKind, MailingStatus } from '#lib/api/apiClient.ts';
 	import type {
 		MailLayoutDto,
 		MailSenderInfoDto,
@@ -25,8 +25,8 @@
 		SeasonDto,
 		UserGroupInstanceDto,
 		UpsertMailingRequest
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -303,9 +303,9 @@
 						<td class="py-1.5 text-gray-900">{recipient.fullName}</td>
 						<td class="py-1.5 text-gray-500">{recipient.email}</td>
 						<td class="py-1.5 text-gray-500">{recipient.sent ? 'Ja' : 'Nee'}</td>
-						<td class="py-1.5 text-gray-500"
-							>{recipient.opened ? `Ja (${recipient.openCount}x)` : 'Nee'}</td
-						>
+						<td class="py-1.5 text-gray-500">
+							{recipient.opened ? `Ja (${recipient.openCount}x)` : 'Nee'}
+						</td>
 					</tr>
 				{:else}
 					<tr>

@@ -1,5 +1,5 @@
-import { requirePermission } from '$lib/server/auth';
-import { BluePermission } from '$lib/api/apiClient';
+import { requirePermission } from '#lib/server/auth.ts';
+import { BluePermission } from '#lib/api/apiClient.ts';
 import { resolve } from '$app/paths';
 import type { PageServerLoad } from './$types';
 

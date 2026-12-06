@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { featuredItem } from '$lib/featured';
+	import { featuredItem } from '#lib/featured.ts';
 </script>
 
 <section>

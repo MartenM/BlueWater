@@ -8,8 +8,8 @@
 		fromApiTime,
 		minutesToTimeString,
 		timeStringToMinutes
-	} from '$lib/constants/availability';
-	import type { OutingTimelineEntryDto } from '$lib/api/apiClient';
+	} from '#lib/constants/availability.ts';
+	import type { OutingTimelineEntryDto } from '#lib/api/apiClient.ts';
 
 	let {
 		entries,
@@ -43,7 +43,7 @@
 
 <div class="relative">
 	{#if showHourLabels}
-		<div class="sticky top-0 z-10 h-4 select-none bg-white text-[10px] text-gray-400">
+		<div class="sticky top-0 z-10 h-4 bg-white text-[10px] text-gray-400 select-none">
 			{#each hourMarks as mark (mark)}
 				<span class="absolute -translate-x-1/2" style="left: {minutesToPercent(mark)}%">
 					{minutesToTimeString(mark)}
@@ -53,7 +53,7 @@
 	{/if}
 
 	<div
-		class="relative h-6 select-none rounded border border-dashed border-blue-200 bg-blue-50/50"
+		class="relative h-6 rounded border border-dashed border-blue-200 bg-blue-50/50 select-none"
 		data-testid="outing-timeline-overlay"
 	>
 		{#each hourMarks as mark (mark)}

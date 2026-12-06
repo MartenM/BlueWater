@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { AgendaItemShort, HasPermission, Page } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { AgendaItemShort, HasPermission, Page } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
 	import {
 		addMonths,
 		formatYearMonth,
 		monthLabel,
 		monthRangeDates,
 		type YearMonth
-	} from '$lib/agendaMonth';
-	import type { IAgendaItemDto } from '$lib/api/apiClient';
+	} from '#lib/agendaMonth.ts';
+	import type { IAgendaItemDto } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	const MONTHS_SHOWN = 2;
@@ -33,7 +33,7 @@
 	function navigate(next: YearMonth) {
 		yearMonth = next;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-		pushState(`?month=${formatYearMonth(next)}`, {});
+		void goto(`?month=${formatYearMonth(next)}`, { shallow: true });
 		const { start, end } = monthRangeDates(next, MONTHS_SHOWN);
 		apiClient
 			.range(start, end)

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { ManufacturerForm, breadcrumbs } from '$lib';
-	import type { UpsertManufacturerRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { ManufacturerForm, breadcrumbs } from '#lib';
+	import type { UpsertManufacturerRequest } from '#lib/api/apiClient.ts';
 
 	$effect(() => {
 		breadcrumbs.set([

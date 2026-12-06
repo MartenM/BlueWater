@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import type { NavItem } from '$lib/navigation';
+	import type { NavItem } from '#lib/navigation.ts';
 
 	let {
 		item,

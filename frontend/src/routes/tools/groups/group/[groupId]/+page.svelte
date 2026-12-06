@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		HasPermission,
 		BlueAlert,
@@ -10,9 +10,9 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { BluePermission } from '$lib/api/apiClient';
+	} from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

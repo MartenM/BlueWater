@@ -10,15 +10,15 @@
 		FormField,
 		ClusterPicker,
 		breadcrumbs
-	} from '$lib';
-	import { BluePermission, UpsertSignupRequest } from '$lib/api/apiClient';
+	} from '#lib';
+	import { BluePermission, UpsertSignupRequest } from '#lib/api/apiClient.ts';
 	import type {
 		SignupListItemDto,
 		SignupCategoryDto,
 		SignupArchiveSeasonDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	let items = $state<SignupListItemDto[]>([]);
 	let categories = $state<SignupCategoryDto[]>([]);
@@ -155,9 +155,9 @@
 {/snippet}
 
 {#snippet responsesCell(item: SignupListItemDto)}
-	<span class="text-gray-600"
-		>{item.validResponses}{item.maxSignups != null ? `/${item.maxSignups}` : ''}</span
-	>
+	<span class="text-gray-600">
+		{item.validResponses}{item.maxSignups != null ? `/${item.maxSignups}` : ''}
+	</span>
 {/snippet}
 
 <DataTable
@@ -187,7 +187,7 @@
 			{#each archivedSeasons as season (season.seasonName)}
 				<details class="mb-4 rounded-lg border border-gray-200">
 					<summary
-						class="cursor-pointer select-none rounded-lg bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-100"
+						class="cursor-pointer rounded-lg bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700 select-none hover:bg-gray-100"
 					>
 						{season.seasonName}
 						<span class="ml-1 font-normal text-gray-400">({season.signups?.length ?? 0})</span>
@@ -213,7 +213,7 @@
 {/if}
 
 <Modal bind:dialog={createModal}>
-	<div class="p-6 max-w-lg w-full">
+	<div class="w-full max-w-lg p-6">
 		<h2 class="text-lg font-semibold text-gray-900">Nieuwe inschrijving</h2>
 		<form
 			onsubmit={(e) => {

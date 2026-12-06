@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
-import type { PageComponentDataDto } from '$lib/api/apiClient';
-import type { ContentNode } from '$lib/content/document';
+import type { PageComponentDataDto } from '#lib/api/apiClient.ts';
+import type { ContentNode } from '#lib/content/document.ts';
 
 export interface ContentRenderContext {
 	pageId: string;

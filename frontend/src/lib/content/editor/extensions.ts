@@ -1,9 +1,9 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
-import ComponentNodeView from '$lib/components/content/editor/ComponentNodeView.svelte';
-import FileNodeView from '$lib/components/content/editor/FileNodeView.svelte';
-import ImageNodeView from '$lib/components/content/editor/ImageNodeView.svelte';
-import YouTubeNodeView from '$lib/components/content/editor/YouTubeNodeView.svelte';
+import ComponentNodeView from '#lib/components/content/editor/ComponentNodeView.svelte';
+import FileNodeView from '#lib/components/content/editor/FileNodeView.svelte';
+import ImageNodeView from '#lib/components/content/editor/ImageNodeView.svelte';
+import YouTubeNodeView from '#lib/components/content/editor/YouTubeNodeView.svelte';
 import { PageEditorHooksExtension, type PageEditorHooks } from './hooks';
 import { svelteBlockNodeView } from './nodeView.svelte';
 import { isSafeHref } from './util';

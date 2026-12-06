@@ -4,11 +4,15 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button, ConfirmDialog, Spinner, breadcrumbs } from '$lib';
-	import ContentRenderer from '$lib/components/content/ContentRenderer.svelte';
-	import type { PageDraftDto, PageRevisionDto, PageRevisionSummaryDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { extractApiError } from '$lib/forms/apiError';
+	import { Button, ConfirmDialog, Spinner, breadcrumbs } from '#lib';
+	import ContentRenderer from '#lib/components/content/ContentRenderer.svelte';
+	import type {
+		PageDraftDto,
+		PageRevisionDto,
+		PageRevisionSummaryDto
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
 
 	const pageId = $derived(page.params.id ?? '');
 

@@ -31,20 +31,20 @@
 		SavePageDraftRequest,
 		type PageAssetDto,
 		type PageViewDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { BlueAlert, Spinner } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { session } from '$lib/auth/session.svelte';
-	import Button from '$lib/components/common/Button.svelte';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import Modal from '$lib/components/common/Modal.svelte';
-	import { pageComponents, type ComponentSettings } from '$lib/content/components/registry';
-	import { pageEditorExtensions } from '$lib/content/editor/extensions';
-	import { checkFile, kindOf, uploadPageAsset } from '$lib/content/editor/upload';
-	import { isSafeHref, parseYouTubeId } from '$lib/content/editor/util';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import { apiErrorMessage } from '$lib/gallery';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { BlueAlert, Spinner } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import Button from '#lib/components/common/Button.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import { pageComponents, type ComponentSettings } from '#lib/content/components/registry.ts';
+	import { pageEditorExtensions } from '#lib/content/editor/extensions.ts';
+	import { checkFile, kindOf, uploadPageAsset } from '#lib/content/editor/upload.ts';
+	import { isSafeHref, parseYouTubeId } from '#lib/content/editor/util.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import { apiErrorMessage } from '#lib/gallery.ts';
 	import AssetPickerModal from './editor/AssetPickerModal.svelte';
 	import UrlPromptModal from './editor/UrlPromptModal.svelte';
 	import ContentRenderer from './ContentRenderer.svelte';
@@ -216,7 +216,8 @@
 				await apiClient.publishPage(pageId);
 				dirty = false;
 
-				await goto(appPage.url.pathname, { invalidateAll: true });
+				// eslint-disable-next-line svelte/no-navigation-without-resolve -- current pathname (drops the edit query), not a literal resolve() can check
+				await goto(appPage.url.pathname, { refreshAll: true });
 			});
 		} finally {
 			publishing = false;
@@ -261,7 +262,8 @@
 	function leave() {
 		dirty = false;
 
-		void goto(appPage.url.pathname, { invalidateAll: true });
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- current pathname (drops the edit query), not a literal resolve() can check
+		void goto(appPage.url.pathname, { refreshAll: true });
 	}
 
 	const status = $derived.by(() => {

@@ -2,11 +2,11 @@
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { renderMarkdown } from '$lib/markdown';
-	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { BluePermission } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { renderMarkdown } from '#lib/markdown.ts';
+	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -75,10 +75,10 @@
 		</article>
 
 		<div class="prose prose-sm mt-6 max-w-none text-gray-700">
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText/additionalText are rendered Markdown, sanitized in $lib/markdown -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText/additionalText are rendered Markdown, sanitized in #lib/markdown.ts -->
 			{@html renderMarkdown(post.shortText)}
 			{#if post.additionalText}
-				<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText/additionalText are rendered Markdown, sanitized in $lib/markdown -->
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -- shortText/additionalText are rendered Markdown, sanitized in #lib/markdown.ts -->
 				{@html renderMarkdown(post.additionalText)}
 			{/if}
 		</div>

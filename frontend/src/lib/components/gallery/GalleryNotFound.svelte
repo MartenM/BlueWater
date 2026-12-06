@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { session } from '$lib/auth/session.svelte';
+	import { session } from '#lib/auth/session.svelte.ts';
 
 	let { message = 'Album niet gevonden of je moet inloggen.' }: { message?: string } = $props();
 

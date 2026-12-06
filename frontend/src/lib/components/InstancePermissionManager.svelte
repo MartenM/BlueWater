@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { UserGroupPermissionDto } from '$lib/api/apiClient';
+	import type { UserGroupPermissionDto } from '#lib/api/apiClient.ts';
 
 	let { userGroupId, permissions }: { userGroupId: string; permissions: UserGroupPermissionDto[] } =
 		$props();

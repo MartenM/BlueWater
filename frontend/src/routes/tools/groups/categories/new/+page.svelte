@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { CategoryForm, breadcrumbs } from '$lib';
-	import type { UpsertUserGroupCategoryRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { CategoryForm, breadcrumbs } from '#lib';
+	import type { UpsertUserGroupCategoryRequest } from '#lib/api/apiClient.ts';
 
 	async function handleCreate(request: UpsertUserGroupCategoryRequest) {
 		const category = await apiClient.userGroupCategoriesPOST(request);

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { pushState } from '$app/navigation';
-	import { apiClient } from '$lib/api/client';
-	import { Pagination, Page } from '$lib';
-	import AlbumCard from '$lib/components/gallery/AlbumCard.svelte';
-	import { ALBUM_PAGE_SIZE } from '$lib/gallery';
+	import { goto } from '$app/navigation';
+	import { apiClient } from '#lib/api/client.ts';
+	import { Pagination, Page } from '#lib';
+	import AlbumCard from '#lib/components/gallery/AlbumCard.svelte';
+	import { ALBUM_PAGE_SIZE } from '#lib/gallery.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,7 +19,7 @@
 	function handlePageChange(next: number) {
 		currentPage = next;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-		pushState(`?page=${next}`, {});
+		void goto(`?page=${next}`, { shallow: true });
 		apiClient
 			.albumsGET(next, ALBUM_PAGE_SIZE, undefined)
 			.then((result) => {

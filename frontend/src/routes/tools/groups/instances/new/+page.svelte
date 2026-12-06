@@ -3,11 +3,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { BlueAlert, Button, FormField, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { CreateUserGroupInstanceRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { apiClient } from '#lib/api/client.ts';
+	import { BlueAlert, Button, FormField, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { CreateUserGroupInstanceRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	let groupId = $state(untrack(() => page.url.searchParams.get('groupId') ?? ''));
 	let seasonId = $state(untrack(() => page.url.searchParams.get('seasonId') ?? ''));
@@ -90,9 +90,9 @@
 									: 'border-gray-300'}"
 							>
 								{#each availableSeasons as season (season.id)}
-									<option value={season.id}
-										>{season.name}{season.isCurrent ? ' (huidig)' : ''}</option
-									>
+									<option value={season.id}>
+										{season.name}{season.isCurrent ? ' (huidig)' : ''}
+									</option>
 								{/each}
 							</select>
 						{/snippet}

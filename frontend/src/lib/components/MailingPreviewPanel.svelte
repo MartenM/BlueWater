@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { MailingDto, MailingPreviewDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import type { MailingDto, MailingPreviewDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	// Takes the whole `mailing` object (not just its id) so the preview refetches whenever the
 	// parent hands us a freshly-saved/reloaded mailing — including after a send, when the mailing

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ContentNodeAdminDto } from '$lib/api/apiClient';
+	import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
 	import { canHaveChildren, flatten, typeLabels } from './tree';
 
 	// Radio list of possible parents (Group/Page nodes) plus the menu root. `value` null = root.

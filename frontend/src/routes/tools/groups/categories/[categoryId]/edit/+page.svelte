@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		CategoryForm,
 		CategoryRoleManager,
@@ -9,9 +9,9 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import type { UpsertUserGroupCategoryRequest } from '$lib/api/apiClient';
+	} from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import type { UpsertUserGroupCategoryRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

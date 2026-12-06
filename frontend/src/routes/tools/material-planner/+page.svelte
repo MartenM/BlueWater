@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { HasPermission, MaterialReservationTimeline, Spinner, breadcrumbs } from '$lib';
+	import { HasPermission, MaterialReservationTimeline, Spinner, breadcrumbs } from '#lib';
 	import {
 		BluePermission,
 		CreateMaterialReservationRequest,
@@ -9,11 +9,11 @@
 		UpdateMaterialReservationRequest,
 		type MaterialPlannerDayDto,
 		type MaterialPlannerSettingsDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { session } from '$lib/auth/session.svelte';
-	import { addDays, dateKey, toApiTime } from '$lib/constants/availability';
-	import { extractApiError } from '$lib/forms/apiError';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { addDays, dateKey, toApiTime } from '#lib/constants/availability.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
 
 	function initialDate(): Date {
 		const param = page.url.searchParams.get('date');

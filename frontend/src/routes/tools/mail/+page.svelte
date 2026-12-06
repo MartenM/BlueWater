@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { breadcrumbs } from '$lib';
+	import { breadcrumbs } from '#lib';
 
 	$effect(() => {
 		breadcrumbs.set([{ label: 'Mail' }]);

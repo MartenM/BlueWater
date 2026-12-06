@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import { Button, ConfirmDialog } from '$lib';
-	import { AlertLevel } from '$lib/alert';
+	import { apiClient } from '#lib/api/client.ts';
+	import { Button, ConfirmDialog } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
 	import {
 		ReorderRolesRequest,
 		UserGroupCategoryRoleDto,
 		UpsertUserGroupCategoryRoleRequest
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 	import BlueAlert from './BlueAlert.svelte';
 
 	let { categoryId }: { categoryId: string } = $props();
@@ -219,16 +219,18 @@
 									onclick={() => moveUp(i)}
 									aria-label="Omhoog"
 									class="rounded px-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
-									>↑</button
 								>
+									↑
+								</button>
 								<button
 									type="button"
 									disabled={i === roles.length - 1 || busy}
 									onclick={() => moveDown(i)}
 									aria-label="Omlaag"
 									class="rounded px-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
-									>↓</button
 								>
+									↓
+								</button>
 							</div>
 							<button
 								type="button"

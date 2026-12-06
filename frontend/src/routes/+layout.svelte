@@ -1,8 +1,8 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.png';
-	import { Breadcrumbs, Footer, NavBar, NavigationProgress, session } from '$lib';
-	import PageMeta from '$lib/components/PageMeta.svelte';
+	import favicon from '#lib/assets/favicon.png';
+	import { Breadcrumbs, Footer, NavBar, NavigationProgress, session } from '#lib';
+	import PageMeta from '#lib/components/PageMeta.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();

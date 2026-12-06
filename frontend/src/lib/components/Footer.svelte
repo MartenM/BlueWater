@@ -2,7 +2,7 @@
 	import Mail from '@lucide/svelte/icons/mail';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Phone from '@lucide/svelte/icons/phone';
-	import { contactDetails } from '$lib/footer';
+	import { contactDetails } from '#lib/footer.ts';
 </script>
 
 <footer class="border-t border-gray-200 bg-gray-50">

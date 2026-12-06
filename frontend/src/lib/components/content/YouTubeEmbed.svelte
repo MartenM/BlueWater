@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { attr, type ContentNode } from '$lib/content/document';
+	import { attr, type ContentNode } from '#lib/content/document.ts';
 
 	let { node }: { node: ContentNode } = $props();
 

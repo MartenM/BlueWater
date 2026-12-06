@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { PageComponentDataDto } from '$lib/api/apiClient';
-	import { componentKeys, type ContentNode } from '$lib/content/document';
+	import type { PageComponentDataDto } from '#lib/api/apiClient.ts';
+	import { componentKeys, type ContentNode } from '#lib/content/document.ts';
 	import ContentNodes from './ContentNodes.svelte';
 	import { setContentRenderContext } from './context';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { AlbumForm, breadcrumbs } from '$lib';
-	import type { UpsertAlbumRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { AlbumForm, breadcrumbs } from '#lib';
+	import type { UpsertAlbumRequest } from '#lib/api/apiClient.ts';
 
 	async function handleCreate(request: UpsertAlbumRequest) {
 		const album = await apiClient.albumsPOST(request);

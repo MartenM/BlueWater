@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { ExamTypeForm, breadcrumbs } from '$lib';
-	import type { UpsertExamTypeRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { ExamTypeForm, breadcrumbs } from '#lib';
+	import type { UpsertExamTypeRequest } from '#lib/api/apiClient.ts';
 
 	$effect(() => {
 		breadcrumbs.set([

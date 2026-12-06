@@ -12,12 +12,12 @@
 		BlueAlert,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { InviteParticipantRequest } from '$lib/api/apiClient';
-	import { AlertLevel } from '$lib/alert';
-	import { apiClient } from '$lib/api/client';
-	import { dateKey } from '$lib/constants/availability';
-	import { extractApiError } from '$lib/forms/apiError';
+	} from '#lib';
+	import { InviteParticipantRequest } from '#lib/api/apiClient.ts';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { dateKey } from '#lib/constants/availability.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

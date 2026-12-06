@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { UpsertOutingRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { UpsertOutingRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
 		EquipmentDto,
 		EquipmentTypeDto,
 		MaterialReservationConflictDto,
 		OutingDetailDto,
 		OutingMyInstanceDto
-	} from '$lib/api/apiClient';
-	import { BlueForm, apiClient } from '$lib';
-	import { dateKey, toApiTime } from '$lib/constants/availability';
+	} from '#lib/api/apiClient.ts';
+	import { BlueForm, apiClient } from '#lib';
+	import { dateKey, toApiTime } from '#lib/constants/availability.ts';
 	import FormField from './FormField.svelte';
 
 	let {

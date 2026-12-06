@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { UpsertEquipmentRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { UpsertEquipmentRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
 		EquipmentDto,
 		EquipmentTypeDto,
 		ExamTypeDto,
 		ManufacturerDto,
 		OarSetDto
-	} from '$lib/api/apiClient';
-	import { BlueForm, apiClient } from '$lib';
+	} from '#lib/api/apiClient.ts';
+	import { BlueForm, apiClient } from '#lib';
 	import FormField from './FormField.svelte';
 
 	let {

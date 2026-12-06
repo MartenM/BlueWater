@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { HasPermission, ConfirmDialog, Button, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { HasPermission, ConfirmDialog, Button, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

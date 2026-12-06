@@ -1,4 +1,4 @@
-import { BluePermission } from '$lib/api/apiClient';
+import { BluePermission } from '#lib/api/apiClient.ts';
 import { decodeJwt } from './jwt';
 
 interface AccessTokenClaims {

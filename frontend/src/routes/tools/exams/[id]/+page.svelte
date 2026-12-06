@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		HasPermission,
 		BlueAlert,
@@ -13,10 +13,10 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import { BluePermission, AssignExamRequest } from '$lib/api/apiClient';
+	} from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import { BluePermission, AssignExamRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -121,10 +121,10 @@
 				<table class="mt-4 w-full text-sm">
 					<thead>
 						<tr
-							class="border-b border-gray-200 text-left text-xs font-semibold uppercase tracking-wide text-gray-500"
+							class="border-b border-gray-200 text-left text-xs font-semibold tracking-wide text-gray-500 uppercase"
 						>
-							<th class="pb-2 pr-4">Naam</th>
-							<th class="pb-2 pr-4">Behaald op</th>
+							<th class="pr-4 pb-2">Naam</th>
+							<th class="pr-4 pb-2">Behaald op</th>
 							<HasPermission permission={BluePermission.ExamsAssign}>
 								<th class="pb-2"></th>
 							</HasPermission>

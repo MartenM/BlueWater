@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { Button, ClusterPicker, FormField, Modal } from '$lib';
+	import { Button, ClusterPicker, FormField, Modal } from '#lib';
 	import {
 		ContentNodeType,
 		ContentVisibility,
 		CreateContentNodeRequest,
 		UpdateContentNodeSettingsRequest
-	} from '$lib/api/apiClient';
-	import type { BuiltInRouteDto, ContentNodeAdminDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib/api/apiClient.ts';
+	import type { BuiltInRouteDto, ContentNodeAdminDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import {
 		canHaveChildren,
 		containsPages,

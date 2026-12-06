@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
-import type { PageViewDto } from '$lib/api/apiClient';
-import { serverApiClient } from '$lib/server/api/client';
-import type { PageMeta } from '$lib/site';
+import type { PageViewDto } from '#lib/api/apiClient.ts';
+import { serverApiClient } from '#lib/server/api/client.ts';
+import type { PageMeta } from '#lib/site.ts';
 import type { PageServerLoad } from './$types';
 
 function status(err: unknown): number | undefined {

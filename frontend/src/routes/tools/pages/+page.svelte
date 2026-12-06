@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { MoveContentNodeRequest } from '$lib/api/apiClient';
-	import type { ContentNodeAdminDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { extractApiError } from '$lib/forms/apiError';
-	import TreeRow from '$lib/components/pages-admin/TreeRow.svelte';
-	import NodeSettingsDialog from '$lib/components/pages-admin/NodeSettingsDialog.svelte';
-	import MoveNodeDialog from '$lib/components/pages-admin/MoveNodeDialog.svelte';
-	import { countDescendants, siblingsOf } from '$lib/components/pages-admin/tree';
-	import type { TreeRowActions } from '$lib/components/pages-admin/tree';
+	import { Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { MoveContentNodeRequest } from '#lib/api/apiClient.ts';
+	import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { extractApiError } from '#lib/forms/apiError.ts';
+	import TreeRow from '#lib/components/pages-admin/TreeRow.svelte';
+	import NodeSettingsDialog from '#lib/components/pages-admin/NodeSettingsDialog.svelte';
+	import MoveNodeDialog from '#lib/components/pages-admin/MoveNodeDialog.svelte';
+	import { countDescendants, siblingsOf } from '#lib/components/pages-admin/tree.ts';
+	import type { TreeRowActions } from '#lib/components/pages-admin/tree.ts';
 
 	const pageTree = resource(async () => {
 		const [tree, clusters, builtInRoutes] = await Promise.all([

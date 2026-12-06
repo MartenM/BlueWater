@@ -8,10 +8,10 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { MailTemplateKind } from '$lib/api/apiClient';
-	import type { UpsertMailTemplateRequest } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	} from '#lib';
+	import { MailTemplateKind } from '#lib/api/apiClient.ts';
+	import type { UpsertMailTemplateRequest } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { UpsertMailingRequest } from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { UpsertMailingRequest } from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
 		MailingDto,
 		MailSenderInfoDto,
 		MailLayoutDto,
 		MailTemplateDto
-	} from '$lib/api/apiClient';
-	import { BlueForm } from '$lib';
+	} from '#lib/api/apiClient.ts';
+	import { BlueForm } from '#lib';
 	import FormField from './FormField.svelte';
 	import MailMergeTokenReference from './MailMergeTokenReference.svelte';
 	import MailingPreviewPanel from './MailingPreviewPanel.svelte';
@@ -127,7 +127,7 @@
 					required
 					rows="14"
 					bind:value={bodyMarkdown}
-					class="font-mono text-sm rounded-md focus:border-primary focus:ring-primary {invalid
+					class="rounded-md font-mono text-sm focus:border-primary focus:ring-primary {invalid
 						? 'border-red-400'
 						: 'border-gray-300'}"></textarea>
 			{/snippet}

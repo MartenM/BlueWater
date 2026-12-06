@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pageMemberPictureUrl } from '$lib/content/assets';
+	import { pageMemberPictureUrl } from '#lib/content/assets.ts';
 	import type { PageComponentProps } from './registry';
 
 	let { data, pageId }: PageComponentProps = $props();

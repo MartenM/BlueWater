@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, Button, ConfirmDialog, breadcrumbs } from '$lib';
-	import { MailingStatus } from '$lib/api/apiClient';
-	import type { MailingDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { DataTable, Button, ConfirmDialog, breadcrumbs } from '#lib';
+	import { MailingStatus } from '#lib/api/apiClient.ts';
+	import type { MailingDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<MailingDto[]>([]);
 	let error = $state(false);
@@ -78,9 +78,9 @@
 {/snippet}
 
 {#snippet sentAtCell(item: MailingDto)}
-	<span class="text-gray-500"
-		>{item.sentAt ? new Date(item.sentAt).toLocaleString('nl-NL') : '—'}</span
-	>
+	<span class="text-gray-500">
+		{item.sentAt ? new Date(item.sentAt).toLocaleString('nl-NL') : '—'}
+	</span>
 {/snippet}
 
 {#snippet actionsCell(item: MailingDto)}

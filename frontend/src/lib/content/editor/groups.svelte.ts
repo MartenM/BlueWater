@@ -1,5 +1,5 @@
-import type { UserGroupDto } from '$lib/api/apiClient';
-import { apiClient } from '$lib/api/client';
+import type { UserGroupDto } from '#lib/api/apiClient.ts';
+import { apiClient } from '#lib/api/client.ts';
 
 // Lazily loaded list of user groups, shared by the component node views and the member list
 // settings form. Requires AdminViewGroups; without it `error` is set and names fall back.

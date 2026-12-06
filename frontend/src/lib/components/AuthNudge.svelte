@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { logout } from '$lib/auth/auth';
-	import { session } from '$lib/auth/session.svelte';
-	import { Button, Modal } from '$lib';
+	import { logout } from '#lib/auth/auth.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { Button, Modal } from '#lib';
 
 	let dialog: HTMLDialogElement | undefined = $state();
 

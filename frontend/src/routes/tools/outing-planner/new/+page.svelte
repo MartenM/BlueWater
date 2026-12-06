@@ -2,10 +2,10 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { breadcrumbs } from '$lib';
-	import { OutingForm } from '$lib';
-	import type { UpsertOutingRequest } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { breadcrumbs } from '#lib';
+	import { OutingForm } from '#lib';
+	import type { UpsertOutingRequest } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	onMount(() => {
 		breadcrumbs.set([

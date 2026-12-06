@@ -12,21 +12,21 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
+	} from '#lib';
 	import {
 		BluePermission,
 		UpsertSignupRequest,
 		UpsertSignupInputFieldRequest,
 		SetReservationRequest,
 		SignupInputFieldType
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 	import type {
 		SignupAdminDetailDto,
 		SignupInputFieldDto,
 		SignupResponseDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();
@@ -452,7 +452,7 @@
 					{#if !detail.fields || detail.fields.length === 0}
 						<p class="mt-4 text-sm text-gray-500">Nog geen velden.</p>
 					{:else}
-						<div class="mt-4 divide-y divide-gray-100 border border-gray-200 rounded-lg">
+						<div class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
 							{#each [...detail.fields].sort((a, b) => a.sortOrder - b.sortOrder) as field (field.id)}
 								<div class="flex items-center justify-between px-4 py-3">
 									<div>
@@ -465,7 +465,7 @@
 										{/if}
 									</div>
 									<HasPermission permission={BluePermission.AdminSignupModify}>
-										<div class="flex gap-2 shrink-0">
+										<div class="flex shrink-0 gap-2">
 											<button
 												class="text-sm text-blue-600 hover:underline"
 												onclick={() => startEditField(field)}
@@ -505,8 +505,8 @@
 						<p class="text-sm text-gray-500">Nog geen aanmeldingen.</p>
 					{:else}
 						<div class="overflow-x-auto">
-							<table class="min-w-full text-sm text-left">
-								<thead class="text-gray-500 border-b border-gray-200">
+							<table class="min-w-full text-left text-sm">
+								<thead class="border-b border-gray-200 text-gray-500">
 									<tr>
 										<th class="py-2 pr-4 font-medium">Naam</th>
 										<th class="py-2 pr-4 font-medium">Status</th>
@@ -523,7 +523,7 @@
 											<td class="py-2 pr-4 text-gray-900">{response.userFullname ?? '—'}</td>
 											<td class="py-2 pr-4">
 												<button
-													class="text-xs px-2 py-0.5 rounded-full {response.reservation
+													class="rounded-full px-2 py-0.5 text-xs {response.reservation
 														? 'bg-blue-100 text-blue-700'
 														: response.status === 'waitlist'
 															? 'bg-amber-100 text-amber-700'
@@ -566,7 +566,7 @@
 
 		<!-- Add field modal -->
 		<Modal bind:dialog={addFieldModal}>
-			<div class="p-6 max-w-sm w-full">
+			<div class="w-full max-w-sm p-6">
 				<h2 class="text-lg font-semibold text-gray-900">Veld toevoegen</h2>
 				<form
 					onsubmit={(e) => {
@@ -653,7 +653,7 @@
 
 		<!-- Edit field modal -->
 		<Modal bind:dialog={editFieldModal}>
-			<div class="p-6 max-w-sm w-full">
+			<div class="w-full max-w-sm p-6">
 				<h2 class="text-lg font-semibold text-gray-900">Veld bewerken</h2>
 				<form
 					onsubmit={(e) => {

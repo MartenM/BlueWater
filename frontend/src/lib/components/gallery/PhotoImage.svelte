@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ImageOff, LoaderCircle } from '@lucide/svelte';
-	import { photoUrl, type PhotoVariant } from '$lib/gallery';
+	import { photoUrl, type PhotoVariant } from '#lib/gallery.ts';
 
 	let {
 		id,

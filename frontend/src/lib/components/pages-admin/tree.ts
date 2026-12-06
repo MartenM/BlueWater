@@ -1,5 +1,5 @@
-import { ContentNodeType, ContentVisibility } from '$lib/api/apiClient';
-import type { ContentNodeAdminDto } from '$lib/api/apiClient';
+import { ContentNodeType, ContentVisibility } from '#lib/api/apiClient.ts';
+import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
 
 export const typeLabels: Record<ContentNodeType, string> = {
 	[ContentNodeType.Group]: 'Groep',

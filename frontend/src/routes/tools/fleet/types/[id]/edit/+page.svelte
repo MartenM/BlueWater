@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { EquipmentTypeForm, breadcrumbs, AsyncContent, resource } from '$lib';
-	import type { UpsertEquipmentTypeRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { EquipmentTypeForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import type { UpsertEquipmentTypeRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

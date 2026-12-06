@@ -1,4 +1,4 @@
-import { timeStringToMinutes, minutesToTimeString } from '$lib/constants/availability';
+import { timeStringToMinutes, minutesToTimeString } from '#lib/constants/availability.ts';
 
 export interface TimeBlock {
 	startTime: string;

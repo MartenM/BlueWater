@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import type { SignupListItemDto } from '$lib/api/apiClient';
-	import { DataTable, breadcrumbs, Page } from '$lib';
+	import { apiClient } from '#lib/api/client.ts';
+	import type { SignupListItemDto } from '#lib/api/apiClient.ts';
+	import { DataTable, breadcrumbs, Page } from '#lib';
 
 	$effect(() => {
 		breadcrumbs.set([
@@ -64,7 +64,7 @@
 
 		{#snippet statusCell(item: SignupListItemDto)}
 			{#if item.hasMyResponse}
-				<span class="text-green-600 font-medium">Aangemeld</span>
+				<span class="font-medium text-green-600">Aangemeld</span>
 			{/if}
 		{/snippet}
 

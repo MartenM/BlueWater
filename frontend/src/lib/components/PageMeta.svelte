@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { site } from '$lib/site';
+	import { site } from '#lib/site.ts';
 
 	// Pages set overrides by returning `meta` from their load function; everything falls back to the
 	// site defaults so every URL gets a usable share preview.

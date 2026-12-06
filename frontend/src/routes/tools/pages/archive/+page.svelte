@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Modal, breadcrumbs } from '$lib';
-	import { RestoreContentBatchRequest } from '$lib/api/apiClient';
-	import type { ArchivedContentBatchDto, ContentNodeAdminDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
-	import ParentPicker from '$lib/components/pages-admin/ParentPicker.svelte';
-	import { typeLabels } from '$lib/components/pages-admin/tree';
+	import { Button, DataTable, Modal, breadcrumbs } from '#lib';
+	import { RestoreContentBatchRequest } from '#lib/api/apiClient.ts';
+	import type { ArchivedContentBatchDto, ContentNodeAdminDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
+	import ParentPicker from '#lib/components/pages-admin/ParentPicker.svelte';
+	import { typeLabels } from '#lib/components/pages-admin/tree.ts';
 
 	let items = $state<ArchivedContentBatchDto[]>([]);
 	let tree = $state<ContentNodeAdminDto[]>([]);

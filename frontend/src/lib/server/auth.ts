@@ -1,9 +1,9 @@
 import type { Cookies } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { BluePermission } from '$lib/api/apiClient';
-import { isExpiringSoon } from '$lib/auth/jwt';
-import { claimsToSessionUser, type SessionUser } from '$lib/auth/session.svelte';
+import { API_BASE_URL_INTERNAL } from '$app/env/private';
+import { BluePermission } from '#lib/api/apiClient.ts';
+import { isExpiringSoon } from '#lib/auth/jwt.ts';
+import { claimsToSessionUser, type SessionUser } from '#lib/auth/session.svelte.ts';
 
 const ACCESS_TOKEN_COOKIE = 'bw_access_token';
 const REFRESH_TOKEN_COOKIE = 'bw_refresh_token';
@@ -40,7 +40,7 @@ async function refreshFromCookie(
 	const refreshToken = cookies.get(REFRESH_TOKEN_COOKIE);
 	if (!refreshToken) return null;
 
-	const response = await fetch(`${env.API_BASE_URL_INTERNAL}/api/Auth/refresh`, {
+	const response = await fetch(`${API_BASE_URL_INTERNAL}/api/Auth/refresh`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',

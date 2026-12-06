@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { NewsForm, breadcrumbs, Page } from '$lib';
-	import type { UpsertNewsPostRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { NewsForm, breadcrumbs, Page } from '#lib';
+	import type { UpsertNewsPostRequest } from '#lib/api/apiClient.ts';
 
 	async function handleCreate(request: UpsertNewsPostRequest) {
 		const result = await apiClient.newsPOST(request);

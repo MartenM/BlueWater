@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import type { AgendaItemDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import type { AgendaItemDto } from '#lib/api/apiClient.ts';
 
 	let {
 		value = $bindable<string | null>(null),

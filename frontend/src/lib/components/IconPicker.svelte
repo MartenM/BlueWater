@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import { session } from '$lib/auth/session.svelte';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { NewsIconDto } from '$lib/api/apiClient';
-	import { AlertLevel } from '$lib/alert';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { apiClient } from '#lib/api/client.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { NewsIconDto } from '#lib/api/apiClient.ts';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import BlueAlert from './BlueAlert.svelte';
-	import { resource } from '$lib/resource/resource.svelte';
-	import AsyncContent from '$lib/resource/AsyncContent.svelte';
+	import { resource } from '#lib/resource/resource.svelte.ts';
+	import AsyncContent from '#lib/resource/AsyncContent.svelte';
 
 	let { iconId = $bindable() }: { iconId: string | undefined } = $props();
 

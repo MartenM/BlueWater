@@ -8,8 +8,8 @@
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import { resolve } from '$app/paths';
-	import { ContentNodeType, ContentVisibility } from '$lib/api/apiClient';
-	import type { ContentNodeAdminDto } from '$lib/api/apiClient';
+	import { ContentNodeType, ContentVisibility } from '#lib/api/apiClient.ts';
+	import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
 	import Self from './TreeRow.svelte';
 	import { canHaveChildren, typeLabels, visibilityLabels, type TreeRowActions } from './tree';
 
@@ -90,8 +90,9 @@
 			{/if}
 			{#if node.type === ContentNodeType.Page}
 				{#if !node.isPublished}
-					<span class="rounded bg-red-50 px-1.5 py-0.5 text-xs text-red-700">Niet gepubliceerd</span
-					>
+					<span class="rounded bg-red-50 px-1.5 py-0.5 text-xs text-red-700">
+						Niet gepubliceerd
+					</span>
 				{/if}
 				{#if node.hasDraft}
 					<span class="rounded bg-yellow-50 px-1.5 py-0.5 text-xs text-yellow-800">Concept</span>

@@ -2,13 +2,13 @@
 	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { renderMarkdown } from '$lib/markdown';
-	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { AlbumSummaryDto } from '$lib/api/apiClient';
-	import AlbumCard from '$lib/components/gallery/AlbumCard.svelte';
+	import { apiClient } from '#lib/api/client.ts';
+	import { renderMarkdown } from '#lib/markdown.ts';
+	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { AlbumSummaryDto } from '#lib/api/apiClient.ts';
+	import AlbumCard from '#lib/components/gallery/AlbumCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -87,7 +87,7 @@
 		<h1 class="mt-1 text-2xl font-bold text-gray-900">{item.title}</h1>
 
 		<div class="prose prose-sm mt-6 max-w-none text-gray-700">
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -- description is rendered Markdown, sanitized in $lib/markdown -->
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- description is rendered Markdown, sanitized in #lib/markdown.ts -->
 			{@html renderMarkdown(item.description)}
 		</div>
 

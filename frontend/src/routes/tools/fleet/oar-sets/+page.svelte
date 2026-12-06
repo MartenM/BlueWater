@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { OarSetDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { DataTable, HasPermission } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { OarSetDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<OarSetDto[]>([]);
 	let error = $state(false);

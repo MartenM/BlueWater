@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { attr, type ContentNode } from '$lib/content/document';
-	import { pageComponents } from '$lib/content/components/registry';
+	import { attr, type ContentNode } from '#lib/content/document.ts';
+	import { pageComponents } from '#lib/content/components/registry.ts';
 	import { getContentRenderContext } from './context';
 
 	let { node }: { node: ContentNode } = $props();

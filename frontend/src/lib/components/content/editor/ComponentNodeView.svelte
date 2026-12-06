@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Settings from '@lucide/svelte/icons/settings';
 	import Puzzle from '@lucide/svelte/icons/puzzle';
-	import { pageComponents, type ComponentSettings } from '$lib/content/components/registry';
-	import { getEditorHooks } from '$lib/content/editor/hooks';
-	import type { BlockNodeViewProps } from '$lib/content/editor/nodeView.svelte';
-	import { groupName } from '$lib/content/editor/groups.svelte';
+	import { pageComponents, type ComponentSettings } from '#lib/content/components/registry.ts';
+	import { getEditorHooks } from '#lib/content/editor/hooks.ts';
+	import type { BlockNodeViewProps } from '#lib/content/editor/nodeView.svelte.ts';
+	import { groupName } from '#lib/content/editor/groups.svelte.ts';
 	import BlockFrame from './BlockFrame.svelte';
 
 	let view: BlockNodeViewProps = $props();

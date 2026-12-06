@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { MailingForm, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { MailTemplateKind } from '$lib/api/apiClient';
-	import type { UpsertMailingRequest } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { MailingForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { MailTemplateKind } from '#lib/api/apiClient.ts';
+	import type { UpsertMailingRequest } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	const options = resource(async () => {
 		const [senders, templates, layouts] = await Promise.all([

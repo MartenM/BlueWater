@@ -7,8 +7,8 @@
 		snapMinutes,
 		minutesToTimeString,
 		timeStringToMinutes
-	} from '$lib/constants/availability';
-	import { mergeBlocks, type TimeBlock } from '$lib/utils/availabilityMerge';
+	} from '#lib/constants/availability.ts';
+	import { mergeBlocks, type TimeBlock } from '#lib/utils/availabilityMerge.ts';
 
 	let {
 		blocks,
@@ -293,7 +293,7 @@
 </script>
 
 {#if showHourLabels}
-	<div class="sticky top-0 z-10 h-4 select-none bg-white text-[10px] text-gray-400">
+	<div class="sticky top-0 z-10 h-4 bg-white text-[10px] text-gray-400 select-none">
 		{#each hourMarks as mark (mark)}
 			<span class="absolute -translate-x-1/2" style="left: {minutesToPercent(mark)}%">
 				{minutesToTimeString(mark)}
@@ -303,7 +303,7 @@
 {/if}
 
 <div
-	class="relative h-8 select-none rounded border border-gray-200 bg-gray-50"
+	class="relative h-8 rounded border border-gray-200 bg-gray-50 select-none"
 	bind:this={containerEl}
 	bind:clientWidth={containerWidth}
 	onpointerdown={onContainerPointerDown}

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Eye } from '@lucide/svelte';
-	import { breadcrumbs, Page } from '$lib';
-	import { PhotoStatus } from '$lib/api/apiClient';
-	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
-	import GalleryNotFound from '$lib/components/gallery/GalleryNotFound.svelte';
-	import { galleryDateFormatter } from '$lib/gallery';
+	import { breadcrumbs, Page } from '#lib';
+	import { PhotoStatus } from '#lib/api/apiClient.ts';
+	import PhotoImage from '#lib/components/gallery/PhotoImage.svelte';
+	import GalleryNotFound from '#lib/components/gallery/GalleryNotFound.svelte';
+	import { galleryDateFormatter } from '#lib/gallery.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -39,8 +39,10 @@
 				Bij agenda-item:
 				<a
 					href={resolve('/agenda/[id]', { id: album.agendaItemId })}
-					class="font-medium text-primary-hover hover:underline">{album.agendaItemTitle}</a
+					class="font-medium text-primary-hover hover:underline"
 				>
+					{album.agendaItemTitle}
+				</a>
 			</p>
 		{/if}
 
@@ -58,9 +60,9 @@
 									class="aspect-square w-full rounded-md object-cover group-hover:opacity-90"
 								/>
 								{#if photo.approvedTitle}
-									<span class="mt-1 block truncate text-xs text-gray-700"
-										>{photo.approvedTitle}</span
-									>
+									<span class="mt-1 block truncate text-xs text-gray-700">
+										{photo.approvedTitle}
+									</span>
 								{/if}
 								<span class="mt-1 flex items-center gap-1 text-xs text-gray-500">
 									<Eye class="size-3" aria-hidden="true" />

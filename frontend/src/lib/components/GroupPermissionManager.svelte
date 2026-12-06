@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { apiClient } from '$lib/api/client';
-	import { Button } from '$lib';
-	import { AlertLevel } from '$lib/alert';
+	import { apiClient } from '#lib/api/client.ts';
+	import { Button } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
 	import {
 		AssignGroupPermissionRequest,
 		BluePermission,
 		UserGroupPermissionDto,
 		type UserGroupCategoryRoleDto
-	} from '$lib/api/apiClient';
+	} from '#lib/api/apiClient.ts';
 	import ConfirmDialog from './common/ConfirmDialog.svelte';
 	import BlueAlert from './BlueAlert.svelte';
 

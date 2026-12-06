@@ -1,6 +1,6 @@
-import { serverApiClient } from '$lib/server/api/client';
-import { currentYearMonth, monthRangeDates, parseYearMonth } from '$lib/agendaMonth';
-import type { PageMeta } from '$lib/site';
+import { serverApiClient } from '#lib/server/api/client.ts';
+import { currentYearMonth, monthRangeDates, parseYearMonth } from '#lib/agendaMonth.ts';
+import type { PageMeta } from '#lib/site.ts';
 import type { PageServerLoad } from './$types';
 
 const MONTHS_SHOWN = 2;

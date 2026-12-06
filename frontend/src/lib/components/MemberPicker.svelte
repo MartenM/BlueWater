@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { apiClient } from '$lib/api/client';
-	import type { ActiveMemberDto } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import type { ActiveMemberDto } from '#lib/api/apiClient.ts';
 	import ProfilePicture from './ProfilePicture.svelte';
 
 	let {

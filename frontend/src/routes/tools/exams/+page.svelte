@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { HasPermission, AsyncContent, resource } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { HasPermission, AsyncContent, resource } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	const examTypes = resource(() => apiClient.typesAll());
 </script>

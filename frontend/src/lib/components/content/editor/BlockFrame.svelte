@@ -3,7 +3,7 @@
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import type { Snippet } from 'svelte';
-	import type { BlockNodeViewProps } from '$lib/content/editor/nodeView.svelte';
+	import type { BlockNodeViewProps } from '#lib/content/editor/nodeView.svelte.ts';
 
 	let {
 		view,

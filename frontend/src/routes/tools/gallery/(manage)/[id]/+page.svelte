@@ -15,11 +15,11 @@
 		breadcrumbs,
 		AsyncContent,
 		resource
-	} from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { BluePermission, PhotoStatus } from '$lib/api/apiClient';
-	import type { AlbumPhotoDto, UpsertAlbumRequest } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	} from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { BluePermission, PhotoStatus } from '#lib/api/apiClient.ts';
+	import type { AlbumPhotoDto, UpsertAlbumRequest } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	const POLL_INTERVAL_MS = 3000;
 
@@ -89,7 +89,7 @@
 		actionError = null;
 		try {
 			await apiClient.albumsDELETE(id);
-			goto(resolve('/tools/gallery'));
+			goto(resolve('/tools/gallery/(manage)'));
 		} catch {
 			actionError = 'Album kon niet worden verwijderd.';
 		}
@@ -115,8 +115,9 @@
 				{#if !album.isPublished}
 					<span
 						class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
-						>Concept</span
 					>
+						Concept
+					</span>
 				{/if}
 			</div>
 			<div class="flex flex-wrap gap-2">

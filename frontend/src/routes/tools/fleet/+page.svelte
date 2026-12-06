@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission, Pagination } from '$lib';
-	import { BluePermission } from '$lib/api/apiClient';
-	import type { EquipmentDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
+	import { DataTable, HasPermission, Pagination } from '#lib';
+	import { BluePermission } from '#lib/api/apiClient.ts';
+	import type { EquipmentDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
 
 	let items = $state<EquipmentDto[]>([]);
 	let totalCount = $state(0);
@@ -90,8 +90,9 @@
 	{#if item.freeFleet}
 		<span
 			class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800"
-			>Ja</span
 		>
+			Ja
+		</span>
 	{:else}
 		<span class="text-gray-400">Nee</span>
 	{/if}
@@ -100,8 +101,9 @@
 	{#if item.outOfOrder}
 		<span
 			class="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800"
-			>Ja</span
 		>
+			Ja
+		</span>
 	{:else}
 		<span class="text-gray-400">Nee</span>
 	{/if}

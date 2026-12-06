@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FeaturedPane, Jumbotron, NewsList, Page } from '$lib';
+	import { FeaturedPane, Jumbotron, NewsList, Page } from '#lib';
 
 	const HOME_NEWS_LIMIT = 2;
 </script>

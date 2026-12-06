@@ -2,15 +2,15 @@
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
+	import { apiClient } from '#lib/api/client.ts';
 	import {
 		BluePermission,
 		type PhotoSummaryDto,
 		type UserExamDto,
 		type UserPhotosDto,
 		type UserProfileDto
-	} from '$lib/api/apiClient';
-	import { session } from '$lib/auth/session.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
 	import ProfilePicture from './ProfilePicture.svelte';
 	import Tabs from './common/Tabs.svelte';
 	import Pagination from './common/Pagination.svelte';
@@ -254,7 +254,7 @@
 								<tbody>
 									{#each season.rows as row (row.groupId)}
 										<tr class="border-b border-gray-100 last:border-0">
-											<td class="w-1/3 py-2 pr-4 align-top text-black font-medium">
+											<td class="w-1/3 py-2 pr-4 align-top font-medium text-black">
 												{row.showCategory ? row.category : ''}
 											</td>
 											<td class="w-full py-2 text-gray-900">{row.groupName}</td>

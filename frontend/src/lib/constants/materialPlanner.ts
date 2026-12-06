@@ -1,4 +1,4 @@
-import { SNAP_MINUTES, minutesToTimeString } from '$lib/constants/availability';
+import { SNAP_MINUTES, minutesToTimeString } from '#lib/constants/availability.ts';
 
 export function timeOptionsFor(startMinutes: number, endMinutes: number): string[] {
 	const options: string[] = [];

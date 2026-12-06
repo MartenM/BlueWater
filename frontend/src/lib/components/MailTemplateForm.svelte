@@ -4,16 +4,16 @@
 		UpsertMailTemplateRequest,
 		MailTemplateKind,
 		MailTemplatePreviewRequest
-	} from '$lib/api/apiClient';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib/api/apiClient.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
 		MailLayoutDto,
 		MailSenderInfoDto,
 		MailTemplateDto,
 		MailTemplatePreviewDto
-	} from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { BlueForm } from '$lib';
+	} from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { BlueForm } from '#lib';
 	import FormField from './FormField.svelte';
 	import MailMergeTokenReference from './MailMergeTokenReference.svelte';
 
@@ -143,7 +143,7 @@
 					required
 					rows="14"
 					bind:value={bodyMarkdown}
-					class="font-mono text-sm rounded-md focus:border-primary focus:ring-primary {invalid
+					class="rounded-md font-mono text-sm focus:border-primary focus:ring-primary {invalid
 						? 'border-red-400'
 						: 'border-gray-300'}"></textarea>
 			{/snippet}

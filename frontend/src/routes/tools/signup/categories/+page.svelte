@@ -8,11 +8,11 @@
 		FormField,
 		ConfirmDialog,
 		breadcrumbs
-	} from '$lib';
-	import { BluePermission, UpsertSignupCategoryRequest } from '$lib/api/apiClient';
-	import type { SignupCategoryDto } from '$lib/api/apiClient';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	} from '#lib';
+	import { BluePermission, UpsertSignupCategoryRequest } from '#lib/api/apiClient.ts';
+	import type { SignupCategoryDto } from '#lib/api/apiClient.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import { resolve } from '$app/paths';
 
 	let items = $state<SignupCategoryDto[]>([]);

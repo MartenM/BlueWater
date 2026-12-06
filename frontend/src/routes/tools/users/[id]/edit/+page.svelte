@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { apiClient } from '$lib/api/client';
-	import { UserForm, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { UpdateUserRequest } from '$lib/api/apiClient';
-	import type { CreateUserRequest } from '$lib/api/apiClient';
+	import { apiClient } from '#lib/api/client.ts';
+	import { UserForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { UpdateUserRequest } from '#lib/api/apiClient.ts';
+	import type { CreateUserRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
 	let { params }: PageProps = $props();

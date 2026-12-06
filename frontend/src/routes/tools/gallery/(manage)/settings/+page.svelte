@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { env } from '$env/dynamic/public';
-	import { BlueAlert, Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '$lib';
-	import { AlertLevel } from '$lib/alert';
-	import { apiClient } from '$lib/api/client';
-	import { FormState } from '$lib/forms/formState.svelte';
+	import { PUBLIC_API_BASE_URL } from '$app/env/public';
+	import { BlueAlert, Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { AlertLevel } from '#lib/alert.ts';
+	import { apiClient } from '#lib/api/client.ts';
+	import { FormState } from '#lib/forms/formState.svelte.ts';
 
 	// Plain object (not the DTO class instance) so `watermarkVersion` stays deeply reactive.
 	const settings = resource(async () => ({
@@ -64,7 +64,7 @@
 							class="inline-block rounded-md border border-gray-200 bg-[repeating-conic-gradient(#e5e7eb_0_25%,#fff_0_50%)] bg-[length:16px_16px] p-4"
 						>
 							<img
-								src="{env.PUBLIC_API_BASE_URL}/api/gallery/settings/watermark?v={watermarkVersion}"
+								src="{PUBLIC_API_BASE_URL}/api/gallery/settings/watermark?v={watermarkVersion}"
 								alt="Watermerk"
 								class="max-h-32"
 							/>

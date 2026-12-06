@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, OutingPlannerTeamList, breadcrumbs } from '$lib';
+	import { Button, OutingPlannerTeamList, breadcrumbs } from '#lib';
 
 	onMount(() => {
 		breadcrumbs.set([{ label: 'Beschikbaarheid' }]);

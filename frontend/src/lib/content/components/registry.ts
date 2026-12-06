@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import type { PageComponentDataDto } from '$lib/api/apiClient';
+import type { PageComponentDataDto } from '#lib/api/apiClient.ts';
 import MemberList from './MemberList.svelte';
 import MemberListSettings from './settings/MemberListSettings.svelte';
 

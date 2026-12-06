@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends string">
 	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	interface Tab {
@@ -23,10 +23,10 @@
 	function select(id: T) {
 		active = id;
 		if (param) {
-			const query = new SvelteURLSearchParams(page.url.searchParams);
+			const query = new SvelteURLSearchParams(page.url.search);
 			query.set(param, id);
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- query string on the current route, not a literal resolve() can check
-			replaceState(`?${query}`, page.state);
+			void goto(`?${query}`, { shallow: true, replace: true, state: page.state });
 		}
 	}
 </script>
