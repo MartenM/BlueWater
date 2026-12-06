@@ -4,7 +4,7 @@
 	import { pushState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { AgendaItemShort, HasPermission } from '$lib';
+	import { AgendaItemShort, HasPermission, Page } from '$lib';
 	import { BluePermission } from '$lib/api/apiClient';
 	import {
 		addMonths,
@@ -47,9 +47,8 @@
 	}
 </script>
 
-<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-	<div class="flex items-center justify-between">
-		<h1 class="text-2xl font-bold text-gray-900">Agenda</h1>
+<Page title="Agenda">
+	{#snippet actions()}
 		<HasPermission permission={BluePermission.AgendaModify}>
 			<a
 				href={resolve('/agenda/new')}
@@ -58,9 +57,9 @@
 				Nieuw agendapunt
 			</a>
 		</HasPermission>
-	</div>
+	{/snippet}
 
-	<div class="mt-6 flex items-center justify-center gap-1">
+	<div class="flex items-center justify-center gap-1">
 		<button
 			type="button"
 			onclick={() => navigate(addMonths(yearMonth, -1))}
@@ -101,4 +100,4 @@
 			</section>
 		{/each}
 	{/if}
-</div>
+</Page>

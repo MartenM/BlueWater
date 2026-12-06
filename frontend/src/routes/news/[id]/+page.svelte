@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
 	import { renderMarkdown } from '$lib/markdown';
-	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs } from '$lib';
+	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '$lib';
 	import { AlertLevel } from '$lib/alert';
 	import { BluePermission } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
@@ -58,7 +58,7 @@
 	}
 </script>
 
-<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+<Page>
 	{#if error}
 		<p class="text-sm text-gray-600">Nieuws kon niet worden geladen.</p>
 	{:else if post}
@@ -112,4 +112,4 @@
 			/>
 		</HasPermission>
 	{/if}
-</div>
+</Page>

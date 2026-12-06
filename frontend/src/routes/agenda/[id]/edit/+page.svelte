@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { AgendaForm, breadcrumbs } from '$lib';
+	import { AgendaForm, breadcrumbs, Page } from '$lib';
 	import type { AgendaItemDto, UpsertAgendaItemRequest } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
@@ -31,13 +31,10 @@
 	});
 </script>
 
-<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-	<h1 class="text-2xl font-bold text-gray-900">Agendapunt bewerken</h1>
-	<div class="mt-6">
-		{#if error}
-			<p class="text-sm text-gray-600">Agenda kon niet worden geladen.</p>
-		{:else if item}
-			<AgendaForm {item} submitLabel="Opslaan" onSubmit={handleEdit} />
-		{/if}
-	</div>
-</div>
+<Page title="Agendapunt bewerken" width="narrow">
+	{#if error}
+		<p class="text-sm text-gray-600">Agenda kon niet worden geladen.</p>
+	{:else if item}
+		<AgendaForm {item} submitLabel="Opslaan" onSubmit={handleEdit} />
+	{/if}
+</Page>

@@ -117,7 +117,7 @@
 	});
 </script>
 
-<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+<div>
 	{#if canSeePhotos}
 		<div class="mb-6">
 			<Tabs

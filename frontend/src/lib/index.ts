@@ -48,6 +48,8 @@ export { default as Modal } from './components/common/Modal.svelte';
 export { default as ConfirmDialog } from './components/common/ConfirmDialog.svelte';
 export { default as DataTable } from './components/common/DataTable.svelte';
 export { default as Tabs } from './components/common/Tabs.svelte';
+export { default as Page } from './components/common/Page.svelte';
+export { default as PageHeader } from './components/common/PageHeader.svelte';
 export { default as PhotoImage } from './components/gallery/PhotoImage.svelte';
 export { default as AlbumCard } from './components/gallery/AlbumCard.svelte';
 export { default as GalleryNotFound } from './components/gallery/GalleryNotFound.svelte';

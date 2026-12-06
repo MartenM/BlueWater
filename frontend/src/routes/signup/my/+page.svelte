@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
 	import type { SignupListItemDto } from '$lib/api/apiClient';
-	import { DataTable, breadcrumbs } from '$lib';
+	import { DataTable, breadcrumbs, Page } from '$lib';
 
 	$effect(() => {
 		breadcrumbs.set([
@@ -37,15 +37,13 @@
 	}
 </script>
 
-<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-	<h1 class="text-2xl font-bold text-gray-900">Mijn aanmeldingen</h1>
-
+<Page title="Mijn aanmeldingen">
 	{#if loading}
-		<p class="mt-4 text-sm text-gray-600">Laden…</p>
+		<p class="text-sm text-gray-600">Laden…</p>
 	{:else if error}
-		<p class="mt-4 text-sm text-gray-600">Aanmeldingen konden niet worden geladen.</p>
+		<p class="text-sm text-gray-600">Aanmeldingen konden niet worden geladen.</p>
 	{:else if items.length === 0}
-		<p class="mt-4 text-sm text-gray-600">Je hebt je nog nergens voor aangemeld.</p>
+		<p class="text-sm text-gray-600">Je hebt je nog nergens voor aangemeld.</p>
 	{:else}
 		{#snippet titleCell(item: SignupListItemDto)}
 			<a
@@ -70,7 +68,7 @@
 			{/if}
 		{/snippet}
 
-		<div class="mt-6">
+		<div>
 			<DataTable
 				columns={[
 					{ header: 'Inschrijving', cell: titleCell },
@@ -84,4 +82,4 @@
 			/>
 		</div>
 	{/if}
-</div>
+</Page>

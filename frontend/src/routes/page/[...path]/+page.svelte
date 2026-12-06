@@ -2,7 +2,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { page as appPage } from '$app/state';
-	import { BlueAlert, breadcrumbs, Spinner } from '$lib';
+	import { BlueAlert, breadcrumbs, Spinner, Page } from '$lib';
 	import { AlertLevel } from '$lib/alert';
 	import ContentRenderer from '$lib/components/content/ContentRenderer.svelte';
 	import type { PageProps } from './$types';
@@ -22,7 +22,7 @@
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- CMS page hrefs are data-driven paths from the content tree -->
-<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+<Page>
 	{#if cmsPage.canEdit && !cmsPage.isPublished}
 		<div class="mb-6">
 			<BlueAlert level={AlertLevel.Warning}>
@@ -85,4 +85,4 @@
 			</nav>
 		{/if}
 	{/if}
-</div>
+</Page>

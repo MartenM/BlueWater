@@ -3,7 +3,7 @@
 	import { pushState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '$lib/api/client';
-	import { HasPermission, NewsItemShort, Pagination } from '$lib';
+	import { HasPermission, NewsItemShort, Pagination, Page } from '$lib';
 	import { BluePermission } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
@@ -35,23 +35,22 @@
 	}
 </script>
 
-<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-	<div class="flex items-center justify-between">
-		<h1 class="text-2xl font-bold text-gray-900">Nieuws</h1>
+<Page title="Nieuws">
+	{#snippet actions()}
 		<HasPermission permission={BluePermission.NewsModify}>
 			<a href={resolve('/news/new')} class="text-sm font-medium text-primary-hover hover:underline">
 				Nieuw bericht
 			</a>
 		</HasPermission>
-	</div>
+	{/snippet}
 	{#if error}
-		<p class="mt-4 text-sm text-gray-600">Nieuws kon niet worden geladen.</p>
+		<p class="text-sm text-gray-600">Nieuws kon niet worden geladen.</p>
 	{:else}
-		<div class="mt-6 divide-y divide-gray-200 border-t border-gray-200">
+		<div class="divide-y divide-gray-200 border-t border-gray-200">
 			{#each items as item (item.id)}
 				<NewsItemShort {item} />
 			{/each}
 		</div>
 		<Pagination page={currentPage} {totalPages} onPageChange={handlePageChange} />
 	{/if}
-</div>
+</Page>

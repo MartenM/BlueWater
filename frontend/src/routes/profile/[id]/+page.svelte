@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiClient } from '$lib/api/client';
-	import { ProfileView, breadcrumbs } from '$lib';
+	import { ProfileView, breadcrumbs, Page } from '$lib';
 	import type { UserProfileDto } from '$lib/api/apiClient';
 	import type { PageProps } from './$types';
 
@@ -25,8 +25,10 @@
 	});
 </script>
 
-{#if error}
-	<p class="mx-auto max-w-5xl px-4 py-10 text-sm text-red-600">Profiel kon niet worden geladen.</p>
-{:else if profile}
-	<ProfileView {profile} />
-{/if}
+<Page width="wide">
+	{#if error}
+		<p class="text-sm text-red-600">Profiel kon niet worden geladen.</p>
+	{:else if profile}
+		<ProfileView {profile} />
+	{/if}
+</Page>

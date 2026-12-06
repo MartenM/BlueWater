@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { apiClient } from '$lib/api/client';
-	import { ProfileView, BlueAlert, AlertLevel, breadcrumbs } from '$lib';
+	import { ProfileView, BlueAlert, AlertLevel, breadcrumbs, Page } from '$lib';
 	import type { UserProfileDto } from '$lib/api/apiClient';
 
 	let profile = $state<UserProfileDto | null>(null);
@@ -21,10 +21,10 @@
 	});
 </script>
 
-{#if error}
-	<div class="mx-auto max-w-5xl px-4 py-10">
+<Page width="wide">
+	{#if error}
 		<BlueAlert level={AlertLevel.Danger}>Profiel kon niet worden geladen.</BlueAlert>
-	</div>
-{:else if profile}
-	<ProfileView {profile} />
-{/if}
+	{:else if profile}
+		<ProfileView {profile} />
+	{/if}
+</Page>

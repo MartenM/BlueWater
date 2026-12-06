@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { ChevronLeft, ChevronRight, Eye } from '@lucide/svelte';
 	import { apiClient } from '$lib/api/client';
-	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs } from '$lib';
+	import { HasPermission, BlueAlert, ConfirmDialog, breadcrumbs, Page } from '$lib';
 	import { AlertLevel } from '$lib/alert';
 	import { BluePermission } from '$lib/api/apiClient';
 	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
@@ -58,7 +58,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+<Page width="wide">
 	{#if data.notFound}
 		<GalleryNotFound message="Foto niet gevonden of je moet inloggen." />
 	{:else if data.error || !photo}
@@ -152,4 +152,4 @@
 			/>
 		</HasPermission>
 	{/if}
-</div>
+</Page>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Eye } from '@lucide/svelte';
-	import { breadcrumbs } from '$lib';
+	import { breadcrumbs, Page } from '$lib';
 	import { PhotoStatus } from '$lib/api/apiClient';
 	import PhotoImage from '$lib/components/gallery/PhotoImage.svelte';
 	import GalleryNotFound from '$lib/components/gallery/GalleryNotFound.svelte';
@@ -19,7 +19,7 @@
 	});
 </script>
 
-<div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+<Page width="wide">
 	{#if data.notFound}
 		<GalleryNotFound />
 	{:else if data.error || !album}
@@ -80,4 +80,4 @@
 			</ul>
 		{/if}
 	{/if}
-</div>
+</Page>
