@@ -88,6 +88,10 @@ jobs:
 
       - name: Build
         run: pnpm build
+        env:
+          # Runtime-only vars (src/env.ts); placeholders satisfy build-time analysis.
+          PUBLIC_API_BASE_URL: http://build-placeholder
+          API_BASE_URL_INTERNAL: http://build-placeholder
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
