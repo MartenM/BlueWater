@@ -1,74 +1,43 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project
-
-Frontend client for Bluewater, a rowing club management app (membership, scheduling, fleet operations), built with SvelteKit. The site supports both guest (unauthenticated) and member (authenticated) browsing.
-
-It consumes the Bluewater API (sibling `backend` project, ASP.NET Core / .NET 10, Postgres-backed). Auth is JWT bearer tokens: login returns an access+refresh token pair, refresh rotates both tokens, and errors across all endpoints follow the RFC ProblemDetails shape.
-
-Implemented so far: auth (login/refresh), news, agenda, user profiles, user management (tools), group/category/instance management (tools), exams (tools).
-
-## Key file locations
-
-| What                                                          | Where                                                                             |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| New route page                                                | `src/routes/<path>/+page.svelte` + `+page.server.ts` for server-side data loading |
-| Shared UI components                                          | `src/lib/components/`                                                             |
-| Common primitives (Button, Modal, etc.)                       | `src/lib/components/common/`                                                      |
-| Form building blocks                                          | `src/lib/forms/` (`FormState`, `FormField`, `apiError`)                           |
-| Fetched-resource helper (`resource`, `AsyncContent`)          | `src/lib/resource/`                                                               |
-| Generated API client (do not edit)                            | `src/lib/api/apiClient.ts`                                                        |
-| Shared exports                                                | `src/lib/index.ts`                                                                |
-| Navigation items (type only; data from `GET /api/navigation`) | `src/lib/navigation.ts`                                                           |
-| Global styles / Tailwind theme                                | `src/routes/layout.css`                                                           |
-
-## Don'ts
-
-- Don't hand-edit `src/lib/api/apiClient.ts` — it's fully generated; change the backend and re-run `pnpm generate:api`
-- Don't use npm or yarn — pnpm only (`engine-strict=true`)
-- Don't hand-roll submit/error state in forms — use `FormState`/`FormField` from `src/lib/forms/`
-- Don't run the full E2E suite per change — target the relevant spec: `pnpm exec playwright test e2e/foo.spec.ts`
-- Don't delete or skip E2E specs to make a change easier — ask the user first
+Frontend for Bluewater, a rowing club management app, built with SvelteKit. Supports guest (unauthenticated) and member (authenticated) browsing. Consumes the sibling `backend` API (JWT access+refresh tokens; errors are RFC ProblemDetails).
 
 ## Commands
 
-- `pnpm dev` — start the dev server
-- `pnpm build` / `pnpm preview` — production build / preview it
-- `pnpm check` / `pnpm check:watch` — svelte-kit sync + svelte-check (type checking)
+pnpm only (`engine-strict=true`).
+
+- `pnpm check` — svelte-check (type checking)
 - `pnpm lint` — prettier --check + eslint (run before considering a change done)
-- `pnpm format` — prettier --write
-- `pnpm generate:api` — regenerate `src/lib/api/apiClient.ts` from the backend's live OpenAPI spec via nswag (requires the backend running locally at the URL in `nswag.json`)
-- `pnpm test:e2e` — run Playwright E2E tests (`e2e/*.spec.ts`); auto-starts the dev server per `playwright.config.ts`. Run targeted spec files (`pnpm exec playwright test e2e/foo.spec.ts`) while iterating on a feature rather than the full suite; the full suite is run periodically.
-- `pnpm test:e2e:ui` — same, with Playwright's interactive UI mode
+- `pnpm generate:api` — regenerate `src/lib/api/apiClient.ts` via NSwag; requires the backend running at the URL in `nswag.json`
+- `pnpm exec playwright test e2e/foo.spec.ts` — run a targeted E2E spec while iterating; the full suite (`pnpm test:e2e`) is run periodically, not per change
 
-Package manager is pnpm (`engine-strict=true` in `.npmrc`); don't use npm/yarn.
+## Rules
 
-## Testing policy
+- `src/lib/api/apiClient.ts` is generated — never hand-edit; change the backend and re-run `pnpm generate:api`.
+- E2E specs are part of the deliverable. Never delete or skip them to make a change easier; ask the user first.
+- Follow `STYLEGUIDE.md` for visual/design decisions.
 
-E2E specs (`e2e/*.spec.ts`) are part of the deliverable, not scratch verification — once added for a feature, don't delete or skip them to make a change easier. After adding/changing a feature, if you wrote or touched an E2E spec for it, explicitly ask the user whether to keep it before removing or leaving it out of the final change.
+## Key locations
 
-## Architecture
+| What                                                   | Where                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| Common primitives (Button, Modal, Page, etc.)          | `src/lib/components/common/`                            |
+| Form building blocks                                   | `src/lib/forms/` (`FormState`, `FormField`, `apiError`) |
+| Fetched-resource helper (`resource`, `AsyncContent`)   | `src/lib/resource/`                                     |
+| Global styles / Tailwind v4 theme (no tailwind.config) | `src/routes/layout.css`                                 |
 
-- **API client**: `src/lib/api/apiClient.ts` is fully generated by NSwag (`nswag.json`) from the backend's OpenAPI spec — it has an `<auto-generated>` header and `/* eslint-disable */`. Never hand-edit it; change the backend contract and re-run `pnpm generate:api` instead. It exports a fetch-based `Client` class with one method per backend operation.
-- **Styling**: Tailwind v4 via `@tailwindcss/vite`, configured CSS-first in `src/routes/layout.css` (`@import 'tailwindcss'` + `@plugin` directives for `forms` and `typography`, plus a per-deployment `@theme` block), not a `tailwind.config.js`. Prettier auto-sorts Tailwind classes (`prettier-plugin-tailwindcss`) and uses this file as the `tailwindStylesheet` reference. Follow **`STYLEGUIDE.md`** for visual/design decisions (colors, typography, components, theming for other associations).
-- **Svelte runes**: forced on for project source via `vite.config.ts` (`runes` compiler option keyed on whether the path is under `node_modules`), so all `.svelte`/`.svelte.ts` files use Svelte 5 runes (`$state`, `$props`, etc.) rather than legacy reactive syntax.
-- **`#lib` import alias** (SvelteKit 3; `$lib` no longer exists): declared in `package.json` `imports` — `#lib` → `src/lib/index.ts`, `#lib/*` → `src/lib/*`. Imports must include the file extension (`#lib/api/client.ts`, `#lib/auth/session.svelte.ts`). Re-export shared modules through `src/lib/index.ts`.
-- **Environment variables**: declared in `src/env.ts` via `defineEnvVars` and imported as named exports from `$app/env/public` / `$app/env/private` (e.g. `import { PUBLIC_API_BASE_URL } from '$app/env/public'`). Values are read at runtime, so set them per deployment.
-- **Shallow URL updates** (pagination/tabs mirrored into the query string): `goto('?page=2', { shallow: true })` (add `replace: true` to replace the entry) — `pushState`/`replaceState` are deprecated. Use `refreshAll` instead of `invalidateAll`.
-- **Formatting**: tabs, single quotes, no trailing commas, 100 print width (`.prettierrc`).
-- **Navigation**: top nav (`src/lib/components/NavBar.svelte` + `NavMenuItem.svelte`, rendered from `+layout.svelte`) is driven by `NavItem[]` fetched from `GET /api/navigation` in the root `+layout.server.ts` (the menu is managed in the content tree and filtered per visitor by the backend; `src/lib/navigation.ts` only holds the type). `NavMenuItem` carries a file-level `eslint-disable` for `svelte/no-navigation-without-resolve` since item hrefs are data-driven strings, not static route literals `resolve()` can check.
-- **Data fetching strategy**:
-  - _Private / restricted pages_ (require authentication): fetch data entirely from the client via the generated API client — no `+page.server.ts` load function. This avoids server-side token handling and keeps auth concerns in the client.
-  - _Public / unrestricted pages_ (accessible without login): use SSR via `+page.server.ts` for any full page navigation (first load, pagination, filtering via URL params, etc.) for SEO and fast paint. Use client-side API requests only for in-page interactions that don't change the URL (e.g. toggling a section, loading a preview).
-  - _Exception — CMS pages (`src/routes/page/[...path]`)_: always SSR via `serverApiClient` (which forwards the access token), even when a page is members-only or restricted. A page's visibility is only known after fetching it, and the anonymous → `/login?redirectTo=` vs logged-in-without-access → 404 behaviour needs a server load.
-- **Page layout**: wrap every page outside `/tools/*` in `<Page>` (`src/lib/components/common/Page.svelte`) — never a hand-written `mx-auto max-w-… px-… py-…` div. Choose `width` by purpose (`narrow` forms, `default` reading/lists, `wide` grids/tables, `full` landing); the table in the component's doc comment is authoritative. `/tools/*` gets `<Page width="wide">` from its layout, so tool pages use `<PageHeader>` for their title row.
-- **Fetched resources (client-side loads)**: don't hand-roll `onMount` + `loading`/`error` `$state` + `{#if loading}<Spinner/>{:else if error}…`. Use `const x = resource(() => apiClient.foo(params.id))` (`src/lib/resource/resource.svelte.ts`, exposes `data`/`loading`/`error`/`reload()`; fetches in an `$effect`, so never during SSR, and refetches when params read by the fetcher change) and render with `<AsyncContent resource={x} errorMessage="X kon niet worden geladen.">{#snippet children(data)}…{/snippet}</AsyncContent>`, which owns the spinner and the standard error styling. Reference: `src/routes/tools/fleet/[id]/+page.svelte`.
-- **Search inputs**: list pages with a search field must use a debounce (300 ms) via `$effect` + `setTimeout`/`clearTimeout` — no submit button. Reset `page` to 1 on each debounced trigger. See `src/routes/tools/fleet/+page.svelte` for the reference pattern.
-- **Forms**: any form that submits to the API (create/edit dialogs, pages, etc.) must use the shared building blocks in `src/lib/forms/` instead of hand-rolling submit/error state:
-  - `FormState` (`src/lib/forms/formState.svelte.ts`) — holds `submitting`/`formError`/`fieldErrors`; wrap the submit handler in `form.submit(() => onSubmit(...))`.
-  - `extractApiError` / `fieldErrors` (`src/lib/forms/apiError.ts`) — turn a caught API error into a general message + per-field messages; field lookup is case-insensitive because backend FluentValidation error keys are PascalCase (`Title`) while frontend fields are camelCase (`title`).
-  - `FormField.svelte` — wraps a label + input + inline error messages for a single field; pass `errors={form.errorsFor('fieldName')}` and use the `invalid` snippet param to redden the input border.
-  - Gotcha baked into `extractApiError`: the generated `apiClient.ts`'s `throwException()` throws the parsed response body directly (e.g. a bare `ValidationProblemDetails`) rather than wrapping it in `ApiException` whenever the response has a body — only bodiless errors (401/403) throw `ApiException` itself. Check `instanceof ValidationProblemDetails`, not `instanceof ApiException`, for validation errors.
-  - See `src/lib/components/NewsForm.svelte` and `IconPicker.svelte`'s upload form for reference usages.
+## Conventions
+
+- **`#lib` import alias** (SvelteKit 3; `$lib` no longer exists): `#lib` → `src/lib/index.ts`, `#lib/*` → `src/lib/*`. Imports must include the file extension (`#lib/auth/session.svelte.ts`). Re-export shared modules through `src/lib/index.ts`.
+- **Environment variables**: declared in `src/env.ts` via `defineEnvVars`, imported from `$app/env/public` / `$app/env/private`. Read at runtime.
+- **Shallow URL updates**: `goto('?page=2', { shallow: true })` (+ `replace: true` to replace) — `pushState`/`replaceState` are deprecated. Use `refreshAll` instead of `invalidateAll`.
+- **Navigation**: the top nav is driven by `NavItem[]` from `GET /api/navigation` (loaded in root `+layout.server.ts`, filtered per visitor by the backend). `src/lib/navigation.ts` only holds the type.
+- **Data fetching**:
+  - _Private pages_ (require auth): fetch client-side via the generated API client — no `+page.server.ts`.
+  - _Public pages_: SSR via `+page.server.ts` for any full navigation (first load, pagination, URL filters). Client-side requests only for in-page interactions that don't change the URL.
+  - _Exception — CMS pages (`src/routes/page/[...path]`)_: always SSR via `serverApiClient` (forwards the access token), even for restricted pages — visibility is only known after fetching, and anonymous → `/login?redirectTo=` vs logged-in-without-access → 404 needs a server load.
+- **Page layout**: wrap every page outside `/tools/*` in `<Page>` — never a hand-written `mx-auto max-w-…` div. Pick `width` per the table in the component's doc comment. `/tools/*` gets `<Page width="wide">` from its layout; tool pages use `<PageHeader>` for their title row.
+- **Client-side loads**: don't hand-roll `onMount` + `loading`/`error` state. Use `const x = resource(() => apiClient.foo(params.id))` and render with `<AsyncContent resource={x} errorMessage="X kon niet worden geladen.">{#snippet children(data)}…{/snippet}</AsyncContent>`. Reference: `src/routes/tools/fleet/[id]/+page.svelte`.
+- **Search inputs**: debounce 300 ms via `$effect` + `setTimeout`/`clearTimeout`, no submit button; reset `page` to 1 on each trigger. Reference: `src/routes/tools/fleet/+page.svelte`.
+- **Forms**: any form submitting to the API must use `src/lib/forms/` — wrap the handler in `form.submit(...)`, use `<FormField errors={form.errorsFor('field')}>`. Reference: `src/lib/components/NewsForm.svelte`.
+  - Gotcha: the generated client throws the parsed response body directly (e.g. a bare `ValidationProblemDetails`), not `ApiException`, whenever the response has a body. Check `instanceof ValidationProblemDetails` for validation errors. `extractApiError` handles this, and matches field keys case-insensitively (backend PascalCase vs frontend camelCase).
