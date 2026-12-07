@@ -15,4 +15,5 @@ public record UpdateContentNodeSettingsRequest(
     string? ExternalUrl,
     List<Guid>? ViewClusterIds,
     List<Guid>? EditorClusterIds,
-    bool CreateRedirect);
+    bool CreateRedirect,
+    string? Icon = null);

@@ -13,6 +13,7 @@ namespace Bluewater.Core.Validators;
 internal static class ContentNodeValidationRules
 {
     public const string SlugPattern = "^[a-z0-9-]+$";
+    public const string IconPattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
 
     public static void Apply<T>(
         AbstractValidator<T> validator,
@@ -21,6 +22,7 @@ internal static class ContentNodeValidationRules
         Func<T, string?> slug,
         Func<T, ContentVisibility> visibility,
         Func<T, string?> externalUrl,
+        Func<T, string?> icon,
         Func<T, List<Guid>?> viewClusterIds,
         Func<T, List<Guid>?> editorClusterIds)
     {
@@ -39,6 +41,12 @@ internal static class ContentNodeValidationRules
             .Must(BeHttpUrl).WithMessage("ExternalUrl must be an absolute http(s) URL.")
             .When(x => externalUrl(x) != null)
             .OverridePropertyName("ExternalUrl");
+
+        validator.RuleFor(x => icon(x))
+            .MaximumLength(64)
+            .Matches(IconPattern).WithMessage("Icon must be a Lucide icon name: lowercase letters, digits and single hyphens (e.g. \"ship\").")
+            .When(x => !string.IsNullOrEmpty(icon(x)))
+            .OverridePropertyName("Icon");
 
         validator.RuleFor(x => viewClusterIds(x))
             .NotEmpty().WithMessage("A restricted node needs at least one view cluster.")

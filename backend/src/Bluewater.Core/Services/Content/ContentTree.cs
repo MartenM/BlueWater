@@ -16,6 +16,7 @@ public sealed record ContentTreeNode(
     ContentVisibility Visibility,
     string? BuiltInRouteKey,
     string? ExternalUrl,
+    string? Icon,
     IReadOnlySet<Guid> ViewClusterIds,
     IReadOnlySet<Guid> EditorClusterIds,
     bool IsPublished,
@@ -64,7 +65,7 @@ public sealed class ContentTree
             .Select(n => new
             {
                 n.Id, n.ParentId, n.Type, n.MenuLabel, n.Slug, n.SortOrder, n.ShowInMenu, n.Visibility,
-                n.BuiltInRouteKey, n.ExternalUrl,
+                n.BuiltInRouteKey, n.ExternalUrl, n.Icon,
                 ViewClusterIds = n.ViewClusters.Select(c => c.MemberClusterId).ToList(),
                 EditorClusterIds = n.EditorClusters.Select(c => c.MemberClusterId).ToList(),
                 IsPublished = n.Revisions.Any(),
@@ -74,7 +75,7 @@ public sealed class ContentTree
 
         return new ContentTree(rows.Select(r => new ContentTreeNode(
             r.Id, r.ParentId, r.Type, r.MenuLabel, r.Slug, r.SortOrder, r.ShowInMenu, r.Visibility,
-            r.BuiltInRouteKey, r.ExternalUrl,
+            r.BuiltInRouteKey, r.ExternalUrl, r.Icon,
             r.ViewClusterIds.ToHashSet(), r.EditorClusterIds.ToHashSet(),
             r.IsPublished, r.HasDraft)));
     }

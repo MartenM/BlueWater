@@ -63,6 +63,24 @@ public class ContentSeederTests : SqliteServiceTestBase
     }
 
     [Fact]
+    public async Task SeedAsync_GroupsToolsIntoColumns_WithIcons()
+    {
+        await _sut.SeedAsync();
+
+        var tools = await Db.ContentNodes.SingleAsync(n => n.ParentId == null && n.MenuLabel == "Tools");
+        var columns = await Db.ContentNodes.Where(n => n.ParentId == tools.Id).OrderBy(n => n.SortOrder).ToListAsync();
+        columns.Select(c => c.MenuLabel).ShouldBe(["Planning", "Leden & Groepen", "Website"]);
+        columns.ShouldAllBe(c => c.Type == ContentNodeType.Group && c.Icon != null);
+
+        var columnIds = columns.Select(c => c.Id).ToList();
+        var entries = await Db.ContentNodes.Where(n => n.ParentId != null && columnIds.Contains(n.ParentId.Value)).ToListAsync();
+        entries.ShouldAllBe(e => e.Type == ContentNodeType.BuiltIn && e.Icon != null);
+        // Every registered tools.* route is placed in exactly one column.
+        entries.Select(e => e.BuiltInRouteKey).OrderBy(k => k).ShouldBe(
+            BuiltInRouteRegistry.All.Where(r => r.Key.StartsWith("tools.")).Select(r => r.Key).OrderBy(k => k));
+    }
+
+    [Fact]
     public async Task SeededMenu_HidesToolsFromAnonymous_AndShowsThemToAPermittedUser()
     {
         await _sut.SeedAsync();
@@ -76,7 +94,9 @@ public class ContentSeederTests : SqliteServiceTestBase
         CurrentServiceUserId = (await CreateUserAsync()).Id;
         CurrentUserPermissions.Add(BluePermission.PagesManage);
         var manager = await nav.GetMenuAsync();
-        manager.Single(i => i.Label == "Tools").Children.Single().Href.ShouldBe("/tools/pages");
+        var website = manager.Single(i => i.Label == "Tools").Children.Single();
+        website.Label.ShouldBe("Website");
+        website.Children.Single().Href.ShouldBe("/tools/pages");
     }
 
     [Fact]

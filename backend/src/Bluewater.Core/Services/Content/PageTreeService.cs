@@ -74,6 +74,7 @@ public class PageTreeService : IPageTreeService
             Visibility = request.Visibility,
             BuiltInRouteKey = request.Type == ContentNodeType.BuiltIn ? request.BuiltInRouteKey : null,
             ExternalUrl = request.Type == ContentNodeType.External ? request.ExternalUrl : null,
+            Icon = NormalizeIcon(request.Icon),
         };
 
         if (node.Type == ContentNodeType.Page)
@@ -122,6 +123,7 @@ public class PageTreeService : IPageTreeService
         node.Visibility = request.Visibility;
         node.BuiltInRouteKey = node.Type == ContentNodeType.BuiltIn ? request.BuiltInRouteKey : null;
         node.ExternalUrl = node.Type == ContentNodeType.External ? request.ExternalUrl : null;
+        node.Icon = NormalizeIcon(request.Icon);
 
         SyncClusters(node.ViewClusters, ViewClustersFor(request.Visibility, request.ViewClusterIds),
             c => c.MemberClusterId, clusterId => new ContentNodeViewCluster { ContentNodeId = id, MemberClusterId = clusterId });
@@ -416,12 +418,15 @@ public class PageTreeService : IPageTreeService
         node.Visibility,
         node.BuiltInRouteKey,
         node.ExternalUrl,
+        node.Icon,
         node.ViewClusterIds.ToList(),
         node.EditorClusterIds.ToList(),
         tree.Href(node.Id),
         node.IsPublished,
         node.HasDraft,
         tree.ChildrenOf(node.Id).Select(c => ToDto(tree, c)).ToList());
+
+    private static string? NormalizeIcon(string? icon) => string.IsNullOrWhiteSpace(icon) ? null : icon.Trim();
 
     private static BlueNotFoundException NotFound(Guid id) => new($"Content node '{id}' was not found.");
 }

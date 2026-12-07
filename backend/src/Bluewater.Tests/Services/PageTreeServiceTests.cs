@@ -55,6 +55,47 @@ public class PageTreeServiceTests : SqliteServiceTestBase
     }
 
     [Fact]
+    public async Task CreateAndUpdate_StoreIcon_AndClearItWhenBlank()
+    {
+        var created = await _sut.CreateAsync(new CreateContentNodeRequest(
+            null, ContentNodeType.Group, "Planning", "planning", true, ContentVisibility.Public, null, null, null, null, Icon: "calendar-days"));
+        created.Icon.ShouldBe("calendar-days");
+        (await Db.ContentNodes.SingleAsync(n => n.Id == created.Id)).Icon.ShouldBe("calendar-days");
+
+        var updated = await _sut.UpdateSettingsAsync(created.Id, new UpdateContentNodeSettingsRequest(
+            "Planning", "planning", true, ContentVisibility.Public, null, null, null, null, false, Icon: "ship"));
+        updated.Icon.ShouldBe("ship");
+
+        var cleared = await _sut.UpdateSettingsAsync(created.Id, new UpdateContentNodeSettingsRequest(
+            "Planning", "planning", true, ContentVisibility.Public, null, null, null, null, false, Icon: ""));
+        cleared.Icon.ShouldBeNull();
+        (await Db.ContentNodes.SingleAsync(n => n.Id == created.Id)).Icon.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("Ship")]
+    [InlineData("ship icon")]
+    [InlineData("-ship")]
+    [InlineData("ship--wheel")]
+    [InlineData("ship-")]
+    public async Task CreateAndUpdate_RejectInvalidIconNames(string icon)
+    {
+        await Should.ThrowAsync<ValidationException>(() => _sut.CreateAsync(new CreateContentNodeRequest(
+            null, ContentNodeType.Group, "Groep", "groep", true, ContentVisibility.Public, null, null, null, null, Icon: icon)));
+
+        var group = await AddAsync(ContentNodeType.Group, "Groep", slug: "groep");
+        await Should.ThrowAsync<ValidationException>(() => _sut.UpdateSettingsAsync(group.Id, new UpdateContentNodeSettingsRequest(
+            "Groep", "groep", true, ContentVisibility.Public, null, null, null, null, false, Icon: icon)));
+    }
+
+    [Fact]
+    public async Task CreateAsync_RejectsIconLongerThan64Characters()
+    {
+        await Should.ThrowAsync<ValidationException>(() => _sut.CreateAsync(new CreateContentNodeRequest(
+            null, ContentNodeType.Group, "Groep", "groep", true, ContentVisibility.Public, null, null, null, null, Icon: new string('a', 65))));
+    }
+
+    [Fact]
     public async Task CreateAsync_StoresViewClustersOnlyForRestrictedNodes()
     {
         var clusterId = await ContentTestData.CreateClusterAsync(Db);

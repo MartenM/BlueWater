@@ -13,4 +13,5 @@ public record CreateContentNodeRequest(
     string? BuiltInRouteKey,
     string? ExternalUrl,
     List<Guid>? ViewClusterIds,
-    List<Guid>? EditorClusterIds);
+    List<Guid>? EditorClusterIds,
+    string? Icon = null);

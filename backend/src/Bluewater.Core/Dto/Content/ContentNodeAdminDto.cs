@@ -18,6 +18,7 @@ public record ContentNodeAdminDto(
     ContentVisibility Visibility,
     string? BuiltInRouteKey,
     string? ExternalUrl,
+    string? Icon,
     List<Guid> ViewClusterIds,
     List<Guid> EditorClusterIds,
     string? Path,

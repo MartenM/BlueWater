@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { Icon, type LucideIconData } from '@lucide/svelte';
+	import { loadLucideIcon } from '#lib/lucideIcons.ts';
 	import { Button, ClusterPicker, FormField, Modal } from '#lib';
 	import {
 		ContentNodeType,
@@ -55,6 +57,24 @@
 	let slugTouched = $state(editing);
 	let builtInRouteKey = $state(initial?.builtInRouteKey ?? '');
 	let externalUrl = $state(initial?.externalUrl ?? '');
+	let icon = $state(initial?.icon ?? '');
+	// Live preview of the typed icon name: undefined while empty, null when the name is unknown.
+	let iconPreview = $state<LucideIconData | null>();
+
+	$effect(() => {
+		const name = icon.trim();
+		if (!name) {
+			iconPreview = undefined;
+			return;
+		}
+		let stale = false;
+		loadLucideIcon(name).then((data) => {
+			if (!stale) iconPreview = data ?? null;
+		});
+		return () => {
+			stale = true;
+		};
+	});
 	let visibility = $state(
 		initial?.visibility ??
 			untrack(() => inheritedDefault(effectiveRank(tree, parentId))) ??
@@ -105,6 +125,7 @@
 				visibility,
 				builtInRouteKey: type === ContentNodeType.BuiltIn ? builtInRouteKey : undefined,
 				externalUrl: type === ContentNodeType.External ? externalUrl : undefined,
+				icon: icon.trim() || undefined,
 				viewClusterIds: visibility === ContentVisibility.Restricted ? viewClusterIds : [],
 				editorClusterIds: canHaveChildren(type) ? editorClusterIds : []
 			};
@@ -180,6 +201,42 @@
 					<input type="text" required bind:value={menuLabel} class={inputClass(invalid)} />
 				{/snippet}
 			</FormField>
+
+			<FormField label="Icoon (optioneel)" errors={form.errorsFor('icon')}>
+				{#snippet children(invalid)}
+					<div class="flex items-center gap-3">
+						<input
+							type="text"
+							pattern="[a-z0-9\-]*"
+							placeholder="bijv. ship"
+							bind:value={icon}
+							class="{inputClass(invalid)} font-mono text-sm"
+						/>
+						<span
+							class="flex size-10 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-700"
+							title={iconPreview === null ? 'Onbekend icoon' : undefined}
+						>
+							{#if iconPreview}
+								<Icon icon={iconPreview} class="size-5" aria-hidden="true" />
+							{/if}
+						</span>
+					</div>
+				{/snippet}
+			</FormField>
+			<p class="-mt-2 text-xs text-gray-500">
+				{#if iconPreview === null}
+					<span class="text-red-600">Onbekend icoon.</span>
+				{/if}
+				Naam van een Lucide-icoon, bijv. <code>ship</code>. Bekijk alle iconen op
+				<a
+					href="https://lucide.dev/icons/"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-primary-hover underline"
+				>
+					lucide.dev/icons
+				</a>.
+			</p>
 
 			{#if hasSlug}
 				<FormField label="URL-deel (slug)" errors={form.errorsFor('slug')}>

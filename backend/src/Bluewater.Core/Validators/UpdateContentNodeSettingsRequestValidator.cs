@@ -9,7 +9,7 @@ public class UpdateContentNodeSettingsRequestValidator : AbstractValidator<Updat
     public UpdateContentNodeSettingsRequestValidator(BluewaterContext db)
     {
         ContentNodeValidationRules.Apply(this, db,
-            x => x.MenuLabel, x => x.Slug, x => x.Visibility, x => x.ExternalUrl,
+            x => x.MenuLabel, x => x.Slug, x => x.Visibility, x => x.ExternalUrl, x => x.Icon,
             x => x.ViewClusterIds, x => x.EditorClusterIds);
     }
 }

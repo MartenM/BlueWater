@@ -11,7 +11,7 @@ public class CreateContentNodeRequestValidator : AbstractValidator<CreateContent
         RuleFor(x => x.Type).IsInEnum();
 
         ContentNodeValidationRules.Apply(this, db,
-            x => x.MenuLabel, x => x.Slug, x => x.Visibility, x => x.ExternalUrl,
+            x => x.MenuLabel, x => x.Slug, x => x.Visibility, x => x.ExternalUrl, x => x.Icon,
             x => x.ViewClusterIds, x => x.EditorClusterIds);
     }
 }

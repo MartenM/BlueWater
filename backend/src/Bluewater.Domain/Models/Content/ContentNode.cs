@@ -28,6 +28,9 @@ public class ContentNode : IAuditable
     public string? BuiltInRouteKey { get; set; }
     public string? ExternalUrl { get; set; }
 
+    /// <summary>Optional Lucide icon name (kebab-case, e.g. "ship"), shown next to the label in the navbar.</summary>
+    public string? Icon { get; set; }
+
     /// <summary>Unpublished draft title (Page only); null when there is no pending draft.</summary>
     public string? DraftTitle { get; set; }
 

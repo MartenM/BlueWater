@@ -20,7 +20,8 @@ public static class ContentTestData
         string? externalUrl = null,
         int sortOrder = 0,
         IEnumerable<Guid>? viewClusterIds = null,
-        IEnumerable<Guid>? editorClusterIds = null)
+        IEnumerable<Guid>? editorClusterIds = null,
+        string? icon = null)
     {
         var node = new ContentNode
         {
@@ -34,6 +35,7 @@ public static class ContentTestData
             Visibility = visibility,
             BuiltInRouteKey = builtInRouteKey,
             ExternalUrl = externalUrl,
+            Icon = icon,
         };
         db.ContentNodes.Add(node);
 

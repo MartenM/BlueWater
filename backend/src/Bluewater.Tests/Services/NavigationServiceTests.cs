@@ -113,6 +113,46 @@ public class NavigationServiceTests : SqliteServiceTestBase
     }
 
     [Fact]
+    public async Task GetMenuAsync_PassesIconsThrough_ForEveryNodeType()
+    {
+        var group = await AddAsync(ContentNodeType.Group, "Groep", icon: "folder");
+        await AddAsync(ContentNodeType.Page, "Pagina", group, icon: "file-text");
+        await AddAsync(ContentNodeType.BuiltIn, "Nieuws", group, builtInRouteKey: "news", sortOrder: 1, icon: "newspaper");
+        await AddAsync(ContentNodeType.External, "KNRB", group, externalUrl: "https://knrb.nl", sortOrder: 2);
+
+        var menu = await _sut.GetMenuAsync();
+        menu.Single().Icon.ShouldBe("folder");
+        menu.Single().Children.Select(c => c.Icon).ShouldBe(["file-text", "newspaper", null]);
+    }
+
+    [Fact]
+    public async Task GetMenuAsync_NestsColumnGroups_AndDropsColumnsWithoutVisibleEntries()
+    {
+        var tools = await AddAsync(ContentNodeType.Group, "Tools", slug: "tools");
+        var planning = await AddAsync(ContentNodeType.Group, "Planning", tools, slug: "planning", icon: "calendar-days");
+        await AddAsync(ContentNodeType.BuiltIn, "Vloot", planning, builtInRouteKey: "tools.fleet", icon: "ship");
+        var website = await AddAsync(ContentNodeType.Group, "Website", tools, slug: "website", sortOrder: 1);
+        await AddAsync(ContentNodeType.BuiltIn, "Pagina's", website, builtInRouteKey: "tools.pages");
+
+        // No permissions: both columns empty → Tools gone too.
+        await LogInAsync();
+        (await _sut.GetMenuAsync()).ShouldBeEmpty();
+
+        // Only fleet: Planning column remains, Website column dropped.
+        CurrentUserPermissions.Add(BluePermission.FleetView);
+        var column = (await _sut.GetMenuAsync()).Single().Children.Single();
+        column.Label.ShouldBe("Planning");
+        column.Icon.ShouldBe("calendar-days");
+        column.Href.ShouldBeNull();
+        column.Children.Single().Href.ShouldBe("/tools/fleet");
+        column.Children.Single().Icon.ShouldBe("ship");
+
+        // Both: two columns in sort order.
+        CurrentUserPermissions.Add(BluePermission.PagesManage);
+        (await _sut.GetMenuAsync()).Single().Children.Select(c => c.Label).ShouldBe(["Planning", "Website"]);
+    }
+
+    [Fact]
     public async Task GetMenuAsync_OmitsNodesHiddenFromMenu_WithTheirSubtree_ButTheyStayViewable()
     {
         var hidden = await AddAsync(ContentNodeType.Page, "Landingspagina", showInMenu: false);
@@ -203,7 +243,8 @@ public class NavigationServiceTests : SqliteServiceTestBase
         string? externalUrl = null,
         int sortOrder = 0,
         IEnumerable<Guid>? viewClusterIds = null,
-        IEnumerable<Guid>? editorClusterIds = null) =>
+        IEnumerable<Guid>? editorClusterIds = null,
+        string? icon = null) =>
         ContentTestData.AddNodeAsync(Db, type, label, parent, slug, visibility, showInMenu, builtInRouteKey, externalUrl,
-            sortOrder, viewClusterIds, editorClusterIds);
+            sortOrder, viewClusterIds, editorClusterIds, icon);
 }

@@ -52,27 +52,42 @@ public class ContentSeeder
         Page("Word lid", "word-lid", lidmaatschap, 0, now, WordLidContent());
         Page("Contributie", "contributie", lidmaatschap, 1, now, ContributieContent());
 
-        // Tools: every entry auto-hides for callers without the route's permission, and the
-        // group itself disappears from the navbar when none of its entries remain.
+        // Tools: every entry auto-hides for callers without the route's permission, a column group
+        // disappears when none of its entries remain, and Tools itself disappears when all columns do.
+        // The nested groups render as columns in the navbar dropdown.
         var tools = Group("Tools", "tools", null, sort++);
-        string[][] toolEntries =
+        (string Label, string Slug, string Icon, string[][] Entries)[] toolColumns =
         [
-            ["Outing Planner", "tools.outing-planner"],
-            ["Beschikbaarheid", "tools.availability-planner"],
-            ["Materiaalplanner", "tools.material-planner"],
-            ["Materiaal / Vloot Beheer", "tools.fleet"],
-            ["Gebruikers", "tools.users"],
-            ["Groepen", "tools.groups"],
-            ["Examens", "tools.exams"],
-            ["Clusters", "tools.clusters"],
-            ["Mail", "tools.mail"],
-            ["Fotoalbums", "tools.gallery"],
-            ["Foto moderatie", "tools.gallery.moderation"],
-            ["Inschrijvingen", "tools.signup"],
-            ["Pagina's", "tools.pages"],
+            ("Planning", "planning", "calendar-days",
+            [
+                ["Outing Planner", "tools.outing-planner", "sailboat"],
+                ["Beschikbaarheid", "tools.availability-planner", "calendar-check"],
+                ["Materiaalplanner", "tools.material-planner", "calendar-range"],
+                ["Vloot beheer", "tools.fleet", "ship"],
+            ]),
+            ("Leden & Groepen", "leden-groepen", "users",
+            [
+                ["Gebruikers", "tools.users", "user"],
+                ["Groepen", "tools.groups", "users-round"],
+                ["Clusters", "tools.clusters", "network"],
+                ["Examens", "tools.exams", "graduation-cap"],
+                ["Inschrijvingen", "tools.signup", "clipboard-list"],
+            ]),
+            ("Website", "website", "globe",
+            [
+                ["Pagina's", "tools.pages", "file-text"],
+                ["Fotoalbums", "tools.gallery", "images"],
+                ["Foto moderatie", "tools.gallery.moderation", "shield-check"],
+                ["Mail", "tools.mail", "mail"],
+            ]),
         ];
-        for (var i = 0; i < toolEntries.Length; i++)
-            BuiltIn(toolEntries[i][0], toolEntries[i][1], tools, i);
+        for (var c = 0; c < toolColumns.Length; c++)
+        {
+            var (label, slug, icon, entries) = toolColumns[c];
+            var column = Group(label, slug, tools, c, icon);
+            for (var i = 0; i < entries.Length; i++)
+                BuiltIn(entries[i][0], entries[i][1], column, i, entries[i][2]);
+        }
 
         // Contact
         Page("Contact", "contact", null, sort, now, ContactContent());
@@ -84,11 +99,11 @@ public class ContentSeeder
     // Node builders
     // -------------------------------------------------------------------------
 
-    private ContentNode Group(string label, string slug, ContentNode? parent, int sortOrder) =>
-        Add(new ContentNode { Type = ContentNodeType.Group, MenuLabel = label, Slug = slug }, parent, sortOrder);
+    private ContentNode Group(string label, string slug, ContentNode? parent, int sortOrder, string? icon = null) =>
+        Add(new ContentNode { Type = ContentNodeType.Group, MenuLabel = label, Slug = slug, Icon = icon }, parent, sortOrder);
 
-    private void BuiltIn(string label, string routeKey, ContentNode parent, int sortOrder) =>
-        Add(new ContentNode { Type = ContentNodeType.BuiltIn, MenuLabel = label, BuiltInRouteKey = routeKey }, parent, sortOrder);
+    private void BuiltIn(string label, string routeKey, ContentNode parent, int sortOrder, string? icon = null) =>
+        Add(new ContentNode { Type = ContentNodeType.BuiltIn, MenuLabel = label, BuiltInRouteKey = routeKey, Icon = icon }, parent, sortOrder);
 
     private void Page(string label, string slug, ContentNode? parent, int sortOrder, DateTime now, JsonObject content)
     {

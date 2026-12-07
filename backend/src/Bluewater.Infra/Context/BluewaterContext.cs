@@ -751,6 +751,7 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
             e.Property(x => x.Slug).HasMaxLength(100);
             e.Property(x => x.BuiltInRouteKey).HasMaxLength(100);
             e.Property(x => x.ExternalUrl).HasMaxLength(2000);
+            e.Property(x => x.Icon).HasMaxLength(64);
             e.Property(x => x.DraftTitle).HasMaxLength(200);
 
             e.HasIndex(x => x.ParentId);

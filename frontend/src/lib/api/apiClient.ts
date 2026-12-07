@@ -16432,6 +16432,7 @@ export class ContentNodeAdminDto implements IContentNodeAdminDto {
     visibility!: ContentVisibility;
     builtInRouteKey!: string | undefined;
     externalUrl!: string | undefined;
+    icon!: string | undefined;
     viewClusterIds!: string[];
     editorClusterIds!: string[];
     path!: string | undefined;
@@ -16471,6 +16472,7 @@ export class ContentNodeAdminDto implements IContentNodeAdminDto {
             this.visibility = _data["visibility"];
             this.builtInRouteKey = _data["builtInRouteKey"];
             this.externalUrl = _data["externalUrl"];
+            this.icon = _data["icon"];
             if (Array.isArray(_data["viewClusterIds"])) {
                 this.viewClusterIds = [] as any;
                 for (let item of _data["viewClusterIds"])
@@ -16515,6 +16517,7 @@ export class ContentNodeAdminDto implements IContentNodeAdminDto {
         data["visibility"] = this.visibility;
         data["builtInRouteKey"] = this.builtInRouteKey;
         data["externalUrl"] = this.externalUrl;
+        data["icon"] = this.icon;
         if (Array.isArray(this.viewClusterIds)) {
             data["viewClusterIds"] = [];
             for (let item of this.viewClusterIds)
@@ -16548,6 +16551,7 @@ export interface IContentNodeAdminDto {
     visibility: ContentVisibility;
     builtInRouteKey: string | undefined;
     externalUrl: string | undefined;
+    icon: string | undefined;
     viewClusterIds: string[];
     editorClusterIds: string[];
     path: string | undefined;
@@ -16582,6 +16586,7 @@ export class CreateContentNodeRequest implements ICreateContentNodeRequest {
     externalUrl!: string | undefined;
     viewClusterIds!: string[] | undefined;
     editorClusterIds!: string[] | undefined;
+    icon?: string | undefined;
 
     [key: string]: any;
 
@@ -16618,6 +16623,7 @@ export class CreateContentNodeRequest implements ICreateContentNodeRequest {
                 for (let item of _data["editorClusterIds"])
                     this.editorClusterIds!.push(item);
             }
+            this.icon = _data["icon"];
         }
     }
 
@@ -16652,6 +16658,7 @@ export class CreateContentNodeRequest implements ICreateContentNodeRequest {
             for (let item of this.editorClusterIds)
                 data["editorClusterIds"].push(item);
         }
+        data["icon"] = this.icon;
         return data;
     }
 }
@@ -16667,6 +16674,7 @@ export interface ICreateContentNodeRequest {
     externalUrl: string | undefined;
     viewClusterIds: string[] | undefined;
     editorClusterIds: string[] | undefined;
+    icon?: string | undefined;
 
     [key: string]: any;
 }
@@ -19355,6 +19363,7 @@ export interface IMyWeekAvailabilityDto {
 export class NavigationItemDto implements INavigationItemDto {
     id!: string;
     label!: string;
+    icon!: string | undefined;
     href!: string | undefined;
     external!: boolean;
     children!: NavigationItemDto[];
@@ -19381,6 +19390,7 @@ export class NavigationItemDto implements INavigationItemDto {
             }
             this.id = _data["id"];
             this.label = _data["label"];
+            this.icon = _data["icon"];
             this.href = _data["href"];
             this.external = _data["external"];
             if (Array.isArray(_data["children"])) {
@@ -19406,6 +19416,7 @@ export class NavigationItemDto implements INavigationItemDto {
         }
         data["id"] = this.id;
         data["label"] = this.label;
+        data["icon"] = this.icon;
         data["href"] = this.href;
         data["external"] = this.external;
         if (Array.isArray(this.children)) {
@@ -19420,6 +19431,7 @@ export class NavigationItemDto implements INavigationItemDto {
 export interface INavigationItemDto {
     id: string;
     label: string;
+    icon: string | undefined;
     href: string | undefined;
     external: boolean;
     children: NavigationItemDto[];
@@ -23734,6 +23746,7 @@ export class UpdateContentNodeSettingsRequest implements IUpdateContentNodeSetti
     viewClusterIds!: string[] | undefined;
     editorClusterIds!: string[] | undefined;
     createRedirect!: boolean;
+    icon?: string | undefined;
 
     [key: string]: any;
 
@@ -23769,6 +23782,7 @@ export class UpdateContentNodeSettingsRequest implements IUpdateContentNodeSetti
                     this.editorClusterIds!.push(item);
             }
             this.createRedirect = _data["createRedirect"];
+            this.icon = _data["icon"];
         }
     }
 
@@ -23802,6 +23816,7 @@ export class UpdateContentNodeSettingsRequest implements IUpdateContentNodeSetti
                 data["editorClusterIds"].push(item);
         }
         data["createRedirect"] = this.createRedirect;
+        data["icon"] = this.icon;
         return data;
     }
 }
@@ -23816,6 +23831,7 @@ export interface IUpdateContentNodeSettingsRequest {
     viewClusterIds: string[] | undefined;
     editorClusterIds: string[] | undefined;
     createRedirect: boolean;
+    icon?: string | undefined;
 
     [key: string]: any;
 }

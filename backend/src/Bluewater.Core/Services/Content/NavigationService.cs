@@ -33,25 +33,25 @@ public class NavigationService : INavigationService
                 case ContentNodeType.Group:
                     var children = Build(context, context.Tree.ChildrenOf(node.Id));
                     if (children.Count > 0)
-                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, null, false, children));
+                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, node.Icon, null, false, children));
                     break;
 
                 case ContentNodeType.Page:
                     var href = context.Tree.PageHref(node.Id);
                     if (href != null)
-                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, href, false,
+                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, node.Icon, href, false,
                             Build(context, context.Tree.ChildrenOf(node.Id))));
                     break;
 
                 case ContentNodeType.BuiltIn:
                     var route = BuiltInRouteRegistry.Find(node.BuiltInRouteKey);
                     if (route != null && context.CanOpen(route))
-                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, route.Path, false, []));
+                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, node.Icon, route.Path, false, []));
                     break;
 
                 case ContentNodeType.External:
                     if (!string.IsNullOrEmpty(node.ExternalUrl))
-                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, node.ExternalUrl, true, []));
+                        items.Add(new NavigationItemDto(node.Id, node.MenuLabel, node.Icon, node.ExternalUrl, true, []));
                     break;
             }
         }
