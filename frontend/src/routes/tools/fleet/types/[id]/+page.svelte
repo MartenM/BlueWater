@@ -37,10 +37,7 @@
 	{#snippet children(equipmentType)}
 		<div class="flex items-start justify-between">
 			<div>
-				<a href={resolve('/tools/fleet/types')} class="text-sm text-gray-500 hover:underline">
-					← Materiaaltypen
-				</a>
-				<h1 class="mt-1 text-2xl font-bold text-gray-900">{equipmentType.name}</h1>
+				<h1 class="text-2xl font-bold text-gray-900">{equipmentType.name}</h1>
 			</div>
 			<HasPermission permission={BluePermission.FleetModify}>
 				<div class="flex gap-3">

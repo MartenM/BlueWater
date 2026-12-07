@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission } from '#lib';
+	import { DataTable, HasPermission, breadcrumbs } from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { ManufacturerDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -9,6 +9,11 @@
 	let items = $state<ManufacturerDto[]>([]);
 	let error = $state(false);
 	let loading = $state(true);
+
+	$effect(() => {
+		breadcrumbs.set([{ label: 'Vloot', href: '/tools/fleet' }, { label: 'Fabrikanten' }]);
+		return () => breadcrumbs.clear();
+	});
 
 	onMount(async () => {
 		try {
@@ -23,8 +28,7 @@
 
 <div class="flex items-center justify-between">
 	<div>
-		<a href={resolve('/tools/fleet')} class="text-sm text-gray-500 hover:underline">← Vloot</a>
-		<h1 class="mt-1 text-2xl font-bold text-gray-900">Fabrikanten</h1>
+		<h1 class="text-2xl font-bold text-gray-900">Fabrikanten</h1>
 	</div>
 	<HasPermission permission={BluePermission.FleetModify}>
 		<a

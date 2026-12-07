@@ -163,10 +163,7 @@
 				<!-- Header -->
 				<div class="flex items-start justify-between gap-4">
 					<div class="min-w-0 flex-1">
-						<a href={resolve('/signup')} class="text-sm text-gray-500 hover:underline">
-							← Inschrijvingen
-						</a>
-						<h1 class="mt-2 text-2xl font-bold text-gray-900">{detail.title}</h1>
+						<h1 class="text-2xl font-bold text-gray-900">{detail.title}</h1>
 						{#if detail.description}
 							<p class="mt-2 text-gray-600">{detail.description}</p>
 						{/if}
