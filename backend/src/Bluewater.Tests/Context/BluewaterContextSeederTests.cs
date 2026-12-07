@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Infra.Context;
 using Bluewater.Infra.Options;
@@ -57,6 +58,62 @@ public class BluewaterContextSeederTests : SqliteServiceTestBase
         var height = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
         width.ShouldBe(75);
         height.ShouldBe(100);
+    }
+
+    [Fact]
+    public async Task SeedDevelopmentAsync_SeedsSunsetAlbum_WithProcessedPhotos()
+    {
+        await GetService<BluewaterContextSeeder>().SeedDevelopmentAsync();
+
+        var album = await Db.PhotoAlbums.Include(x => x.Photos).SingleAsync(x => x.Title == "Sunset");
+        album.IsPublished.ShouldBeTrue();
+        album.Photos.Count.ShouldBe(4);
+
+        var watermarkFileId = (await Db.AppSettings.SingleAsync()).GalleryWatermarkFileId;
+        watermarkFileId.ShouldNotBeNull();
+        var (watermarkMetadata, watermarkContent) = await GetService<IFileStorageService>().RetrieveAsync(watermarkFileId.Value);
+        await watermarkContent.DisposeAsync();
+        watermarkMetadata.ContentType.ShouldBe("image/png");
+
+        var fileStorageService = GetService<IFileStorageService>();
+        foreach (var photo in album.Photos)
+        {
+            photo.Status.ShouldBe(PhotoStatus.Ready);
+            photo.TakenAt.ShouldNotBeNull();
+
+            var (metadata, content) = await fileStorageService.RetrieveAsync(photo.ThumbnailFileId!.Value);
+            await content.DisposeAsync();
+            metadata.ContentType.ShouldBe("image/jpeg");
+            (await fileStorageService.RetrieveAsync(photo.DisplayFileId!.Value)).Content.Dispose();
+            (await fileStorageService.RetrieveAsync(photo.OriginalFileId)).Content.Dispose();
+        }
+    }
+
+    [Fact]
+    public async Task SeedDevelopmentAsync_SeedsPhotoModeration_WithRealSubmittersAndReviewers()
+    {
+        await GetService<BluewaterContextSeeder>().SeedDevelopmentAsync();
+
+        var userIds = await Db.Users.Select(x => x.Id).ToListAsync();
+        var tags = await Db.PhotoTags.AsNoTracking().ToListAsync();
+        var titles = await Db.PhotoTitles.AsNoTracking().ToListAsync();
+
+        tags.Select(x => x.Status).Distinct().Count().ShouldBe(3);
+        titles.Select(x => x.Status).Distinct().Count().ShouldBe(3);
+
+        foreach (var (createdBy, status, reviewedBy) in tags.Select(x => (x.CreatedByUserId, x.Status, x.ReviewedByUserId))
+                     .Concat(titles.Select(x => (x.CreatedByUserId, x.Status, x.ReviewedByUserId))))
+        {
+            userIds.ShouldContain(createdBy);
+            if (status == ModerationStatus.Pending)
+                reviewedBy.ShouldBeNull();
+            else
+                userIds.ShouldContain(reviewedBy!.Value);
+        }
+
+        // A rejected tag and a fresh pending re-proposal for the same member on the same photo.
+        tags.GroupBy(x => (x.PhotoId, x.UserId))
+            .ShouldContain(g => g.Any(t => t.Status == ModerationStatus.Rejected) && g.Any(t => t.Status == ModerationStatus.Pending));
     }
 
     [Fact]

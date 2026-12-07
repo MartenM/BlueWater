@@ -5,6 +5,7 @@ using Bluewater.Domain.Models.Agenda;
 using Bluewater.Domain.Models.Clusters;
 using Bluewater.Domain.Models.Exams;
 using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Mail;
 using Bluewater.Domain.Models.News;
@@ -21,18 +22,21 @@ namespace Bluewater.Infra.Context;
 public class BluewaterContextSeeder
 {
     private static readonly string SeedImagesPath = Path.Combine(AppContext.BaseDirectory, "Seeding", "Data", "Images");
+    private static readonly string SeedPhotosPath = Path.Combine(AppContext.BaseDirectory, "Seeding", "Data", "Photos");
     private const int FakerSeed = 42;
 
     public BluewaterContextSeeder(
         BluewaterContext context,
         UserManager<BlueUser> userManager,
         IFileStorageService fileStorageService,
+        IImageProcessingService imageProcessingService,
         ILogger<BluewaterContextSeeder> logger,
         IOptions<SeedingOptions> options)
     {
         _context = context;
         _userManager = userManager;
         _fileStorageService = fileStorageService;
+        _imageProcessingService = imageProcessingService;
         _logger = logger;
         _options = options.Value;
     }
@@ -40,6 +44,7 @@ public class BluewaterContextSeeder
     private readonly BluewaterContext _context;
     private readonly UserManager<BlueUser> _userManager;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IImageProcessingService _imageProcessingService;
     private readonly ILogger<BluewaterContextSeeder> _logger;
     private readonly SeedingOptions _options;
 
@@ -75,11 +80,15 @@ public class BluewaterContextSeeder
         var alleLedenCluster = CreateMemberClusters(generalCategory, trainingCategory, membersGroup, seniorsGroup, juniorsGroup);
         await CreateNewsAsync();
         CreateAgendaItems();
+        var watermark = await CreateGalleryWatermarkAsync();
+        var sunsetPhotos = await CreateSunsetAlbumAsync(watermark);
         CreateSignups(faker, adminUser, memberUsers, alleLedenCluster);
         var defaultLayoutId = CreateDefaultMailLayoutAndTemplate();
         await EnsureRequiredTransactionalMailTemplatesSeededAsync(defaultLayoutId);
 
         await _context.SaveChangesAsync();
+
+        await CreatePhotoModerationAsync(sunsetPhotos, adminUser, memberUsers);
     }
 
     public async Task SeedProductionAsync()
@@ -1036,6 +1045,142 @@ public class BluewaterContextSeeder
                 EndTime = new TimeOnly(21, 30),
             }
         );
+    }
+
+    private async Task<byte[]> CreateGalleryWatermarkAsync()
+    {
+        const string fileName = "watermark.png";
+        var bytes = LoadSeedImage(fileName);
+        var stored = await _fileStorageService.StoreAsync(new MemoryStream(bytes), fileName, "image/png");
+        _context.AppSettings.Local.Single().GalleryWatermarkFileId = stored.Id;
+        return bytes;
+    }
+
+    // Photos are processed inline rather than via the Hangfire PhotoProcessingJob: that job lives in Core
+    // (unreachable from Infra) and Hangfire may not be running yet, which would leave the album stuck in
+    // Processing. Uses the same seeded watermark the job would read from AppSettings.
+    private async Task<List<Photo>> CreateSunsetAlbumAsync(byte[] watermark)
+    {
+        var album = _context.PhotoAlbums.Add(new PhotoAlbum
+        {
+            Id = Guid.NewGuid(),
+            Title = "Sunset",
+            IsPublished = true,
+            IsPublic = true,
+        }).Entity;
+
+        var shotAt = DateTime.UtcNow.Date.AddDays(-14).AddHours(19);
+        var files = Directory.GetFiles(SeedPhotosPath, "*.png").Order(StringComparer.Ordinal).ToList();
+        var photos = new List<Photo>();
+
+        foreach (var (path, index) in files.Select((path, index) => (path, index)))
+        {
+            var fileName = Path.GetFileName(path);
+            var bytes = await File.ReadAllBytesAsync(path);
+            var processed = _imageProcessingService.Process(new MemoryStream(bytes), new MemoryStream(watermark));
+
+            var photoId = Guid.NewGuid();
+            var original = await _fileStorageService.StoreAsync(new MemoryStream(bytes), fileName, "image/png");
+            var display = await _fileStorageService.StoreAsync(new MemoryStream(processed.Display), $"{photoId}-display.jpg", "image/jpeg");
+            var thumbnail = await _fileStorageService.StoreAsync(new MemoryStream(processed.Thumbnail), $"{photoId}-thumb.jpg", "image/jpeg");
+
+            photos.Add(_context.Photos.Add(new Photo
+            {
+                Id = photoId,
+                AlbumId = album.Id,
+                OriginalFileId = original.Id,
+                DisplayFileId = display.Id,
+                ThumbnailFileId = thumbnail.Id,
+                Status = PhotoStatus.Ready,
+                TakenAt = processed.TakenAt ?? shotAt.AddMinutes(index * 7),
+            }).Entity);
+        }
+
+        return photos;
+    }
+
+    // Covers every state the moderation screens handle: pending items for the queue, approved and rejected
+    // history, a rejected tag next to a fresh pending re-proposal for the same member, and a photo with an
+    // approved title plus a newer pending one (approving it should reject the old title).
+    // Runs after the main save: auditing stamps CreatedByUserId (the submitter) with the acting user, which is
+    // nobody while seeding, so the submitter and submission time are set afterwards with ExecuteUpdate,
+    // which bypasses the change tracker and therefore the audit stamping.
+    private async Task CreatePhotoModerationAsync(List<Photo> photos, BlueUser reviewer, List<BlueUser> members)
+    {
+        if (photos.Count < 4 || members.Count < 10)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var submissions = new List<(object Entity, Guid SubmitterId, DateTime SubmittedAt)>();
+
+        PhotoTag Tag(Photo photo, BlueUser tagged, BlueUser submitter, ModerationStatus status, int daysAgo)
+        {
+            var tag = _context.PhotoTags.Add(new PhotoTag
+            {
+                Id = Guid.NewGuid(),
+                PhotoId = photo.Id,
+                UserId = tagged.Id,
+                Status = status,
+                ReviewedAt = status == ModerationStatus.Pending ? null : now.AddDays(-daysAgo + 1),
+                ReviewedByUserId = status == ModerationStatus.Pending ? null : reviewer.Id,
+            }).Entity;
+            submissions.Add((tag, submitter.Id, now.AddDays(-daysAgo)));
+            return tag;
+        }
+
+        PhotoTitle Title(Photo photo, string text, BlueUser submitter, ModerationStatus status, int daysAgo)
+        {
+            var title = _context.PhotoTitles.Add(new PhotoTitle
+            {
+                Id = Guid.NewGuid(),
+                PhotoId = photo.Id,
+                Text = text,
+                Status = status,
+                ReviewedAt = status == ModerationStatus.Pending ? null : now.AddDays(-daysAgo + 1),
+                ReviewedByUserId = status == ModerationStatus.Pending ? null : reviewer.Id,
+            }).Entity;
+            submissions.Add((title, submitter.Id, now.AddDays(-daysAgo)));
+            return title;
+        }
+
+        // Photo 1: fully moderated, plus one pending tag.
+        Title(photos[0], "Gouden uur op het water", members[0], ModerationStatus.Approved, 12);
+        Tag(photos[0], members[1], members[0], ModerationStatus.Approved, 12);
+        Tag(photos[0], members[2], members[0], ModerationStatus.Approved, 11);
+        Tag(photos[0], members[3], members[1], ModerationStatus.Pending, 2);
+
+        // Photo 2: approved title with a newer pending replacement; rejected tag re-proposed.
+        Title(photos[1], "Laatste rondje voor zonsondergang", members[4], ModerationStatus.Approved, 10);
+        Title(photos[1], "Uitroeien in de avondzon", members[5], ModerationStatus.Pending, 1);
+        Tag(photos[1], members[6], members[4], ModerationStatus.Rejected, 9);
+        Tag(photos[1], members[6], members[5], ModerationStatus.Pending, 1);
+
+        // Photo 3: only pending proposals.
+        Title(photos[2], "Stilte op het Reitdiep", members[7], ModerationStatus.Pending, 3);
+        Tag(photos[2], members[8], members[7], ModerationStatus.Pending, 3);
+
+        // Photo 4: a rejected title and nothing approved.
+        Title(photos[3], "asdf", members[9], ModerationStatus.Rejected, 8);
+
+        await _context.SaveChangesAsync();
+
+        foreach (var (entity, submitterId, submittedAt) in submissions)
+        {
+            if (entity is PhotoTag tag)
+            {
+                await _context.PhotoTags.Where(x => x.Id == tag.Id).ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.CreatedByUserId, submitterId)
+                    .SetProperty(x => x.CreatedAt, submittedAt));
+            }
+            else if (entity is PhotoTitle title)
+            {
+                await _context.PhotoTitles.Where(x => x.Id == title.Id).ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.CreatedByUserId, submitterId)
+                    .SetProperty(x => x.CreatedAt, submittedAt));
+            }
+        }
     }
 
     private async Task<NewsIcon> CreateNewsIconAsync(string name, string fileName)
