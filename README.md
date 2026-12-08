@@ -43,7 +43,7 @@ Install these before working on BlueWater locally:
 | [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 | Building, running and testing the backend |
 | [Node.js](https://nodejs.org/) | 26 (the version the frontend Docker image uses) | Running the frontend |
 | [pnpm](https://pnpm.io/) | 10.18.0 (pinned in `frontend/package.json`; `corepack enable` installs it) | Frontend package manager |
-| [Docker](https://www.docker.com/) with Docker Compose | recent | Dev services: PostgreSQL (5432), SeaweedFS S3 (8333), MailHog (SMTP 1025, web UI 8025) |
+| [Docker](https://www.docker.com/) with Docker Compose | recent | Dev services: PostgreSQL (5432), MailHog (SMTP 1025, web UI 8025), and an optional SeaweedFS S3 server (8333) |
 
 Optional, only needed for some tasks:
 
@@ -57,12 +57,12 @@ Everything else (NuGet and npm packages) is restored by `dotnet build` and `pnpm
 
 ## Getting started
 
-1. Start the dev services (Postgres, S3, MailHog):
+1. Start the dev services (Postgres, MailHog):
    ```
    cd tools/dev-tools
-   docker compose up -d
+   docker compose up -d db mailhog
    ```
-2. Start the API (migrations run on startup; in Development an `admin` / `admin` user is seeded):
+2. Start the API (migrations run on startup; in Development an `admin@example.com` / `admin` user is seeded):
    ```
    cd backend
    dotnet run --project src/Bluewater.Api
