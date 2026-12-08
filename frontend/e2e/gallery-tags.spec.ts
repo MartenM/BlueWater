@@ -48,6 +48,7 @@ test('member tags themselves and proposes a title, a moderator approves both and
 	await expect(
 		page.getByRole('row').filter({ hasText: albumTitle }).filter({ hasText: ADMIN_NAME })
 	).toHaveCount(0);
+	await page.getByRole('button', { name: /^Foto titels/ }).click();
 	await page
 		.getByRole('row')
 		.filter({ hasText: photoTitle })
