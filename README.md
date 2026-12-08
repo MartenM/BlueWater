@@ -5,7 +5,7 @@ Project BlueWater started out as a port of the old Gyas site. Functionally the o
  - Keep BlueWater agnostic to any club. It's not just the Gyas site; it can also serve other clubs (for example, Oud Gyas).
  - Stay in line with the old functionality, while improving on it.
  - Make migrating from the old site possible, without copying the existing data structures 1:1
- - Cloud native - Ability to run based in a cloud native enviroment.
+ - Cloud native - Ability to run based in a cloud native enviroment, but with local fallbacks to make local development easy.
 
  This means that there is room for improvement where needed, but also that we ensure that we know what works is kept.
 
