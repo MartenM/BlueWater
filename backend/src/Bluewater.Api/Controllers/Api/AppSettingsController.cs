@@ -1,5 +1,7 @@
+using Bluewater.Api.Authorization;
 using Bluewater.Core.Dto.AppSettings;
 using Bluewater.Core.Services.Abstractions;
+using Bluewater.Domain.Models.Groups;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,5 +24,23 @@ public class AppSettingsController : ControllerBase
     public Task<MaterialPlannerSettingsDto> GetMaterialPlanner()
     {
         return _appSettingsService.GetMaterialPlannerSettingsAsync();
+    }
+
+    /// <summary>Gets the technical site settings.</summary>
+    [BlueAuthorize(BluePermission.AdminViewSettings, BluePermission.AdminModifySettings)]
+    [HttpGet]
+    [EndpointName("GetSiteSettings")]
+    public Task<SiteSettingsDto> Get()
+    {
+        return _appSettingsService.GetAsync();
+    }
+
+    /// <summary>Updates the technical site settings.</summary>
+    [BlueAuthorize(BluePermission.AdminModifySettings)]
+    [HttpPut]
+    [EndpointName("UpdateSiteSettings")]
+    public Task<SiteSettingsDto> Update(UpdateSiteSettingsRequest request)
+    {
+        return _appSettingsService.UpdateAsync(request);
     }
 }

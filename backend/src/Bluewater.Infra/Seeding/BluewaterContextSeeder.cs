@@ -4,6 +4,7 @@ using Bluewater.Domain.Models;
 using Bluewater.Domain.Models.Agenda;
 using Bluewater.Domain.Models.Clusters;
 using Bluewater.Domain.Models.Exams;
+using Bluewater.Domain.Models.Featured;
 using Bluewater.Domain.Models.Fleet;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
@@ -78,7 +79,8 @@ public class BluewaterContextSeeder
 
         CreateUserExams(faker, memberUsers, examTypes);
         var alleLedenCluster = CreateMemberClusters(generalCategory, trainingCategory, membersGroup, seniorsGroup, juniorsGroup);
-        await CreateNewsAsync();
+        var openDayPost = await CreateNewsAsync();
+        CreateFeaturedPin(openDayPost);
         CreateAgendaItems();
         var watermark = await CreateGalleryWatermarkAsync();
         var sunsetPhotos = await CreateSunsetAlbumAsync(watermark);
@@ -949,22 +951,24 @@ public class BluewaterContextSeeder
         }
     }
 
-    private async Task CreateNewsAsync()
+    private async Task<NewsPost> CreateNewsAsync()
     {
         var gyasIcon  = await CreateNewsIconAsync("Gyas", "gyas-logo.png");
         var flagIcon  = await CreateNewsIconAsync("Vlag", "flag.png");
         var bowaIcon  = await CreateNewsIconAsync("Bowa", "bowa.png");
 
+        var openDayPost = new NewsPost
+        {
+            Id = Guid.NewGuid(),
+            Title = "Open dag: kom roeien bij Gyas",
+            ShortText = "Nieuw in Groningen of altijd al willen roeien? Op onze open dag laten we je kennismaken met de boot, de loods en de club. Ervaren roeiers en bestuursleden staan de hele dag klaar om je rond te leiden, vragen te beantwoorden en je een eerste keer mee het water op te nemen.\n\nOok als je nog niet zeker weet of roeien iets voor je is, is dit de perfecte gelegenheid om de sfeer te proeven. We sluiten de dag af met een gezamenlijke borrel in de loods, waar je kennis kunt maken met andere (aspirant-)leden.",
+            AdditionalText = "Iedereen is welkom, ervaring is niet nodig. Loop binnen tussen 10:00 en 16:00 uur, dan staat er een boot voor je klaar en is er koffie en thee in de loods.",
+            MembersOnly = false,
+            IconId = gyasIcon.Id,
+        };
+
         _context.NewsPosts.AddRange(
-            new NewsPost
-            {
-                Id = Guid.NewGuid(),
-                Title = "Open dag: kom roeien bij Gyas",
-                ShortText = "Nieuw in Groningen of altijd al willen roeien? Op onze open dag laten we je kennismaken met de boot, de loods en de club. Ervaren roeiers en bestuursleden staan de hele dag klaar om je rond te leiden, vragen te beantwoorden en je een eerste keer mee het water op te nemen.\n\nOok als je nog niet zeker weet of roeien iets voor je is, is dit de perfecte gelegenheid om de sfeer te proeven. We sluiten de dag af met een gezamenlijke borrel in de loods, waar je kennis kunt maken met andere (aspirant-)leden.",
-                AdditionalText = "Iedereen is welkom, ervaring is niet nodig. Loop binnen tussen 10:00 en 16:00 uur, dan staat er een boot voor je klaar en is er koffie en thee in de loods.",
-                MembersOnly = false,
-                IconId = gyasIcon.Id,
-            },
+            openDayPost,
             new NewsPost
             {
                 Id = Guid.NewGuid(),
@@ -993,6 +997,22 @@ public class BluewaterContextSeeder
                 IconId = gyasIcon.Id,
             }
         );
+
+        return openDayPost;
+    }
+
+    // Pins the open day post for the next month, so a fresh dev environment shows a pinned item - and, once
+    // the pin expires or is deleted in /tools/featured, the automatic carousel.
+    private void CreateFeaturedPin(NewsPost post)
+    {
+        _context.FeaturedItems.Add(new FeaturedItem
+        {
+            Id = Guid.NewGuid(),
+            ContentType = FeaturedContentType.NewsPost,
+            ContentId = post.Id,
+            ExpiresAt = DateTime.UtcNow.AddDays(30),
+            SortOrder = 0,
+        });
     }
 
     private void CreateAgendaItems()

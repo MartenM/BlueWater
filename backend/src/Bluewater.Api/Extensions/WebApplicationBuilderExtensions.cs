@@ -156,6 +156,11 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
         builder.Services.AddScoped<IMaterialReservationService, MaterialReservationService>();
         builder.Services.AddScoped<IAppSettingsService, AppSettingsService>();
+        builder.Services.AddScoped<IFeaturedService, Bluewater.Core.Services.Featured.FeaturedService>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.NewsPostFeaturedSource>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.AgendaItemFeaturedSource>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.PhotoAlbumFeaturedSource>();
+        builder.Services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.SignupFeaturedSource>();
         builder.Services.AddScoped<IFileStorageService, FileStorageService>();
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.IMergeTokenRenderer, Bluewater.Core.Services.Mail.MergeTokenRenderer>();
         builder.Services.AddScoped<Bluewater.Core.Services.Mail.IMailContentRenderer, Bluewater.Core.Services.Mail.MailContentRenderer>();

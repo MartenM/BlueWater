@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { FeaturedPane, Jumbotron, NewsList, Page } from '#lib';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	const HOME_NEWS_LIMIT = 2;
 </script>
@@ -12,7 +15,7 @@
 			<NewsList limit={HOME_NEWS_LIMIT} />
 		</div>
 		<div>
-			<FeaturedPane />
+			<FeaturedPane block={data.featured} />
 		</div>
 	</div>
 </Page>

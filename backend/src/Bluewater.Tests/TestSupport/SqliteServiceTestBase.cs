@@ -127,6 +127,11 @@ public abstract class SqliteServiceTestBase : IDisposable
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IMaterialReservationService, MaterialReservationService>();
         services.AddScoped<IAppSettingsService, AppSettingsService>();
+        services.AddScoped<IFeaturedService, Bluewater.Core.Services.Featured.FeaturedService>();
+        services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.NewsPostFeaturedSource>();
+        services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.AgendaItemFeaturedSource>();
+        services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.PhotoAlbumFeaturedSource>();
+        services.AddScoped<Bluewater.Core.Services.Featured.IFeaturedContentSource, Bluewater.Core.Services.Featured.SignupFeaturedSource>();
         services.AddScoped<IExamTypeService, ExamTypeService>();
         services.AddScoped<IUserExamService, UserExamService>();
         services.AddScoped<Bluewater.Core.Services.Mail.IMergeTokenRenderer, Bluewater.Core.Services.Mail.MergeTokenRenderer>();

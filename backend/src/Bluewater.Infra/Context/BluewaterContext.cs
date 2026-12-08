@@ -8,6 +8,7 @@ using Bluewater.Domain.Models.Auth;
 using Bluewater.Domain.Models.Clusters;
 using Bluewater.Domain.Models.Content;
 using Bluewater.Domain.Models.Exams;
+using Bluewater.Domain.Models.Featured;
 using Bluewater.Domain.Models.Signup;
 using Bluewater.Domain.Models.Files;
 using Bluewater.Domain.Models.Fleet;
@@ -81,6 +82,7 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
     public DbSet<ContentNode> ContentNodes => Set<ContentNode>();
     public DbSet<ContentNodeViewCluster> ContentNodeViewClusters => Set<ContentNodeViewCluster>();
     public DbSet<ContentNodeEditorCluster> ContentNodeEditorClusters => Set<ContentNodeEditorCluster>();
+    public DbSet<FeaturedItem> FeaturedItems => Set<FeaturedItem>();
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
     public DbSet<PageAsset> PageAssets => Set<PageAsset>();
     public DbSet<PageRedirect> PageRedirects => Set<PageRedirect>();
@@ -739,6 +741,20 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                 .WithMany(x => x.Titles)
                 .HasForeignKey(x => x.PhotoId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<FeaturedItem>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.ContentType).HasConversion<string>().HasMaxLength(20);
+
+            e.HasIndex(x => new { x.ContentType, x.ContentId });
+
+            e.HasOne(x => x.ThumbnailFile)
+                .WithMany()
+                .HasForeignKey(x => x.ThumbnailFileId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<ContentNode>(e =>

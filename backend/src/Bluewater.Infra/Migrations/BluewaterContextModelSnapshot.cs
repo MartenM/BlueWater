@@ -17,7 +17,7 @@ namespace Bluewater.Infra.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -764,6 +764,59 @@ namespace Bluewater.Infra.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserExams");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Featured.FeaturedItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ThumbnailFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ThumbnailFileId");
+
+                    b.HasIndex("ContentType", "ContentId");
+
+                    b.ToTable("FeaturedItems");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Files.StoredFile", b =>
@@ -2686,6 +2739,16 @@ namespace Bluewater.Infra.Migrations
                     b.Navigation("ExamType");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Featured.FeaturedItem", b =>
+                {
+                    b.HasOne("Bluewater.Domain.Models.Files.StoredFile", "ThumbnailFile")
+                        .WithMany()
+                        .HasForeignKey("ThumbnailFileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ThumbnailFile");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Fleet.Equipment", b =>

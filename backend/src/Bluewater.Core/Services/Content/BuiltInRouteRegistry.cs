@@ -45,6 +45,8 @@ public static class BuiltInRouteRegistry
         new("tools.gallery.moderation", "/tools/gallery/moderation", "Foto moderatie", true, BluePermission.GalleryModerate),
         new("tools.signup", "/tools/signup", "Inschrijvingen beheer", true, BluePermission.AdminSignupView),
         new("tools.pages", "/tools/pages", "Pagina's", true, BluePermission.PagesManage),
+        new("tools.featured", "/tools/featured", "Uitgelicht", true, BluePermission.FeaturedManage),
+        new("tools.settings", "/tools/settings", "Instellingen", true, BluePermission.AdminViewSettings, BluePermission.AdminModifySettings),
     ];
 
     private static readonly Dictionary<string, BuiltInRoute> ByKey = All.ToDictionary(r => r.Key);

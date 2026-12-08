@@ -76,9 +76,11 @@ public class ContentSeeder
             ("Website", "website", "globe",
             [
                 ["Pagina's", "tools.pages", "file-text"],
+                ["Uitgelicht", "tools.featured", "star"],
                 ["Fotoalbums", "tools.gallery", "images"],
                 ["Foto moderatie", "tools.gallery.moderation", "shield-check"],
                 ["Mail", "tools.mail", "mail"],
+                ["Instellingen", "tools.settings", "settings"],
             ]),
         ];
         for (var c = 0; c < toolColumns.Length; c++)
