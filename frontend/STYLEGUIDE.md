@@ -12,7 +12,7 @@ All brand-specific values are defined once, as Tailwind v4 theme tokens in
 ```css
 @theme {
 	--color-primary: #ed8b00;
-	--color-primary-hover: #c97600;
+	--color-primary-hover: #c74b00;
 	--color-primary-content: #ffffff;
 	--font-sans: 'Inter Variable', system-ui, sans-serif;
 }
@@ -47,7 +47,7 @@ preemptively build that now.
 - ❌ Orange text or small orange icons directly on a white background.
 
 If something needs orange-ish emphasis directly on white, use `--color-primary-hover`
-(`#c97600`, darker) and still check contrast — don't reach for `--color-primary` as a text color.
+(`#c74b00`, a darker burnt orange, ~4.7:1 on white) and still check contrast — don't reach for `--color-primary` as a text color.
 
 ## Typography
 
