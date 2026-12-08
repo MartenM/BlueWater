@@ -18,23 +18,21 @@ public class FileStorageService : IFileStorageService
         _contentStore = contentStore;
     }
 
-    public async Task<StoredFile> StoreAsync(Stream content, string originalFileName, string contentType, CancellationToken cancellationToken = default)
+    public async Task<StoredFile> StoreAsync(FileCategory category, Stream content, string originalFileName, string contentType, CancellationToken cancellationToken = default)
     {
         var extension = SanitizeExtension(originalFileName);
-        var id = Guid.NewGuid();
-
-        var sizeBytes = await _contentStore.WriteAsync(id, content, contentType, cancellationToken);
-
         var storedFile = new StoredFile
         {
-            Id = id,
+            Id = Guid.NewGuid(),
+            Category = category,
             OriginalFileName = originalFileName,
             Extension = extension,
             ContentType = contentType,
-            SizeBytes = sizeBytes,
             UploadedAt = DateTime.UtcNow,
             UploadedByUserId = _currentUserAccessor.UserId ?? Guid.Empty
         };
+
+        storedFile.SizeBytes = await _contentStore.WriteAsync(category, storedFile.StorageFileName, content, contentType, cancellationToken);
 
         _db.StoredFiles.Add(storedFile);
         await _db.SaveChangesAsync(cancellationToken);
@@ -45,7 +43,7 @@ public class FileStorageService : IFileStorageService
     public async Task<(StoredFile Metadata, Stream Content)> RetrieveAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var metadata = await Find(id, cancellationToken);
-        var content = await _contentStore.OpenReadAsync(metadata.Id, cancellationToken);
+        var content = await _contentStore.OpenReadAsync(metadata.Category, metadata.StorageFileName, cancellationToken);
         return (metadata, content);
     }
 
@@ -56,7 +54,7 @@ public class FileStorageService : IFileStorageService
         _db.StoredFiles.Remove(metadata);
         await _db.SaveChangesAsync(cancellationToken);
 
-        await _contentStore.DeleteAsync(metadata.Id, cancellationToken);
+        await _contentStore.DeleteAsync(metadata.Category, metadata.StorageFileName, cancellationToken);
     }
 
     private async Task<StoredFile> Find(Guid id, CancellationToken cancellationToken)

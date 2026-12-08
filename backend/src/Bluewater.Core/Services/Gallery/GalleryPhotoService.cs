@@ -60,7 +60,7 @@ public class GalleryPhotoService : IGalleryPhotoService
         }
 
         buffered.Position = 0;
-        var original = await _fileStorageService.StoreAsync(buffered, fileName, contentType, cancellationToken);
+        var original = await _fileStorageService.StoreAsync(FileCategory.PhotosFull, buffered, fileName, contentType, cancellationToken);
 
         var photo = new Photo
         {

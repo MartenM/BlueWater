@@ -83,7 +83,7 @@ public class UserProfileService : IUserProfileService
         var previousFileId = user.ProfilePictureFileId;
 
         buffered.Position = 0;
-        var storedFile = await _fileStorageService.StoreAsync(buffered, fileName, contentType, cancellationToken);
+        var storedFile = await _fileStorageService.StoreAsync(FileCategory.ProfilePictures, buffered, fileName, contentType, cancellationToken);
 
         user.ProfilePictureFileId = storedFile.Id;
         await _db.SaveChangesAsync(cancellationToken);

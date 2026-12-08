@@ -148,7 +148,7 @@ public class FeaturedService : IFeaturedService
         var oldFileId = pin.ThumbnailFileId;
 
         buffered.Position = 0;
-        var stored = await _fileStorage.StoreAsync(buffered, fileName, contentType, cancellationToken);
+        var stored = await _fileStorage.StoreAsync(FileCategory.PhotosThumbnails, buffered, fileName, contentType, cancellationToken);
 
         pin.ThumbnailFileId = stored.Id;
         await _db.SaveChangesAsync(cancellationToken);

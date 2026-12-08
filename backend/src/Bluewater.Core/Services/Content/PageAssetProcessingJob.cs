@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using Bluewater.Domain.Models.Content;
 using Bluewater.Infra.Context;
 using Bluewater.Infra.Services.Abstractions;
@@ -38,8 +39,8 @@ public class PageAssetProcessingJob
                 processed = _imageProcessing.Process(original, watermarkPng: null);
             }
 
-            var display = await _fileStorage.StoreAsync(new MemoryStream(processed.Display), $"{asset.Id}-display.jpg", "image/jpeg");
-            var thumbnail = await _fileStorage.StoreAsync(new MemoryStream(processed.Thumbnail), $"{asset.Id}-thumb.jpg", "image/jpeg");
+            var display = await _fileStorage.StoreAsync(FileCategory.PhotosDisplay, new MemoryStream(processed.Display), $"{asset.Id}-display.jpg", "image/jpeg");
+            var thumbnail = await _fileStorage.StoreAsync(FileCategory.PhotosThumbnails, new MemoryStream(processed.Thumbnail), $"{asset.Id}-thumb.jpg", "image/jpeg");
 
             asset.DisplayFileId = display.Id;
             asset.ThumbnailFileId = thumbnail.Id;

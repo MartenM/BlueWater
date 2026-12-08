@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using System.Text.Json;
 using Bluewater.Core.Dto.Content;
 using Bluewater.Core.Exceptions;
@@ -269,7 +270,7 @@ public class PageServiceTests : SqliteServiceTestBase
     public async Task GetMemberPictureAsync_OnlyForMembersShownOnTheViewablePage()
     {
         var (groupId, withPhoto, outsider) = await CreateGroupWithMembersAsync();
-        var file = await GetService<IFileStorageService>().StoreAsync(new MemoryStream([1, 2, 3]), "p.jpg", "image/jpeg");
+        var file = await GetService<IFileStorageService>().StoreAsync(FileCategory.PhotosFull, new MemoryStream([1, 2, 3]), "p.jpg", "image/jpeg");
         withPhoto.ProfilePictureFileId = file.Id;
         outsider.ProfilePictureFileId = file.Id;
         await Db.SaveChangesAsync();

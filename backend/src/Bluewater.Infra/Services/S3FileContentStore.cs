@@ -2,12 +2,17 @@ using System.Net;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
+using Bluewater.Domain.Models.Files;
 using Bluewater.Infra.Options;
 using Bluewater.Infra.Services.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace Bluewater.Infra.Services;
 
+/// <summary>
+/// Stores content as <c>{prefix}/{id}.{extension}</c> in a bucket. Prefix and bucket default to the category's
+/// folder name and <see cref="S3FileStorageOptions.Bucket"/>, and can be overridden per category.
+/// </summary>
 public class S3FileContentStore : IFileContentStore
 {
     private readonly IAmazonS3 _s3;
@@ -34,7 +39,7 @@ public class S3FileContentStore : IFileContentStore
         return new AmazonS3Client(new BasicAWSCredentials(options.AccessKey, options.SecretKey), config);
     }
 
-    public async Task<long> WriteAsync(Guid id, Stream content, string contentType, CancellationToken cancellationToken = default)
+    public async Task<long> WriteAsync(FileCategory category, string fileName, Stream content, string contentType, CancellationToken cancellationToken = default)
     {
         // The SDK needs a known length, so a stream that can't seek is buffered first.
         await using var buffer = content.CanSeek ? null : new MemoryStream();
@@ -47,10 +52,11 @@ public class S3FileContentStore : IFileContentStore
         var input = buffer ?? content;
         var size = input.Length - input.Position;
 
+        var (bucket, key) = Resolve(category, fileName);
         await _s3.PutObjectAsync(new PutObjectRequest
         {
-            BucketName = _options.Value.Bucket,
-            Key = id.ToString(),
+            BucketName = bucket,
+            Key = key,
             InputStream = input,
             ContentType = contentType,
             // Callers own the stream and may use it afterwards. PageAssetService reads its Length.
@@ -62,22 +68,35 @@ public class S3FileContentStore : IFileContentStore
         return size;
     }
 
-    public async Task<Stream> OpenReadAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Stream> OpenReadAsync(FileCategory category, string fileName, CancellationToken cancellationToken = default)
     {
+        var (bucket, key) = Resolve(category, fileName);
         try
         {
-            var response = await _s3.GetObjectAsync(_options.Value.Bucket, id.ToString(), cancellationToken);
+            var response = await _s3.GetObjectAsync(bucket, key, cancellationToken);
             return response.ResponseStream;
         }
         // A missing bucket is a deployment fault, so it must not look like a missing file.
         catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound && ex.ErrorCode != "NoSuchBucket")
         {
-            throw new FileNotFoundException($"File '{id}' was not found in S3.", id.ToString(), ex);
+            throw new FileNotFoundException($"File '{key}' was not found in S3 bucket '{bucket}'.", key, ex);
         }
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(FileCategory category, string fileName, CancellationToken cancellationToken = default)
     {
-        await _s3.DeleteObjectAsync(_options.Value.Bucket, id.ToString(), cancellationToken);
+        var (bucket, key) = Resolve(category, fileName);
+        await _s3.DeleteObjectAsync(bucket, key, cancellationToken);
+    }
+
+    private (string Bucket, string Key) Resolve(FileCategory category, string fileName)
+    {
+        var options = _options.Value;
+        var overrides = options.Categories.GetValueOrDefault(category);
+
+        var bucket = string.IsNullOrWhiteSpace(overrides?.Bucket) ? options.Bucket : overrides.Bucket;
+        var prefix = (overrides?.Prefix ?? category.ToFolderName()).Trim('/');
+
+        return (bucket, prefix.Length == 0 ? fileName : $"{prefix}/{fileName}");
     }
 }

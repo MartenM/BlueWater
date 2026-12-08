@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using Bluewater.Core.Dto.Content;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
@@ -127,7 +128,7 @@ public class PageAssetServiceTests : SqliteServiceTestBase
     private async Task<PageAsset> AddStoredAssetAsync(Guid nodeId, PageAssetKind kind)
     {
         var bytes = kind == PageAssetKind.Image ? TestImages.Png(10, 10, MagickColors.Red) : "%PDF"u8.ToArray();
-        var file = await GetService<IFileStorageService>().StoreAsync(new MemoryStream(bytes), "f", "application/octet-stream");
+        var file = await GetService<IFileStorageService>().StoreAsync(FileCategory.PhotosFull, new MemoryStream(bytes), "f", "application/octet-stream");
         return await AddAssetAsync(Db, nodeId, kind, file.Id);
     }
 

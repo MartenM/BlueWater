@@ -52,7 +52,7 @@ public class GallerySettingsService : IGallerySettingsService
         var oldFileId = settings.GalleryWatermarkFileId;
 
         buffered.Position = 0;
-        var storedFile = await _fileStorageService.StoreAsync(buffered, fileName, contentType, cancellationToken);
+        var storedFile = await _fileStorageService.StoreAsync(FileCategory.Branding, buffered, fileName, contentType, cancellationToken);
 
         settings.GalleryWatermarkFileId = storedFile.Id;
         await _db.SaveChangesAsync(cancellationToken);

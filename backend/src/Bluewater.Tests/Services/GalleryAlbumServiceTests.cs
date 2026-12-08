@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using Bluewater.Core.Dto.Gallery;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
@@ -286,11 +287,11 @@ public class GalleryAlbumServiceTests : SqliteServiceTestBase
     private async Task<Photo> AddPhotoAsync(Guid albumId, PhotoStatus status, DateTime? takenAt)
     {
         var fileStorage = GetService<Bluewater.Infra.Services.Abstractions.IFileStorageService>();
-        var original = await fileStorage.StoreAsync(new MemoryStream([1, 2, 3]), "photo.jpg", "image/jpeg");
+        var original = await fileStorage.StoreAsync(FileCategory.PhotosFull, new MemoryStream([1, 2, 3]), "photo.jpg", "image/jpeg");
         Guid? thumbnailId = null;
         if (status == PhotoStatus.Ready)
         {
-            thumbnailId = (await fileStorage.StoreAsync(new MemoryStream([4, 5, 6]), "thumb.jpg", "image/jpeg")).Id;
+            thumbnailId = (await fileStorage.StoreAsync(FileCategory.PhotosFull, new MemoryStream([4, 5, 6]), "thumb.jpg", "image/jpeg")).Id;
         }
 
         var photo = new Photo

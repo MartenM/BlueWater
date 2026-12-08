@@ -70,7 +70,7 @@ public class PageAssetService : IPageAssetService
             throw new BlueValidationException("Dit bestand is geen geldige afbeelding.");
 
         buffered.Position = 0;
-        var original = await _fileStorage.StoreAsync(buffered, safeName, type.ContentType, cancellationToken);
+        var original = await _fileStorage.StoreAsync(type.Kind == PageAssetKind.Document ? FileCategory.Documents : FileCategory.PhotosFull, buffered, safeName, type.ContentType, cancellationToken);
 
         var asset = new PageAsset
         {

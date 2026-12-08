@@ -55,7 +55,7 @@ public class NewsIconService : INewsIconService
         }
 
         buffered.Position = 0;
-        var storedFile = await _fileStorageService.StoreAsync(buffered, fileName, contentType, cancellationToken);
+        var storedFile = await _fileStorageService.StoreAsync(FileCategory.Icons, buffered, fileName, contentType, cancellationToken);
 
         var icon = new NewsIcon
         {

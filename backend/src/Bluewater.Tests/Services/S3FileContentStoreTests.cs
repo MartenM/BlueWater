@@ -1,5 +1,6 @@
 using Amazon.S3;
 using Amazon.S3.Model;
+using Bluewater.Domain.Models.Files;
 using Bluewater.Infra.Options;
 using Bluewater.Infra.Services;
 using Bluewater.Tests.TestSupport;
@@ -15,6 +16,7 @@ namespace Bluewater.Tests.Services;
 public class S3FileContentStoreTests : IAsyncLifetime
 {
     private const string ServerUrlVariable = "BLUEWATER_TEST_S3_URL";
+    private const FileCategory Category = FileCategory.Documents;
 
     private static bool ServerConfigured => Environment.GetEnvironmentVariable(ServerUrlVariable) is not null;
 
@@ -28,6 +30,7 @@ public class S3FileContentStoreTests : IAsyncLifetime
         ForcePathStyle = true
     };
 
+    private readonly List<string> _extraBuckets = [];
     private readonly IAmazonS3 _client;
     private readonly S3FileContentStore _sut;
 
@@ -49,13 +52,15 @@ public class S3FileContentStoreTests : IAsyncLifetime
     {
         if (ServerConfigured)
         {
-            var objects = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _options.Bucket });
-            foreach (var item in objects.S3Objects ?? [])
+            foreach (var bucket in _extraBuckets.Prepend(_options.Bucket))
             {
-                await _client.DeleteObjectAsync(_options.Bucket, item.Key);
-            }
+                foreach (var key in await ListKeysAsync(bucket))
+                {
+                    await _client.DeleteObjectAsync(bucket, key);
+                }
 
-            await _client.DeleteBucketAsync(_options.Bucket);
+                await _client.DeleteBucketAsync(bucket);
+            }
         }
 
         _client.Dispose();
@@ -64,24 +69,50 @@ public class S3FileContentStoreTests : IAsyncLifetime
     [S3ServerFact]
     public async Task WriteAndRead_RoundTripsContent_AndReturnsSize()
     {
-        var id = Guid.NewGuid();
+        var name = NewName();
         var bytes = "round trip"u8.ToArray();
 
-        var size = await _sut.WriteAsync(id, new MemoryStream(bytes), "text/plain");
+        var size = await _sut.WriteAsync(Category, name, new MemoryStream(bytes), "text/plain");
 
         size.ShouldBe(bytes.Length);
-        (await ReadAllAsync(id)).ShouldBe(bytes);
+        (await ReadAllAsync(name)).ShouldBe(bytes);
     }
 
     [S3ServerFact]
-    public async Task WriteAsync_StoresObjectUnderTheBareId()
+    public async Task WriteAsync_StoresObjectUnderCategoryFolder_ByDefault()
     {
-        var id = Guid.NewGuid();
+        var name = NewName();
 
-        await _sut.WriteAsync(id, new MemoryStream([1]), "image/png");
+        await _sut.WriteAsync(FileCategory.Icons, name, new MemoryStream([1]), "image/png");
 
-        var objects = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = _options.Bucket });
-        (objects.S3Objects ?? []).Select(o => o.Key).ShouldBe([id.ToString()]);
+        (await ListKeysAsync(_options.Bucket)).ShouldBe([$"icons/{name}"]);
+    }
+
+    [S3ServerFact]
+    public async Task WriteAsync_UsesCategoryBucketAndPrefixOverride()
+    {
+        var otherBucket = $"bluewater-test-{Guid.NewGuid():N}";
+        await _client.PutBucketAsync(otherBucket);
+        _extraBuckets.Add(otherBucket);
+        _options.Categories[FileCategory.PhotosThumbnails] = new S3CategoryOptions { Bucket = otherBucket, Prefix = "thumbs" };
+        var name = NewName();
+
+        await _sut.WriteAsync(FileCategory.PhotosThumbnails, name, new MemoryStream([1]), "image/jpeg");
+
+        (await ListKeysAsync(otherBucket)).ShouldBe([$"thumbs/{name}"]);
+        (await ListKeysAsync(_options.Bucket)).ShouldBeEmpty();
+        (await ReadAllAsync(name, FileCategory.PhotosThumbnails)).ShouldBe([(byte)1]);
+    }
+
+    [S3ServerFact]
+    public async Task WriteAsync_StoresAtBucketRoot_WhenPrefixOverrideIsEmpty()
+    {
+        _options.Categories[FileCategory.Documents] = new S3CategoryOptions { Prefix = "" };
+        var name = NewName();
+
+        await _sut.WriteAsync(FileCategory.Documents, name, new MemoryStream([1]), "application/pdf");
+
+        (await ListKeysAsync(_options.Bucket)).ShouldBe([name]);
     }
 
     [S3ServerFact]
@@ -89,7 +120,7 @@ public class S3FileContentStoreTests : IAsyncLifetime
     {
         var input = new MemoryStream("stay open"u8.ToArray());
 
-        await _sut.WriteAsync(Guid.NewGuid(), input, "text/plain");
+        await _sut.WriteAsync(Category, NewName(), input, "text/plain");
 
         input.Length.ShouldBe(9); // Throws ObjectDisposedException if the SDK closed it.
     }
@@ -97,42 +128,42 @@ public class S3FileContentStoreTests : IAsyncLifetime
     [S3ServerFact]
     public async Task WriteAsync_UploadsFromCurrentPosition()
     {
-        var id = Guid.NewGuid();
+        var name = NewName();
         var input = new MemoryStream("skip-keep"u8.ToArray()) { Position = 5 };
 
-        var size = await _sut.WriteAsync(id, input, "text/plain");
+        var size = await _sut.WriteAsync(Category, name, input, "text/plain");
 
         size.ShouldBe(4);
-        (await ReadAllAsync(id)).ShouldBe("keep"u8.ToArray());
+        (await ReadAllAsync(name)).ShouldBe("keep"u8.ToArray());
     }
 
     [S3ServerFact]
     public async Task WriteAsync_AcceptsNonSeekableStream()
     {
-        var id = Guid.NewGuid();
+        var name = NewName();
         var bytes = "not seekable"u8.ToArray();
 
-        var size = await _sut.WriteAsync(id, new NonSeekableStream(bytes), "text/plain");
+        var size = await _sut.WriteAsync(Category, name, new NonSeekableStream(bytes), "text/plain");
 
         size.ShouldBe(bytes.Length);
-        (await ReadAllAsync(id)).ShouldBe(bytes);
+        (await ReadAllAsync(name)).ShouldBe(bytes);
     }
 
     [S3ServerFact]
     public async Task WriteAsync_PreservesContentType()
     {
-        var id = Guid.NewGuid();
+        var name = NewName();
 
-        await _sut.WriteAsync(id, new MemoryStream([1, 2, 3]), "image/png");
+        await _sut.WriteAsync(Category, name, new MemoryStream([1, 2, 3]), "image/png");
 
-        var metadata = await _client.GetObjectMetadataAsync(_options.Bucket, id.ToString());
+        var metadata = await _client.GetObjectMetadataAsync(_options.Bucket, $"{Category.ToFolderName()}/{name}");
         metadata.Headers.ContentType.ShouldBe("image/png");
     }
 
     [S3ServerFact]
     public async Task OpenReadAsync_Throws_WhenKeyIsMissing()
     {
-        await Should.ThrowAsync<FileNotFoundException>(() => _sut.OpenReadAsync(Guid.NewGuid()));
+        await Should.ThrowAsync<FileNotFoundException>(() => _sut.OpenReadAsync(Category, NewName()));
     }
 
     [S3ServerFact]
@@ -140,14 +171,14 @@ public class S3FileContentStoreTests : IAsyncLifetime
     {
         var sut = new S3FileContentStore(_client, Options.Create(new S3FileStorageOptions { Bucket = $"missing-{Guid.NewGuid():N}" }));
 
-        await Should.ThrowAsync<AmazonS3Exception>(() => sut.OpenReadAsync(Guid.NewGuid()));
+        await Should.ThrowAsync<AmazonS3Exception>(() => sut.OpenReadAsync(Category, NewName()));
     }
 
     [S3ServerFact]
     public async Task OpenReadAsync_ReleasesConnection_WhenStreamIsDisposedPartWayThrough()
     {
-        var id = Guid.NewGuid();
-        await _sut.WriteAsync(id, new MemoryStream(new byte[5 * 1024 * 1024]), "application/octet-stream");
+        var name = NewName();
+        await _sut.WriteAsync(Category, name, new MemoryStream(new byte[5 * 1024 * 1024]), "application/octet-stream");
 
         // With a single connection, a stream that didn't release it would block the next read.
         using var client = new AmazonS3Client(_options.AccessKey, _options.SecretKey, new AmazonS3Config
@@ -161,7 +192,7 @@ public class S3FileContentStoreTests : IAsyncLifetime
 
         for (var i = 0; i < 3; i++)
         {
-            await using var content = await sut.OpenReadAsync(id).WaitAsync(TimeSpan.FromSeconds(10));
+            await using var content = await sut.OpenReadAsync(Category, name).WaitAsync(TimeSpan.FromSeconds(10));
             (await content.ReadAsync(new byte[1024])).ShouldBeGreaterThan(0);
         }
     }
@@ -169,23 +200,31 @@ public class S3FileContentStoreTests : IAsyncLifetime
     [S3ServerFact]
     public async Task DeleteAsync_RemovesObject()
     {
-        var id = Guid.NewGuid();
-        await _sut.WriteAsync(id, new MemoryStream([1]), "text/plain");
+        var name = NewName();
+        await _sut.WriteAsync(Category, name, new MemoryStream([1]), "text/plain");
 
-        await _sut.DeleteAsync(id);
+        await _sut.DeleteAsync(Category, name);
 
-        await Should.ThrowAsync<FileNotFoundException>(() => _sut.OpenReadAsync(id));
+        await Should.ThrowAsync<FileNotFoundException>(() => _sut.OpenReadAsync(Category, name));
     }
 
     [S3ServerFact]
     public async Task DeleteAsync_DoesNothing_WhenKeyIsMissing()
     {
-        await Should.NotThrowAsync(() => _sut.DeleteAsync(Guid.NewGuid()));
+        await Should.NotThrowAsync(() => _sut.DeleteAsync(Category, NewName()));
     }
 
-    private async Task<byte[]> ReadAllAsync(Guid id)
+    private static string NewName() => $"{Guid.NewGuid()}.bin";
+
+    private async Task<List<string>> ListKeysAsync(string bucket)
     {
-        await using var content = await _sut.OpenReadAsync(id);
+        var objects = await _client.ListObjectsV2Async(new ListObjectsV2Request { BucketName = bucket });
+        return (objects.S3Objects ?? []).Select(o => o.Key).ToList();
+    }
+
+    private async Task<byte[]> ReadAllAsync(string name, FileCategory category = Category)
+    {
+        await using var content = await _sut.OpenReadAsync(category, name);
         using var buffer = new MemoryStream();
         await content.CopyToAsync(buffer);
         return buffer.ToArray();

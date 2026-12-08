@@ -224,6 +224,7 @@ namespace Bluewater.Infra.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Category = table.Column<string>(type: "text", nullable: false),
                     OriginalFileName = table.Column<string>(type: "text", nullable: false),
                     Extension = table.Column<string>(type: "text", nullable: false),
                     ContentType = table.Column<string>(type: "text", nullable: false),
@@ -565,6 +566,35 @@ namespace Bluewater.Infra.Migrations
                     table.ForeignKey(
                         name: "FK_AspNetUsers_StoredFiles_ProfilePictureFileId",
                         column: x => x.ProfilePictureFileId,
+                        principalTable: "StoredFiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FeaturedItems",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ContentType = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    ContentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ThumbnailFileId = table.Column<Guid>(type: "uuid", nullable: true),
+                    StartsAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    SortOrder = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedByUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    DeletedByUserId = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FeaturedItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FeaturedItems_StoredFiles_ThumbnailFileId",
+                        column: x => x.ThumbnailFileId,
                         principalTable: "StoredFiles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
@@ -1720,6 +1750,16 @@ namespace Bluewater.Infra.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_FeaturedItems_ContentType_ContentId",
+                table: "FeaturedItems",
+                columns: new[] { "ContentType", "ContentId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FeaturedItems_ThumbnailFileId",
+                table: "FeaturedItems",
+                column: "ThumbnailFileId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MailingRecipientLinks_MailingRecipientId",
                 table: "MailingRecipientLinks",
                 column: "MailingRecipientId");
@@ -2062,6 +2102,9 @@ namespace Bluewater.Infra.Migrations
 
             migrationBuilder.DropTable(
                 name: "ContentNodeViewClusters");
+
+            migrationBuilder.DropTable(
+                name: "FeaturedItems");
 
             migrationBuilder.DropTable(
                 name: "MailingRecipientLinks");

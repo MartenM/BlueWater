@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using Bluewater.Core.Services.Gallery;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Infra.Services.Abstractions;
@@ -82,7 +83,7 @@ public class PhotoProcessingJobTests : SqliteServiceTestBase
     public async Task ExecuteAsync_AppliesConfiguredWatermark()
     {
         await CreateCurrentSeasonAsync();
-        var watermark = await _fileStorage.StoreAsync(new MemoryStream(TestImages.Png(100, 50, MagickColors.Blue)), "watermark.png", "image/png");
+        var watermark = await _fileStorage.StoreAsync(FileCategory.PhotosFull, new MemoryStream(TestImages.Png(100, 50, MagickColors.Blue)), "watermark.png", "image/png");
         var settings = await Db.AppSettings.SingleAsync();
         settings.GalleryWatermarkFileId = watermark.Id;
         await Db.SaveChangesAsync();
@@ -120,7 +121,7 @@ public class PhotoProcessingJobTests : SqliteServiceTestBase
         Db.PhotoAlbums.Add(album);
         await Db.SaveChangesAsync();
 
-        var file = await _fileStorage.StoreAsync(new MemoryStream(original), "photo.jpg", "image/jpeg");
+        var file = await _fileStorage.StoreAsync(FileCategory.PhotosFull, new MemoryStream(original), "photo.jpg", "image/jpeg");
         var photo = new Photo { Id = Guid.NewGuid(), AlbumId = album.Id, OriginalFileId = file.Id };
         Db.Photos.Add(photo);
         await Db.SaveChangesAsync();

@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Infra.Context;
 using Bluewater.Infra.Services.Abstractions;
@@ -42,8 +43,8 @@ public class PhotoProcessingJob
         {
             var processed = await ProcessAsync(photo);
 
-            var display = await _fileStorageService.StoreAsync(new MemoryStream(processed.Display), $"{photo.Id}-display.jpg", "image/jpeg");
-            var thumbnail = await _fileStorageService.StoreAsync(new MemoryStream(processed.Thumbnail), $"{photo.Id}-thumb.jpg", "image/jpeg");
+            var display = await _fileStorageService.StoreAsync(FileCategory.PhotosDisplay, new MemoryStream(processed.Display), $"{photo.Id}-display.jpg", "image/jpeg");
+            var thumbnail = await _fileStorageService.StoreAsync(FileCategory.PhotosThumbnails, new MemoryStream(processed.Thumbnail), $"{photo.Id}-thumb.jpg", "image/jpeg");
 
             var oldFileIds = new[] { photo.DisplayFileId, photo.ThumbnailFileId };
 

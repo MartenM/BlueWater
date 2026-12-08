@@ -251,6 +251,7 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
         builder.Entity<StoredFile>(e =>
         {
             e.HasKey(x => x.Id);
+            e.Property(x => x.Category).HasConversion<string>();
         });
 
         builder.Entity<NewsPost>(e =>

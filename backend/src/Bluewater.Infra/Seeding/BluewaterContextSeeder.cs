@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using System.Security.Cryptography;
 using Bogus;
 using Bluewater.Domain.Models;
@@ -239,7 +240,7 @@ public class BluewaterContextSeeder
         var saved = await _userManager.FindByNameAsync("admin") ?? throw new Exception("Admin user not found");
 
         using var stream = new MemoryStream(LoadSeedImage("example-user-profile.png"));
-        var stored = await _fileStorageService.StoreAsync(stream, "example-user-profile.png", "image/png");
+        var stored = await _fileStorageService.StoreAsync(FileCategory.ProfilePictures, stream, "example-user-profile.png", "image/png");
         saved.ProfilePictureFileId = stored.Id;
 
         return saved;
@@ -1071,7 +1072,7 @@ public class BluewaterContextSeeder
     {
         const string fileName = "watermark.png";
         var bytes = LoadSeedImage(fileName);
-        var stored = await _fileStorageService.StoreAsync(new MemoryStream(bytes), fileName, "image/png");
+        var stored = await _fileStorageService.StoreAsync(FileCategory.Branding, new MemoryStream(bytes), fileName, "image/png");
         _context.AppSettings.Local.Single().GalleryWatermarkFileId = stored.Id;
         return bytes;
     }
@@ -1100,9 +1101,9 @@ public class BluewaterContextSeeder
             var processed = _imageProcessingService.Process(new MemoryStream(bytes), new MemoryStream(watermark));
 
             var photoId = Guid.NewGuid();
-            var original = await _fileStorageService.StoreAsync(new MemoryStream(bytes), fileName, "image/png");
-            var display = await _fileStorageService.StoreAsync(new MemoryStream(processed.Display), $"{photoId}-display.jpg", "image/jpeg");
-            var thumbnail = await _fileStorageService.StoreAsync(new MemoryStream(processed.Thumbnail), $"{photoId}-thumb.jpg", "image/jpeg");
+            var original = await _fileStorageService.StoreAsync(FileCategory.PhotosFull, new MemoryStream(bytes), fileName, "image/png");
+            var display = await _fileStorageService.StoreAsync(FileCategory.PhotosDisplay, new MemoryStream(processed.Display), $"{photoId}-display.jpg", "image/jpeg");
+            var thumbnail = await _fileStorageService.StoreAsync(FileCategory.PhotosThumbnails, new MemoryStream(processed.Thumbnail), $"{photoId}-thumb.jpg", "image/jpeg");
 
             photos.Add(_context.Photos.Add(new Photo
             {
@@ -1206,7 +1207,7 @@ public class BluewaterContextSeeder
     private async Task<NewsIcon> CreateNewsIconAsync(string name, string fileName)
     {
         using var content = new MemoryStream(LoadSeedImage(fileName));
-        var storedFile = await _fileStorageService.StoreAsync(content, fileName, "image/png");
+        var storedFile = await _fileStorageService.StoreAsync(FileCategory.Icons, content, fileName, "image/png");
         var icon = new NewsIcon { Id = Guid.NewGuid(), Name = name, FileId = storedFile.Id };
         _context.NewsIcons.Add(icon);
         return icon;

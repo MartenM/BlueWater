@@ -1,3 +1,4 @@
+using Bluewater.Domain.Models.Files;
 using System.Text.Json.Nodes;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Content;
@@ -105,7 +106,7 @@ public class PageContentValidatorTests : SqliteServiceTestBase
     }
 
     private async Task<Guid> StoreFileAsync() =>
-        (await GetService<IFileStorageService>().StoreAsync(new MemoryStream([1]), "f", "application/octet-stream")).Id;
+        (await GetService<IFileStorageService>().StoreAsync(FileCategory.PhotosFull, new MemoryStream([1]), "f", "application/octet-stream")).Id;
 
     [Theory]
     [InlineData("https://example.org", true)]
