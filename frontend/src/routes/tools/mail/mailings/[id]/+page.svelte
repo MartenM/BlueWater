@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		ConfirmDialog,
 		Button,
 		Spinner,
@@ -195,33 +196,39 @@
 {:else if error || !mailing}
 	<p class="text-sm text-gray-600">Mailing kon niet worden geladen.</p>
 {:else}
-	<div class="flex items-start justify-between">
-		<h1 class="text-2xl font-bold text-gray-900">{mailing.subject}</h1>
-		<div class="flex gap-2">
-			{#if isDraft}
+	<PageHeader title={mailing.subject}>
+		{#snippet actions()}
+			<div class="flex gap-2">
+				{#if isDraft}
+					<Button
+						variant="secondary"
+						size="sm"
+						onclick={() => deleteDialog?.showModal()}
+						loading={deleting}
+					>
+						Verwijderen
+					</Button>
+				{/if}
 				<Button
 					variant="secondary"
 					size="sm"
-					onclick={() => deleteDialog?.showModal()}
-					loading={deleting}
+					onclick={handleSendProof}
+					loading={sendingProof}
+					disabled={!mailing?.senderKey}
 				>
-					Verwijderen
+					Proefverzending ({mailing?.proofSendCount})
 				</Button>
-			{/if}
-			<Button
-				variant="secondary"
-				size="sm"
-				onclick={handleSendProof}
-				loading={sendingProof}
-				disabled={!mailing.senderKey}
-			>
-				Proefverzending ({mailing.proofSendCount})
-			</Button>
-			<Button variant="primary" size="sm" onclick={() => sendDialog?.showModal()} loading={sending}>
-				Verzenden
-			</Button>
-		</div>
-	</div>
+				<Button
+					variant="primary"
+					size="sm"
+					onclick={() => sendDialog?.showModal()}
+					loading={sending}
+				>
+					Verzenden
+				</Button>
+			</div>
+		{/snippet}
+	</PageHeader>
 
 	<ConfirmDialog
 		bind:dialog={sendDialog}
@@ -240,7 +247,7 @@
 		onConfirm={handleDelete}
 	/>
 
-	<div class="mt-6">
+	<div>
 		<h2 class="text-sm font-semibold text-gray-700">Doelgroepen</h2>
 		<div class="mt-2">
 			<MailingTargetPicker

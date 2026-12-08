@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { AsyncContent, resource, breadcrumbs, OutingForm } from '#lib';
+	import { PageHeader, AsyncContent, resource, breadcrumbs, OutingForm } from '#lib';
 	import type { UpsertOutingRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
@@ -39,9 +39,8 @@
 
 <AsyncContent resource={outingResource} errorMessage="Outing kon niet worden geladen.">
 	{#snippet children(outing)}
-		<h1 class="text-2xl font-bold text-gray-900">Outing bewerken</h1>
-
-		<div class="mt-6">
+		<PageHeader title="Outing bewerken" />
+		<div>
 			<OutingForm {outing} submitLabel="Opslaan" onSubmit={handleSubmit} />
 		</div>
 	{/snippet}

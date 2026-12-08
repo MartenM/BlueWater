@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
 	import {
+		PageHeader,
 		HasPermission,
 		BlueAlert,
 		ConfirmDialog,
@@ -100,19 +101,15 @@
 
 <AsyncContent resource={exam} errorMessage="Examentype kon niet worden geladen.">
 	{#snippet children({ examType, assigned })}
-		<div class="flex items-start justify-between gap-4">
-			<div>
-				<h1 class="text-2xl font-bold text-gray-900">{examType.name}</h1>
-				{#if examType.description}
-					<p class="mt-1 text-sm text-gray-600">{examType.description}</p>
-				{/if}
-			</div>
-			<HasPermission permission={BluePermission.ExamsAssign}>
-				<Button onclick={openAssignDialog}>Lid toevoegen</Button>
-			</HasPermission>
-		</div>
+		<PageHeader title={examType.name} subtitle={examType.description}>
+			{#snippet actions()}
+				<HasPermission permission={BluePermission.ExamsAssign}>
+					<Button onclick={openAssignDialog}>Lid toevoegen</Button>
+				</HasPermission>
+			{/snippet}
+		</PageHeader>
 
-		<section class="mt-8">
+		<section>
 			<h2 class="text-lg font-semibold text-gray-900">Behaald door</h2>
 
 			{#if assigned.length === 0}

@@ -30,6 +30,7 @@ Omit `title` when the page renders its own header (e.g. a hero or a not-found st
 	let {
 		width = 'default',
 		title,
+		subtitle,
 		back,
 		actions,
 		children
@@ -37,6 +38,8 @@ Omit `title` when the page renders its own header (e.g. a hero or a not-found st
 		width?: Width;
 		/** Renders a `<PageHeader>` above the content when set. */
 		title?: string;
+		/** See `<PageHeader>`; only used together with `title`. */
+		subtitle?: string;
 		/** See `<PageHeader>`; only used together with `title`. */
 		back?: { href: string; label: string };
 		/** See `<PageHeader>`; only used together with `title`. */
@@ -54,9 +57,7 @@ Omit `title` when the page renders its own header (e.g. a hero or a not-found st
 
 <div class="mx-auto px-4 py-12 sm:px-6 lg:px-8 {widthStyles[width]}">
 	{#if title}
-		<div class="mb-6">
-			<PageHeader {title} {back} {actions} />
-		</div>
+		<PageHeader {title} {subtitle} {back} {actions} />
 	{/if}
 	{@render children()}
 </div>

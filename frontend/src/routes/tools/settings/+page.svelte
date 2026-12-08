@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AsyncContent, BlueAlert, breadcrumbs, resource, session } from '#lib';
+	import { PageHeader, AsyncContent, BlueAlert, breadcrumbs, resource, session } from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import { BluePermission, UpdateSiteSettingsRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -32,8 +32,7 @@
 </script>
 
 <div class="max-w-2xl">
-	<h1 class="text-2xl font-bold text-gray-900">Instellingen</h1>
-	<p class="mt-2 text-sm text-gray-600">Technische instellingen van de site.</p>
+	<PageHeader title="Instellingen" subtitle="Technische instellingen van de site." />
 
 	{#if !canModify}
 		<div class="mt-4">

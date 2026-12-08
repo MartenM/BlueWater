@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		ConfirmDialog,
 		Button,
 		MailTemplateForm,
@@ -52,16 +53,19 @@
 
 <AsyncContent resource={templateResource} errorMessage="Sjabloon kon niet worden geladen.">
 	{#snippet children({ template, layouts, senders })}
-		<div class="flex items-start justify-between">
-			<h1 class="text-2xl font-bold text-gray-900">{template.name}</h1>
-			{#if template.kind === MailTemplateKind.Mailing}
-				<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-					Verwijderen
-				</Button>
-			{:else}
-				<p class="text-xs text-gray-400">Transactionele sjablonen kunnen niet worden verwijderd.</p>
-			{/if}
-		</div>
+		<PageHeader title={template.name}>
+			{#snippet actions()}
+				{#if template.kind === MailTemplateKind.Mailing}
+					<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+						Verwijderen
+					</Button>
+				{:else}
+					<p class="text-xs text-gray-400">
+						Transactionele sjablonen kunnen niet worden verwijderd.
+					</p>
+				{/if}
+			{/snippet}
+		</PageHeader>
 
 		<ConfirmDialog
 			bind:dialog={deleteDialog}

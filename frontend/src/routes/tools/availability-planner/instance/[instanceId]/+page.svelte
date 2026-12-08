@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
+		PageHeader,
 		AvailabilityTimeline,
 		OutingPlannerTeamList,
 		OutingTimelineOverlay,
@@ -138,32 +139,31 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<div>
-		<h1 class="text-2xl font-bold text-gray-900">Beschikbaarheid</h1>
-		{#if instance}
-			<p class="text-sm text-gray-500">{instance.userGroupName} · {instance.seasonName}</p>
-		{/if}
-	</div>
-	<div class="flex items-center gap-2">
-		<button
-			type="button"
-			onclick={prevWeek}
-			class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-		>
-			← Vorige week
-		</button>
-		<button
-			type="button"
-			onclick={nextWeek}
-			class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-		>
-			Volgende week →
-		</button>
-	</div>
-</div>
+<PageHeader
+	title="Beschikbaarheid"
+	subtitle={instance ? `${instance.userGroupName} · ${instance.seasonName}` : undefined}
+>
+	{#snippet actions()}
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				onclick={prevWeek}
+				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+			>
+				← Vorige week
+			</button>
+			<button
+				type="button"
+				onclick={nextWeek}
+				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+			>
+				Volgende week →
+			</button>
+		</div>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-6 lg:flex lg:items-start">
+<div class="lg:flex lg:items-start">
 	<div class="lg:w-3/4">
 		{#if loading}
 			<Spinner />

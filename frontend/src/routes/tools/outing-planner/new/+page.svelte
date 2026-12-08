@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { breadcrumbs } from '#lib';
+	import { PageHeader, breadcrumbs } from '#lib';
 	import { OutingForm } from '#lib';
 	import type { UpsertOutingRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -21,8 +21,6 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuwe outing</h1>
+<PageHeader title="Nieuwe outing" />
 
-<div class="mt-6">
-	<OutingForm submitLabel="Aanmaken" onSubmit={handleSubmit} />
-</div>
+<OutingForm submitLabel="Aanmaken" onSubmit={handleSubmit} />

@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import { Trash2 } from '@lucide/svelte';
 	import {
+		PageHeader,
 		AlbumForm,
 		BlueAlert,
 		Button,
@@ -109,43 +110,35 @@
 
 <AsyncContent resource={albumResource} errorMessage="Album kon niet worden geladen.">
 	{#snippet children(album)}
-		<div class="flex flex-wrap items-center justify-between gap-4">
-			<div class="flex items-center gap-2">
-				<h1 class="text-2xl font-bold text-gray-900">{album.title}</h1>
-				{#if !album.isPublished}
-					<span
-						class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
-					>
-						Concept
-					</span>
-				{/if}
-			</div>
-			<div class="flex flex-wrap gap-2">
-				{#if album.isPublished}
+		<PageHeader title={album.title} subtitle={album.isPublished ? undefined : 'Concept'}>
+			{#snippet actions()}
+				<div class="flex flex-wrap gap-2">
+					{#if album.isPublished}
+						<Button
+							variant="secondary"
+							loading={busy}
+							onclick={() => runAction(() => apiClient.unpublish(id))}
+						>
+							Depubliceren
+						</Button>
+					{:else}
+						<Button loading={busy} onclick={() => runAction(() => apiClient.publish(id))}>
+							Publiceren
+						</Button>
+					{/if}
 					<Button
 						variant="secondary"
 						loading={busy}
-						onclick={() => runAction(() => apiClient.unpublish(id))}
+						onclick={() => runAction(() => apiClient.reprocess(id))}
 					>
-						Depubliceren
+						Opnieuw verwerken
 					</Button>
-				{:else}
-					<Button loading={busy} onclick={() => runAction(() => apiClient.publish(id))}>
-						Publiceren
+					<Button variant="danger" onclick={() => deleteAlbumDialog?.showModal()}>
+						Album verwijderen
 					</Button>
-				{/if}
-				<Button
-					variant="secondary"
-					loading={busy}
-					onclick={() => runAction(() => apiClient.reprocess(id))}
-				>
-					Opnieuw verwerken
-				</Button>
-				<Button variant="danger" onclick={() => deleteAlbumDialog?.showModal()}>
-					Album verwijderen
-				</Button>
-			</div>
-		</div>
+				</div>
+			{/snippet}
+		</PageHeader>
 
 		{#if album.isPublished}
 			<p class="mt-1 text-sm text-gray-500">

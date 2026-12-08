@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { AsyncContent, BlueAlert, Button, ConfirmDialog, breadcrumbs, resource } from '#lib';
+	import {
+		PageHeader,
+		AsyncContent,
+		BlueAlert,
+		Button,
+		ConfirmDialog,
+		breadcrumbs,
+		resource
+	} from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import type { UpsertFeaturedPinRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -71,22 +79,21 @@
 <AsyncContent resource={pin} errorMessage="Item kon niet worden geladen.">
 	{#snippet children(current)}
 		<div class="max-w-2xl">
-			<div class="flex items-start justify-between gap-4">
-				<div>
-					<h1 class="text-2xl font-bold text-gray-900">
-						{current.contentTitle ?? 'Uitgelicht item'}
-					</h1>
-					<p class="mt-1 text-sm text-gray-500">{featuredStatusLabels[current.status]}</p>
-				</div>
-				<Button
-					variant="danger"
-					size="sm"
-					loading={deleteForm.submitting}
-					onclick={() => deleteDialog?.showModal()}
-				>
-					Verwijderen
-				</Button>
-			</div>
+			<PageHeader
+				title={current.contentTitle ?? 'Uitgelicht item'}
+				subtitle={featuredStatusLabels[current.status]}
+			>
+				{#snippet actions()}
+					<Button
+						variant="danger"
+						size="sm"
+						loading={deleteForm.submitting}
+						onclick={() => deleteDialog?.showModal()}
+					>
+						Verwijderen
+					</Button>
+				{/snippet}
+			</PageHeader>
 			{#if deleteForm.formError}
 				<div class="mt-2">
 					<BlueAlert level={AlertLevel.Danger}>{deleteForm.formError}</BlueAlert>

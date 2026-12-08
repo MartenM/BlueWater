@@ -656,7 +656,7 @@
 	{#if preview}
 		<div class="rounded-md border border-dashed border-gray-300 p-6">
 			<p class="mb-4 text-xs font-medium tracking-wide text-gray-500 uppercase">Voorbeeld</p>
-			<h1 class="mb-6 text-3xl font-bold text-gray-900">{preview.title}</h1>
+			<h1 class="mb-6 text-2xl font-bold text-gray-900">{preview.title}</h1>
 			<ContentRenderer
 				content={preview.content}
 				componentData={preview.componentData}

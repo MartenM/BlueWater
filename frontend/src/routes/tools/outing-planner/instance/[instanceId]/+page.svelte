@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Pagination, OutingPlannerTeamList, breadcrumbs } from '#lib';
+	import {
+		PageHeader,
+		Button,
+		DataTable,
+		Pagination,
+		OutingPlannerTeamList,
+		breadcrumbs
+	} from '#lib';
 	import {
 		OutingParticipantRole,
 		OutingView,
@@ -99,17 +106,16 @@
 	</span>
 {/snippet}
 
-<div class="flex items-center justify-between">
-	<div>
-		<h1 class="text-2xl font-bold text-gray-900">Outings</h1>
-		{#if instance}
-			<p class="text-sm text-gray-500">{instance.userGroupName} · {instance.seasonName}</p>
-		{/if}
-	</div>
-	<Button href={resolve('/tools/outing-planner/new')} size="sm">Nieuwe outing</Button>
-</div>
+<PageHeader
+	title="Outings"
+	subtitle={instance ? `${instance.userGroupName} · ${instance.seasonName}` : undefined}
+>
+	{#snippet actions()}
+		<Button href={resolve('/tools/outing-planner/new')} size="sm">Nieuwe outing</Button>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-6 lg:flex lg:items-start">
+<div class="lg:flex lg:items-start">
 	<div class="lg:w-3/4">
 		<div class="flex gap-4 border-b border-gray-200">
 			{#each tabs as tab (tab.view)}

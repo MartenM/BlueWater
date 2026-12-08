@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import {
+		PageHeader,
 		ConfirmDialog,
 		Button,
 		breadcrumbs,
@@ -135,28 +136,27 @@
 
 <AsyncContent resource={outingResource} errorMessage="Outing kon niet worden geladen.">
 	{#snippet children({ outing, changelog })}
-		<div class="flex items-start justify-between">
-			<div>
-				<h1 class="text-2xl font-bold text-gray-900">
-					{outing.outingDate.toLocaleString('nl-NL', { dateStyle: 'full', timeStyle: 'short' })}
-				</h1>
-				<p class="text-sm text-gray-500">{outing.userGroupInstanceName}</p>
-			</div>
-			{#if !outing.confirmed}
-				<div class="flex gap-3">
-					<Button
-						href={resolve('/tools/outing-planner/[id]/edit', { id: params.id })}
-						variant="secondary"
-						size="sm"
-					>
-						Bewerken
-					</Button>
-					<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-						Verwijderen
-					</Button>
-				</div>
-			{/if}
-		</div>
+		<PageHeader
+			title={outing.outingDate.toLocaleString('nl-NL', { dateStyle: 'full', timeStyle: 'short' })}
+			subtitle={outing.userGroupInstanceName}
+		>
+			{#snippet actions()}
+				{#if !outing.confirmed}
+					<div class="flex gap-3">
+						<Button
+							href={resolve('/tools/outing-planner/[id]/edit', { id: params.id })}
+							variant="secondary"
+							size="sm"
+						>
+							Bewerken
+						</Button>
+						<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+							Verwijderen
+						</Button>
+					</div>
+				{/if}
+			{/snippet}
+		</PageHeader>
 
 		{#if outing.confirmed}
 			<span

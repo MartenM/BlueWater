@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
-	import { Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '#lib';
 	import { MoveContentNodeRequest } from '#lib/api/apiClient.ts';
 	import type { ContentNodeAdminDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -95,18 +95,19 @@
 	});
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
-	<h1 class="text-2xl font-bold text-gray-900">Pagina's &amp; menu</h1>
-	<div class="flex gap-2">
-		<Button variant="secondary" size="sm" href={resolve('/tools/pages/archive')}>Archief</Button>
-		<Button variant="primary" size="sm" onclick={() => (settingsTarget = { parentId: null })}>
-			Nieuw hoofdmenu-item
-		</Button>
-	</div>
-</div>
-<p class="mt-1 text-sm text-gray-500">
-	De structuur hieronder bepaalt het menu. Bezoekers zien alleen items waar ze toegang toe hebben.
-</p>
+<PageHeader
+	title="Pagina's &amp; menu"
+	subtitle="De structuur hieronder bepaalt het menu. Bezoekers zien alleen items waar ze toegang toe hebben."
+>
+	{#snippet actions()}
+		<div class="flex gap-2">
+			<Button variant="secondary" size="sm" href={resolve('/tools/pages/archive')}>Archief</Button>
+			<Button variant="primary" size="sm" onclick={() => (settingsTarget = { parentId: null })}>
+				Nieuw hoofdmenu-item
+			</Button>
+		</div>
+	{/snippet}
+</PageHeader>
 
 {#if actionError}
 	<p class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>

@@ -1,25 +1,26 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { HasPermission, AsyncContent, resource } from '#lib';
+	import { PageHeader, HasPermission, AsyncContent, resource } from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 
 	const examTypes = resource(() => apiClient.typesAll());
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Examentypes</h1>
-	<HasPermission permission={BluePermission.ExamsModify}>
-		<a
-			href={resolve('/tools/exams/new')}
-			class="text-sm font-medium text-primary-hover hover:underline"
-		>
-			Nieuw examentype
-		</a>
-	</HasPermission>
-</div>
+<PageHeader title="Examentypes">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.ExamsModify}>
+			<a
+				href={resolve('/tools/exams/new')}
+				class="text-sm font-medium text-primary-hover hover:underline"
+			>
+				Nieuw examentype
+			</a>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-4">
+<div>
 	<AsyncContent resource={examTypes} errorMessage="Examentypes konden niet worden geladen.">
 		{#snippet children(items)}
 			<div class="mt-2 divide-y divide-gray-200 border-t border-gray-200">

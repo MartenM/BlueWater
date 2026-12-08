@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, Button, ConfirmDialog, breadcrumbs } from '#lib';
+	import { PageHeader, DataTable, Button, ConfirmDialog, breadcrumbs } from '#lib';
 	import { MailingStatus } from '#lib/api/apiClient.ts';
 	import type { MailingDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -60,12 +60,13 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Mailings</h1>
-	<Button variant="primary" size="sm" href={resolve('/tools/mail/mailings/new')}>
-		Nieuwe mailing
-	</Button>
-</div>
+<PageHeader title="Mailings">
+	{#snippet actions()}
+		<Button variant="primary" size="sm" href={resolve('/tools/mail/mailings/new')}>
+			Nieuwe mailing
+		</Button>
+	{/snippet}
+</PageHeader>
 
 {#snippet subjectCell(item: MailingDto)}
 	<span class="font-medium text-gray-900">{item.subject}</span>

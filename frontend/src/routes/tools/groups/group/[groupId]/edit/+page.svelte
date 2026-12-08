@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { GroupForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, GroupForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import type { UpsertUserGroupRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
@@ -21,8 +21,8 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Groep bewerken</h1>
-<div class="mt-6 max-w-md">
+<PageHeader title="Groep bewerken" />
+<div class="max-w-md">
 	<AsyncContent resource={group} errorMessage="Groep kon niet worden geladen.">
 		{#snippet children(group)}
 			<GroupForm

@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { HasPermission, MaterialReservationTimeline, Spinner, breadcrumbs } from '#lib';
+	import {
+		PageHeader,
+		HasPermission,
+		MaterialReservationTimeline,
+		Spinner,
+		breadcrumbs
+	} from '#lib';
 	import {
 		BluePermission,
 		CreateMaterialReservationRequest,
@@ -146,33 +152,34 @@
 </script>
 
 <HasPermission permission={BluePermission.MaterialPlannerUse}>
-	<div class="flex items-center justify-between">
-		<h1 class="text-2xl font-bold text-gray-900">Materiaalplanner</h1>
-		<div class="flex items-center gap-2">
-			<button
-				type="button"
-				onclick={prevDay}
-				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-			>
-				← Vorige dag
-			</button>
-			<input
-				type="date"
-				value={dateKey(selectedDate)}
-				onchange={onDateInputChange}
-				class="rounded-md border-gray-300 text-sm"
-			/>
-			<button
-				type="button"
-				onclick={nextDay}
-				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-			>
-				Volgende dag →
-			</button>
-		</div>
-	</div>
+	<PageHeader title="Materiaalplanner">
+		{#snippet actions()}
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					onclick={prevDay}
+					class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+				>
+					← Vorige dag
+				</button>
+				<input
+					type="date"
+					value={dateKey(selectedDate)}
+					onchange={onDateInputChange}
+					class="rounded-md border-gray-300 text-sm"
+				/>
+				<button
+					type="button"
+					onclick={nextDay}
+					class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+				>
+					Volgende dag →
+				</button>
+			</div>
+		{/snippet}
+	</PageHeader>
 
-	<div class="mt-6">
+	<div>
 		{#if loading}
 			<Spinner />
 		{:else if error}

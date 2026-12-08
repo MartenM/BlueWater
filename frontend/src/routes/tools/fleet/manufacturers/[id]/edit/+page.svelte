@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { ManufacturerForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, ManufacturerForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import type { UpsertManufacturerRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
@@ -25,11 +25,10 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Fabrikant bewerken</h1>
-<div class="mt-6">
-	<AsyncContent resource={manufacturer} errorMessage="Fabrikant kon niet worden geladen.">
-		{#snippet children(manufacturer)}
-			<ManufacturerForm {manufacturer} submitLabel="Opslaan" onSubmit={handleUpdate} />
-		{/snippet}
-	</AsyncContent>
-</div>
+<PageHeader title="Fabrikant bewerken" />
+
+<AsyncContent resource={manufacturer} errorMessage="Fabrikant kon niet worden geladen.">
+	{#snippet children(manufacturer)}
+		<ManufacturerForm {manufacturer} submitLabel="Opslaan" onSubmit={handleUpdate} />
+	{/snippet}
+</AsyncContent>

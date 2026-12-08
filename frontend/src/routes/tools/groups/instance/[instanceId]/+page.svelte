@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
 	import {
+		PageHeader,
 		HasPermission,
 		BlueAlert,
 		ConfirmDialog,
@@ -55,22 +56,20 @@
 
 <AsyncContent resource={instanceResource} errorMessage="Instantie kon niet worden geladen.">
 	{#snippet children(instance)}
-		<div class="flex items-center justify-between">
-			<div>
-				<h1 class="text-2xl font-bold text-gray-900">{instance.userGroupName}</h1>
-				<p class="text-sm text-gray-500">{instance.seasonName}</p>
-			</div>
-			<HasPermission permission={BluePermission.AdminModifyGroups}>
-				<button
-					type="button"
-					onclick={() => deleteDialog?.showModal()}
-					disabled={deleting}
-					class="text-sm font-medium text-red-600 hover:underline disabled:opacity-60"
-				>
-					Instantie verwijderen
-				</button>
-			</HasPermission>
-		</div>
+		<PageHeader title={instance.userGroupName} subtitle={instance.seasonName}>
+			{#snippet actions()}
+				<HasPermission permission={BluePermission.AdminModifyGroups}>
+					<button
+						type="button"
+						onclick={() => deleteDialog?.showModal()}
+						disabled={deleting}
+						class="text-sm font-medium text-red-600 hover:underline disabled:opacity-60"
+					>
+						Instantie verwijderen
+					</button>
+				</HasPermission>
+			{/snippet}
+		</PageHeader>
 
 		{#if deleteError}
 			<div class="mt-4">

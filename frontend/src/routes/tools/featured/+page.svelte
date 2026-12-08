@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { DataTable, breadcrumbs, resource } from '#lib';
+	import { PageHeader, DataTable, breadcrumbs, resource } from '#lib';
 	import { FeaturedPinStatus } from '#lib/api/apiClient.ts';
 	import type { FeaturedPinDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -34,19 +34,19 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Uitgelicht</h1>
-	<a
-		href={resolve('/tools/featured/new')}
-		class="text-sm font-medium text-primary-hover hover:underline"
-	>
-		Nieuw item
-	</a>
-</div>
-<p class="mt-2 max-w-2xl text-sm text-gray-600">
-	Vastgezette items verschijnen in het blok "Uitgelicht" op de homepage. Zonder actief item toont
-	het blok automatisch een carrousel met de nieuwste fotoalbums, inschrijvingen en activiteiten.
-</p>
+<PageHeader
+	title="Uitgelicht"
+	subtitle="Vastgezette items verschijnen in het blok &quot;Uitgelicht&quot; op de homepage. Zonder actief item toont het blok automatisch een carrousel met de nieuwste fotoalbums, inschrijvingen en activiteiten."
+>
+	{#snippet actions()}
+		<a
+			href={resolve('/tools/featured/new')}
+			class="text-sm font-medium text-primary-hover hover:underline"
+		>
+			Nieuw item
+		</a>
+	{/snippet}
+</PageHeader>
 
 {#snippet titleCell(pin: FeaturedPinDto)}
 	{#if pin.contentTitle}

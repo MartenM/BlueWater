@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission, Pagination } from '#lib';
+	import { PageHeader, DataTable, HasPermission, Pagination } from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { EquipmentDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -46,19 +46,20 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Vloot</h1>
-	<HasPermission permission={BluePermission.FleetModify}>
-		<a
-			href={resolve('/tools/fleet/new')}
-			class="text-sm font-medium text-primary-hover hover:underline"
-		>
-			Nieuw materiaal
-		</a>
-	</HasPermission>
-</div>
+<PageHeader title="Vloot">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.FleetModify}>
+			<a
+				href={resolve('/tools/fleet/new')}
+				class="text-sm font-medium text-primary-hover hover:underline"
+			>
+				Nieuw materiaal
+			</a>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-4 flex items-center justify-between gap-4">
+<div class="flex items-center justify-between gap-4">
 	<input
 		type="search"
 		placeholder="Zoeken..."

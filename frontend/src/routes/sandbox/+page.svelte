@@ -5,16 +5,12 @@
 	import HasPermission from '#lib/components/HasPermission.svelte';
 </script>
 
-<Page width="wide">
+<Page
+	width="wide"
+	title="Sandbox"
+	subtitle="Dev-only inspector for client auth state. Not available in production builds. Access/refresh tokens now live in HttpOnly cookies, so they're not inspectable from here anymore."
+>
 	<div class="space-y-6">
-		<div>
-			<h1 class="text-xl font-semibold">Sandbox</h1>
-			<p class="text-sm text-gray-500">
-				Dev-only inspector for client auth state. Not available in production builds. Access/refresh
-				tokens now live in HttpOnly cookies, so they're not inspectable from here anymore.
-			</p>
-		</div>
-
 		<section class="rounded-md border border-gray-200 bg-white p-4">
 			<h2 class="text-sm font-semibold text-gray-700">Auth status</h2>
 			<dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">

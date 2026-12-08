@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { UserForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, UserForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import { UpdateUserRequest } from '#lib/api/apiClient.ts';
 	import type { CreateUserRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
@@ -26,11 +26,10 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Gebruiker bewerken</h1>
-<div class="mt-6">
-	<AsyncContent resource={user} errorMessage="Gebruiker kon niet worden geladen.">
-		{#snippet children(user)}
-			<UserForm {user} mode="edit" submitLabel="Opslaan" onSubmit={handleEdit} />
-		{/snippet}
-	</AsyncContent>
-</div>
+<PageHeader title="Gebruiker bewerken" />
+
+<AsyncContent resource={user} errorMessage="Gebruiker kon niet worden geladen.">
+	{#snippet children(user)}
+		<UserForm {user} mode="edit" submitLabel="Opslaan" onSubmit={handleEdit} />
+	{/snippet}
+</AsyncContent>

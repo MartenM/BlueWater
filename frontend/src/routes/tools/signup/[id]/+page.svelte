@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		Button,
 		FormField,
 		Modal,
@@ -297,16 +298,15 @@
 	{#snippet children({ detail, categories, clusters })}
 		<div class="space-y-6">
 			<!-- Header -->
-			<div class="flex items-start justify-between">
-				<div>
-					<h1 class="text-2xl font-bold text-gray-900">{detail.title}</h1>
-				</div>
-				<HasPermission permission={BluePermission.AdminSignupModify}>
-					<Button variant="danger" size="sm" onclick={() => deleteSignupDialog?.showModal()}>
-						Verwijderen
-					</Button>
-				</HasPermission>
-			</div>
+			<PageHeader title={detail.title}>
+				{#snippet actions()}
+					<HasPermission permission={BluePermission.AdminSignupModify}>
+						<Button variant="danger" size="sm" onclick={() => deleteSignupDialog?.showModal()}>
+							Verwijderen
+						</Button>
+					</HasPermission>
+				{/snippet}
+			</PageHeader>
 
 			<Tabs
 				tabs={[

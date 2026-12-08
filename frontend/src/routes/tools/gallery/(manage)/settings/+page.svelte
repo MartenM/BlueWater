@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { PUBLIC_API_BASE_URL } from '$app/env/public';
-	import { BlueAlert, Button, ConfirmDialog, breadcrumbs, AsyncContent, resource } from '#lib';
+	import {
+		PageHeader,
+		BlueAlert,
+		Button,
+		ConfirmDialog,
+		breadcrumbs,
+		AsyncContent,
+		resource
+	} from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import { apiClient } from '#lib/api/client.ts';
 	import { FormState } from '#lib/forms/formState.svelte.ts';
@@ -47,9 +55,8 @@
 </script>
 
 <div class="max-w-2xl">
-	<h1 class="text-2xl font-bold text-gray-900">Instellingen fotoalbums</h1>
-
-	<section class="mt-6">
+	<PageHeader title="Instellingen fotoalbums" />
+	<section>
 		<h2 class="text-lg font-semibold text-gray-900">Watermerk</h2>
 		<p class="mt-1 text-sm text-gray-600">
 			Het watermerk (PNG) wordt rechtsonder op elke foto geplaatst. Bestaande foto's krijgen een

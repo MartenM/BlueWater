@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		Button,
 		DataTable,
 		OutingPlannerTeamList,
@@ -42,12 +43,13 @@
 	</span>
 {/snippet}
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Outing Planner</h1>
-	<Button href={resolve('/tools/outing-planner/new')} size="sm">Nieuwe outing</Button>
-</div>
+<PageHeader title="Outing Planner">
+	{#snippet actions()}
+		<Button href={resolve('/tools/outing-planner/new')} size="sm">Nieuwe outing</Button>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-6 lg:flex lg:items-start">
+<div class="lg:flex lg:items-start">
 	<div class="lg:w-3/4">
 		<AsyncContent resource={overview} errorMessage="Outings konden niet worden geladen.">
 			{#snippet children(groups)}

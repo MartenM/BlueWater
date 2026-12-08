@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { MailingForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, MailingForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import { MailTemplateKind } from '#lib/api/apiClient.ts';
 	import type { UpsertMailingRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -30,11 +30,11 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuwe mailing</h1>
+<PageHeader title="Nieuwe mailing" />
 
 <AsyncContent resource={options} errorMessage="Gegevens konden niet worden geladen.">
 	{#snippet children({ senders, templates, layouts })}
-		<div class="mt-6">
+		<div>
 			<MailingForm {senders} {templates} {layouts} submitLabel="Aanmaken" onSubmit={handleCreate} />
 		</div>
 	{/snippet}

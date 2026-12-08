@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		DataTable,
 		HasPermission,
 		Modal,
@@ -122,25 +123,26 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Inschrijvingen</h1>
-	<div class="flex gap-2">
-		<a
-			href={resolve('/tools/signup/categories')}
-			class="self-center text-sm text-gray-500 hover:underline"
-		>
-			Categorieën
-		</a>
-		<Button variant="secondary" size="sm" onclick={toggleArchived}>
-			{showArchived ? 'Verberg oude' : 'Oude inschrijvingen'}
-		</Button>
-		<HasPermission permission={BluePermission.AdminSignupModify}>
-			<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
-				Nieuwe inschrijving
+<PageHeader title="Inschrijvingen">
+	{#snippet actions()}
+		<div class="flex gap-2">
+			<a
+				href={resolve('/tools/signup/categories')}
+				class="self-center text-sm text-gray-500 hover:underline"
+			>
+				Categorieën
+			</a>
+			<Button variant="secondary" size="sm" onclick={toggleArchived}>
+				{showArchived ? 'Verberg oude' : 'Oude inschrijvingen'}
 			</Button>
-		</HasPermission>
-	</div>
-</div>
+			<HasPermission permission={BluePermission.AdminSignupModify}>
+				<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
+					Nieuwe inschrijving
+				</Button>
+			</HasPermission>
+		</div>
+	{/snippet}
+</PageHeader>
 
 {#snippet titleCell(item: SignupListItemDto)}
 	<span class="font-medium text-gray-900">{item.title}</span>

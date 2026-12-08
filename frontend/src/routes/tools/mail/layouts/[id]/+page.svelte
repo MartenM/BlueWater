@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		PageHeader,
 		ConfirmDialog,
 		Button,
 		FormField,
@@ -63,12 +64,13 @@
 
 <AsyncContent resource={layoutResource} errorMessage="Layout kon niet worden geladen.">
 	{#snippet children(layout)}
-		<div class="flex items-start justify-between">
-			<h1 class="text-2xl font-bold text-gray-900">{layout.name}</h1>
-			<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-				Verwijderen
-			</Button>
-		</div>
+		<PageHeader title={layout.name}>
+			{#snippet actions()}
+				<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+					Verwijderen
+				</Button>
+			{/snippet}
+		</PageHeader>
 
 		<ConfirmDialog
 			bind:dialog={deleteDialog}
@@ -77,7 +79,7 @@
 			onConfirm={handleDelete}
 		/>
 
-		<div class="mt-6 max-w-2xl">
+		<div class="max-w-2xl">
 			<BlueForm {form} submitLabel="Opslaan" onsubmit={handleEdit}>
 				<FormField label="Naam" errors={form.errorsFor('name')}>
 					{#snippet children(invalid)}

@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { HasPermission, ConfirmDialog, Button, breadcrumbs, AsyncContent, resource } from '#lib';
+	import {
+		PageHeader,
+		HasPermission,
+		ConfirmDialog,
+		Button,
+		breadcrumbs,
+		AsyncContent,
+		resource
+	} from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
@@ -32,25 +40,24 @@
 
 <AsyncContent resource={manufacturerResource} errorMessage="Fabrikant kon niet worden geladen.">
 	{#snippet children(manufacturer)}
-		<div class="flex items-start justify-between">
-			<div>
-				<h1 class="text-2xl font-bold text-gray-900">{manufacturer.name}</h1>
-			</div>
-			<HasPermission permission={BluePermission.FleetModify}>
-				<div class="flex gap-3">
-					<Button
-						href={resolve('/tools/fleet/manufacturers/[id]/edit', { id: params.id })}
-						variant="secondary"
-						size="sm"
-					>
-						Bewerken
-					</Button>
-					<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-						Verwijderen
-					</Button>
-				</div>
-			</HasPermission>
-		</div>
+		<PageHeader title={manufacturer.name}>
+			{#snippet actions()}
+				<HasPermission permission={BluePermission.FleetModify}>
+					<div class="flex gap-3">
+						<Button
+							href={resolve('/tools/fleet/manufacturers/[id]/edit', { id: params.id })}
+							variant="secondary"
+							size="sm"
+						>
+							Bewerken
+						</Button>
+						<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+							Verwijderen
+						</Button>
+					</div>
+				</HasPermission>
+			{/snippet}
+		</PageHeader>
 
 		<ConfirmDialog
 			bind:dialog={deleteDialog}

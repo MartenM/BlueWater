@@ -104,7 +104,7 @@
 		</div>
 
 		{#if photo.approvedTitle}
-			<h1 class="mt-3 text-lg font-semibold text-gray-900">{photo.approvedTitle}</h1>
+			<h1 class="mt-3 text-2xl font-bold text-gray-900">{photo.approvedTitle}</h1>
 		{/if}
 
 		<div class="mt-2 flex items-center gap-3 text-xs text-gray-500">

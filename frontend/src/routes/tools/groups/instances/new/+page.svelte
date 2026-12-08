@@ -4,7 +4,15 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { BlueAlert, Button, FormField, breadcrumbs, AsyncContent, resource } from '#lib';
+	import {
+		PageHeader,
+		BlueAlert,
+		Button,
+		FormField,
+		breadcrumbs,
+		AsyncContent,
+		resource
+	} from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import { CreateUserGroupInstanceRequest } from '#lib/api/apiClient.ts';
 	import { FormState } from '#lib/forms/formState.svelte.ts';
@@ -55,9 +63,8 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuwe groep-instantie</h1>
-
-<div class="mt-6 max-w-md">
+<PageHeader title="Nieuwe groep-instantie" />
+<div class="max-w-md">
 	<AsyncContent resource={options} errorMessage="Gegevens konden niet worden geladen.">
 		{#snippet children({ groups })}
 			{#if groups.length === 0}

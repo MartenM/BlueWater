@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { OarSetForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, OarSetForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import type { UpsertOarSetRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
@@ -25,11 +25,10 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Riemstel bewerken</h1>
-<div class="mt-6">
-	<AsyncContent resource={oarSet} errorMessage="Riemstel kon niet worden geladen.">
-		{#snippet children(oarSet)}
-			<OarSetForm {oarSet} submitLabel="Opslaan" onSubmit={handleUpdate} />
-		{/snippet}
-	</AsyncContent>
-</div>
+<PageHeader title="Riemstel bewerken" />
+
+<AsyncContent resource={oarSet} errorMessage="Riemstel kon niet worden geladen.">
+	{#snippet children(oarSet)}
+		<OarSetForm {oarSet} submitLabel="Opslaan" onSubmit={handleUpdate} />
+	{/snippet}
+</AsyncContent>

@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { CategoryForm, breadcrumbs } from '#lib';
+	import { PageHeader, CategoryForm, breadcrumbs } from '#lib';
 	import type { UpsertUserGroupCategoryRequest } from '#lib/api/apiClient.ts';
 
 	async function handleCreate(request: UpsertUserGroupCategoryRequest) {
@@ -20,7 +20,7 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuwe categorie</h1>
-<div class="mt-6 max-w-md">
+<PageHeader title="Nieuwe categorie" />
+<div class="max-w-md">
 	<CategoryForm submitLabel="Aanmaken" onSubmit={handleCreate} />
 </div>

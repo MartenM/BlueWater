@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button, ConfirmDialog, Spinner, breadcrumbs } from '#lib';
+	import { PageHeader, Button, ConfirmDialog, Spinner, breadcrumbs } from '#lib';
 	import ContentRenderer from '#lib/components/content/ContentRenderer.svelte';
 	import type {
 		PageDraftDto,
@@ -83,19 +83,18 @@
 	}
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
-	<h1 class="text-2xl font-bold text-gray-900">
-		Revisies{#if draft}: {draft.title}{/if}
-	</h1>
-	<div class="flex gap-2">
-		{#if draft}
-			<Button variant="secondary" size="sm" href={draft.path}>Bekijken</Button>
-			<Button variant="secondary" size="sm" href="{draft.path}?edit=1">Bewerken</Button>
-		{/if}
-	</div>
-</div>
+<PageHeader title={draft ? `Revisies: ${draft.title}` : 'Revisies'}>
+	{#snippet actions()}
+		<div class="flex gap-2">
+			{#if draft}
+				<Button variant="secondary" size="sm" href={draft.path}>Bekijken</Button>
+				<Button variant="secondary" size="sm" href="{draft.path}?edit=1">Bewerken</Button>
+			{/if}
+		</div>
+	{/snippet}
+</PageHeader>
 {#if draft?.hasDraft}
-	<p class="mt-2 rounded-md bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+	<p class="rounded-md bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
 		Deze pagina heeft een niet-gepubliceerd concept. Een revisie herstellen overschrijft dat
 		concept.
 	</p>

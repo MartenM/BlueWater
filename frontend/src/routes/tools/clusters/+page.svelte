@@ -2,7 +2,15 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission, Modal, Button, FormField, breadcrumbs } from '#lib';
+	import {
+		PageHeader,
+		DataTable,
+		HasPermission,
+		Modal,
+		Button,
+		FormField,
+		breadcrumbs
+	} from '#lib';
 	import { BluePermission, UpsertMemberClusterRequest } from '#lib/api/apiClient.ts';
 	import type { MemberClusterDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -43,14 +51,15 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Clusters</h1>
-	<HasPermission permission={BluePermission.ClustersModify}>
-		<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
-			Nieuw cluster
-		</Button>
-	</HasPermission>
-</div>
+<PageHeader title="Clusters">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.ClustersModify}>
+			<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
+				Nieuw cluster
+			</Button>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
 {#snippet nameCell(item: MemberClusterDto)}
 	<span class="font-medium text-gray-900">{item.name}</span>

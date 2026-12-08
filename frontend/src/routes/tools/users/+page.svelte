@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { DataTable, HasPermission, Pagination } from '#lib';
+	import { PageHeader, DataTable, HasPermission, Pagination } from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { UserDto } from '#lib/api/apiClient.ts';
 
@@ -46,19 +46,20 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Gebruikers</h1>
-	<HasPermission permission={BluePermission.AdminUsersModify}>
-		<a
-			href={resolve('/tools/users/new')}
-			class="text-sm font-medium text-primary-hover hover:underline"
-		>
-			Nieuwe gebruiker
-		</a>
-	</HasPermission>
-</div>
+<PageHeader title="Gebruikers">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.AdminUsersModify}>
+			<a
+				href={resolve('/tools/users/new')}
+				class="text-sm font-medium text-primary-hover hover:underline"
+			>
+				Nieuwe gebruiker
+			</a>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
-<form class="mt-6" onsubmit={handleSearchSubmit}>
+<form onsubmit={handleSearchSubmit}>
 	<input
 		type="search"
 		placeholder="Zoek op naam, gebruikersnaam of e-mailadres"

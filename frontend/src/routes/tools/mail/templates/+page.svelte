@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { DataTable, Modal, Button, FormField, breadcrumbs } from '#lib';
+	import { PageHeader, DataTable, Modal, Button, FormField, breadcrumbs } from '#lib';
 	import { MailTemplateKind, UpsertMailTemplateRequest } from '#lib/api/apiClient.ts';
 	import type { MailTemplateDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -49,12 +49,13 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Mailsjablonen</h1>
-	<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
-		Nieuw sjabloon
-	</Button>
-</div>
+<PageHeader title="Mailsjablonen">
+	{#snippet actions()}
+		<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
+			Nieuw sjabloon
+		</Button>
+	{/snippet}
+</PageHeader>
 
 {#snippet nameCell(item: MailTemplateDto)}
 	<span class="font-medium text-gray-900">{item.name}</span>

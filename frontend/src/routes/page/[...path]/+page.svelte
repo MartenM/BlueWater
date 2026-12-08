@@ -2,7 +2,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { page as appPage } from '$app/state';
-	import { BlueAlert, breadcrumbs, Spinner, Page } from '#lib';
+	import { BlueAlert, breadcrumbs, Spinner, Page, PageHeader } from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import ContentRenderer from '#lib/components/content/ContentRenderer.svelte';
 	import type { PageProps } from './$types';
@@ -31,41 +31,39 @@
 		</div>
 	{/if}
 
-	<div class="flex items-start justify-between gap-4">
-		<h1 class="text-3xl font-bold text-gray-900">{cmsPage.title}</h1>
-		{#if cmsPage.canEdit && !editing}
-			<a
-				href="?edit=1"
-				class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
-			>
-				<Pencil class="size-4" />
-				Bewerken
-			</a>
-		{/if}
-	</div>
+	<!-- PageHeader inside <Page> rather than Page's `title`, so the draft warning stays above it. -->
+	<PageHeader title={cmsPage.title}>
+		{#snippet actions()}
+			{#if cmsPage.canEdit && !editing}
+				<a
+					href="?edit=1"
+					class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+				>
+					<Pencil class="size-4" />
+					Bewerken
+				</a>
+			{/if}
+		{/snippet}
+	</PageHeader>
 
 	{#if editing}
 		<!-- The editor (and TipTap) is loaded on demand so it isn't part of the public page bundle. -->
 		{#await import('#lib/components/content/PageEditor.svelte')}
-			<div class="mt-6 flex justify-center py-12"><Spinner /></div>
+			<div class="flex justify-center py-12"><Spinner /></div>
 		{:then { default: PageEditor }}
 			{#key cmsPage.id}
 				<PageEditor pageId={cmsPage.id} />
 			{/key}
 		{:catch}
-			<div class="mt-6">
-				<BlueAlert level={AlertLevel.Danger}>De editor kon niet worden geladen.</BlueAlert>
-			</div>
+			<BlueAlert level={AlertLevel.Danger}>De editor kon niet worden geladen.</BlueAlert>
 		{/await}
 	{:else}
-		<div class="mt-6">
-			<ContentRenderer
-				content={cmsPage.content}
-				componentData={cmsPage.componentData}
-				pageId={cmsPage.id}
-				canEdit={cmsPage.canEdit}
-			/>
-		</div>
+		<ContentRenderer
+			content={cmsPage.content}
+			componentData={cmsPage.componentData}
+			pageId={cmsPage.id}
+			canEdit={cmsPage.canEdit}
+		/>
 
 		{#if cmsPage.children.length}
 			<nav aria-label="Subpagina's" class="mt-12 border-t border-gray-200 pt-6">

@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { EquipmentForm, breadcrumbs } from '#lib';
+	import { PageHeader, EquipmentForm, breadcrumbs } from '#lib';
 	import type { UpsertEquipmentRequest } from '#lib/api/apiClient.ts';
 
 	$effect(() => {
@@ -16,7 +16,6 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuw materiaal</h1>
-<div class="mt-6">
-	<EquipmentForm submitLabel="Aanmaken" onSubmit={handleCreate} />
-</div>
+<PageHeader title="Nieuw materiaal" />
+
+<EquipmentForm submitLabel="Aanmaken" onSubmit={handleCreate} />

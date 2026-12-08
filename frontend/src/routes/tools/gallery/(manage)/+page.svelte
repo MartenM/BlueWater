@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Pagination, breadcrumbs, galleryDateFormatter } from '#lib';
+	import {
+		PageHeader,
+		Button,
+		DataTable,
+		Pagination,
+		breadcrumbs,
+		galleryDateFormatter
+	} from '#lib';
 	import type { AlbumSummaryDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 
@@ -41,18 +48,19 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Fotoalbums</h1>
-	<div class="flex items-center gap-4">
-		<a
-			href={resolve('/tools/gallery/(manage)/settings')}
-			class="text-sm font-medium text-primary-hover hover:underline"
-		>
-			Instellingen
-		</a>
-		<Button href={resolve('/tools/gallery/(manage)/new')}>Nieuw album</Button>
-	</div>
-</div>
+<PageHeader title="Fotoalbums">
+	{#snippet actions()}
+		<div class="flex items-center gap-4">
+			<a
+				href={resolve('/tools/gallery/(manage)/settings')}
+				class="text-sm font-medium text-primary-hover hover:underline"
+			>
+				Instellingen
+			</a>
+			<Button href={resolve('/tools/gallery/(manage)/new')}>Nieuw album</Button>
+		</div>
+	{/snippet}
+</PageHeader>
 
 {#snippet titleCell(item: AlbumSummaryDto)}
 	<a

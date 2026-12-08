@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { apiClient } from '#lib/api/client.ts';
 	import {
+		PageHeader,
 		CategoryForm,
 		CategoryRoleManager,
 		BlueAlert,
@@ -51,12 +52,11 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Categorie bewerken</h1>
-
-<div class="mt-4">
+<PageHeader title="Categorie bewerken" />
+<div>
 	<AsyncContent resource={categoryResource} errorMessage="Categorie kon niet worden geladen.">
 		{#snippet children(category)}
-			<div class="mt-6 max-w-md">
+			<div class="max-w-md">
 				<CategoryForm {category} submitLabel="Opslaan" onSubmit={handleEdit} />
 			</div>
 

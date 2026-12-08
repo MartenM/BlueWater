@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
+		PageHeader,
 		DataTable,
 		HasPermission,
 		Modal,
@@ -112,14 +113,15 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Categorieën</h1>
-	<HasPermission permission={BluePermission.AdminSignupModify}>
-		<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
-			Nieuwe categorie
-		</Button>
-	</HasPermission>
-</div>
+<PageHeader title="Categorieën">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.AdminSignupModify}>
+			<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
+				Nieuwe categorie
+			</Button>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
 {#snippet titleCell(item: SignupCategoryDto)}
 	<span class="font-medium text-gray-900">{item.title}</span>

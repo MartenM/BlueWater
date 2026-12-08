@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, DataTable, Modal, breadcrumbs } from '#lib';
+	import { PageHeader, Button, DataTable, Modal, breadcrumbs } from '#lib';
 	import { RestoreContentBatchRequest } from '#lib/api/apiClient.ts';
 	import type { ArchivedContentBatchDto, ContentNodeAdminDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -67,13 +67,16 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Archief</h1>
-	<Button variant="secondary" size="sm" href={resolve('/tools/pages')}>Terug naar pagina's</Button>
-</div>
-<p class="mt-1 text-sm text-gray-500">
-	Gearchiveerde items en alles wat eronder hing. Herstellen zet het hele item terug.
-</p>
+<PageHeader
+	title="Archief"
+	subtitle="Gearchiveerde items en alles wat eronder hing. Herstellen zet het hele item terug."
+>
+	{#snippet actions()}
+		<Button variant="secondary" size="sm" href={resolve('/tools/pages')}>
+			Terug naar pagina's
+		</Button>
+	{/snippet}
+</PageHeader>
 
 {#snippet labelCell(item: ArchivedContentBatchDto)}
 	<span class="font-medium text-gray-900">{item.rootLabel}</span>

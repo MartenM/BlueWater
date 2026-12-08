@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { BlueAlert, Button, FormField, Spinner, breadcrumbs } from '#lib';
+	import { PageHeader, BlueAlert, Button, FormField, Spinner, breadcrumbs } from '#lib';
 	import { AlertLevel } from '#lib/alert.ts';
 	import { UpsertUserGroupRequest } from '#lib/api/apiClient.ts';
 	import { FormState } from '#lib/forms/formState.svelte.ts';
@@ -69,9 +69,8 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Nieuwe groep</h1>
-
-<div class="mt-6 max-w-md">
+<PageHeader title="Nieuwe groep" />
+<div class="max-w-md">
 	{#if categoriesLoading}
 		<Spinner />
 	{:else if categoriesError}

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { login } from '#lib/auth/auth.ts';
 	import { ApiException } from '#lib/api/apiClient.ts';
+	import { Page } from '#lib';
 
 	let email = $state('');
 	let password = $state('');
@@ -32,10 +33,8 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-md flex-col px-4 py-16 sm:px-6 lg:px-8">
-	<h1 class="text-2xl font-bold text-gray-900">Inloggen</h1>
-
-	<form class="mt-8 flex flex-col gap-4" onsubmit={handleSubmit}>
+<Page title="Inloggen" width="narrow">
+	<form class="flex max-w-md flex-col gap-4" onsubmit={handleSubmit}>
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium text-gray-700">E-mailadres</span>
 			<input
@@ -70,4 +69,4 @@
 			{submitting ? 'Bezig met inloggen…' : 'Inloggen'}
 		</button>
 	</form>
-</div>
+</Page>

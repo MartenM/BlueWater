@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { HasPermission, ConfirmDialog, Button, AsyncContent, resource, breadcrumbs } from '#lib';
+	import {
+		PageHeader,
+		HasPermission,
+		ConfirmDialog,
+		Button,
+		AsyncContent,
+		resource,
+		breadcrumbs
+	} from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 	import type { PageProps } from './$types';
@@ -27,25 +35,26 @@
 
 <AsyncContent resource={equipmentResource} errorMessage="Materiaal kon niet worden geladen.">
 	{#snippet children(equipment)}
-		<div class="flex items-start justify-between">
-			<h1 class="text-2xl font-bold text-gray-900">{equipment.name}</h1>
-			<HasPermission permission={BluePermission.FleetModify}>
-				<div class="flex gap-3">
-					<Button
-						href={resolve('/tools/fleet/[id]/edit', { id: params.id })}
-						variant="secondary"
-						size="sm"
-					>
-						Bewerken
-					</Button>
-					<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
-						Verwijderen
-					</Button>
-				</div>
-			</HasPermission>
-		</div>
+		<PageHeader title={equipment.name}>
+			{#snippet actions()}
+				<HasPermission permission={BluePermission.FleetModify}>
+					<div class="flex gap-3">
+						<Button
+							href={resolve('/tools/fleet/[id]/edit', { id: params.id })}
+							variant="secondary"
+							size="sm"
+						>
+							Bewerken
+						</Button>
+						<Button variant="danger" size="sm" onclick={() => deleteDialog?.showModal()}>
+							Verwijderen
+						</Button>
+					</div>
+				</HasPermission>
+			{/snippet}
+		</PageHeader>
 
-		<dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+		<dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			{#if equipment.description}
 				<div class="sm:col-span-2">
 					<dt class="text-sm font-medium text-gray-500">Omschrijving</dt>

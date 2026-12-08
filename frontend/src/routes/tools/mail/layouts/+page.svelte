@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { DataTable, Modal, Button, FormField, breadcrumbs } from '#lib';
+	import { PageHeader, DataTable, Modal, Button, FormField, breadcrumbs } from '#lib';
 	import { UpsertMailLayoutRequest } from '#lib/api/apiClient.ts';
 	import type { MailLayoutDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -47,12 +47,13 @@
 	}
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Mail layouts</h1>
-	<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
-		Nieuwe layout
-	</Button>
-</div>
+<PageHeader title="Mail layouts">
+	{#snippet actions()}
+		<Button variant="primary" size="sm" onclick={() => createModal?.showModal()}>
+			Nieuwe layout
+		</Button>
+	{/snippet}
+</PageHeader>
 
 {#snippet nameCell(item: MailLayoutDto)}
 	<span class="font-medium text-gray-900">{item.name}</span>

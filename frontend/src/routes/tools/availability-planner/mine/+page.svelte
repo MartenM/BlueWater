@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AvailabilityTimeline, Spinner, breadcrumbs } from '#lib';
+	import { PageHeader, AvailabilityTimeline, Spinner, breadcrumbs } from '#lib';
 	import {
 		AvailabilityBlockInputDto,
 		SetDayAvailabilityRequest,
@@ -100,27 +100,28 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Mijn beschikbaarheid</h1>
-	<div class="flex items-center gap-2">
-		<button
-			type="button"
-			onclick={prevWeek}
-			class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-		>
-			← Vorige week
-		</button>
-		<button
-			type="button"
-			onclick={nextWeek}
-			class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
-		>
-			Volgende week →
-		</button>
-	</div>
-</div>
+<PageHeader title="Mijn beschikbaarheid">
+	{#snippet actions()}
+		<div class="flex items-center gap-2">
+			<button
+				type="button"
+				onclick={prevWeek}
+				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+			>
+				← Vorige week
+			</button>
+			<button
+				type="button"
+				onclick={nextWeek}
+				class="rounded-md border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50"
+			>
+				Volgende week →
+			</button>
+		</div>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-6">
+<div>
 	{#if loading}
 		<Spinner />
 	{:else if error}

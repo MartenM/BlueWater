@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { Button, HasPermission, Modal, Spinner, Tabs, breadcrumbs } from '#lib';
+	import { PageHeader, Button, HasPermission, Modal, Spinner, Tabs, breadcrumbs } from '#lib';
 	import {
 		BluePermission,
 		type SeasonDto,
@@ -68,44 +68,42 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<div>
-		<h1 class="text-2xl font-bold text-gray-900">Groepen</h1>
-		<p class="text-sm text-gray-500">Overzicht van groepen per categorie, per seizoen.</p>
-	</div>
-	{#if activeTab === 'groups'}
-		<div class="flex items-center gap-4">
-			{#if seasons.length > 0}
-				<select
-					value={selectedSeasonId}
-					onchange={handleSeasonChange}
-					class="rounded-md border-gray-300 text-sm focus:border-primary focus:ring-primary"
-				>
-					<option value={ALL_SEASONS}>Alle seizoenen</option>
-					{#each seasons as season (season.id)}
-						<option value={season.id}>{season.name}{season.isCurrent ? ' (huidig)' : ''}</option>
-					{/each}
-				</select>
-			{/if}
+<PageHeader title="Groepen" subtitle="Overzicht van groepen per categorie, per seizoen.">
+	{#snippet actions()}
+		{#if activeTab === 'groups'}
+			<div class="flex items-center gap-4">
+				{#if seasons.length > 0}
+					<select
+						value={selectedSeasonId}
+						onchange={handleSeasonChange}
+						class="rounded-md border-gray-300 text-sm focus:border-primary focus:ring-primary"
+					>
+						<option value={ALL_SEASONS}>Alle seizoenen</option>
+						{#each seasons as season (season.id)}
+							<option value={season.id}>{season.name}{season.isCurrent ? ' (huidig)' : ''}</option>
+						{/each}
+					</select>
+				{/if}
+				<HasPermission permission={BluePermission.AdminModifyGroups}>
+					<Button variant="secondary" size="sm" onclick={() => addGroupDialog?.showModal()}>
+						Groep toevoegen
+					</Button>
+				</HasPermission>
+			</div>
+		{:else}
 			<HasPermission permission={BluePermission.AdminModifyGroups}>
-				<Button variant="secondary" size="sm" onclick={() => addGroupDialog?.showModal()}>
-					Groep toevoegen
-				</Button>
+				<a
+					href={resolve('/tools/groups/categories/new')}
+					class="text-sm font-medium text-primary-hover hover:underline"
+				>
+					Nieuwe categorie
+				</a>
 			</HasPermission>
-		</div>
-	{:else}
-		<HasPermission permission={BluePermission.AdminModifyGroups}>
-			<a
-				href={resolve('/tools/groups/categories/new')}
-				class="text-sm font-medium text-primary-hover hover:underline"
-			>
-				Nieuwe categorie
-			</a>
-		</HasPermission>
-	{/if}
-</div>
+		{/if}
+	{/snippet}
+</PageHeader>
 
-<div class="mt-4">
+<div>
 	<Tabs
 		tabs={[
 			{ id: 'groups', label: 'Groepen' },

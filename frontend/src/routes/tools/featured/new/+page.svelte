@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { breadcrumbs } from '#lib';
+	import { PageHeader, breadcrumbs } from '#lib';
 	import type { UpsertFeaturedPinRequest } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
 	import FeaturedPinForm from '#lib/components/FeaturedPinForm.svelte';
@@ -18,8 +18,8 @@
 </script>
 
 <div class="max-w-2xl">
-	<h1 class="text-2xl font-bold text-gray-900">Nieuw uitgelicht item</h1>
-	<div class="mt-6">
+	<PageHeader title="Nieuw uitgelicht item" />
+	<div>
 		<FeaturedPinForm submitLabel="Aanmaken" onSubmit={handleCreate} />
 	</div>
 </div>

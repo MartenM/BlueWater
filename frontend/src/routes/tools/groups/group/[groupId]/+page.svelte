@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
 	import {
+		PageHeader,
 		HasPermission,
 		BlueAlert,
 		ConfirmDialog,
@@ -61,32 +62,31 @@
 
 <AsyncContent resource={groupResource} errorMessage="Groep kon niet worden geladen.">
 	{#snippet children({ group, instances })}
-		<div class="flex items-center justify-between">
-			<div>
-				<h1 class="text-2xl font-bold text-gray-900">{group.name}</h1>
-				<p class="text-sm text-gray-500">
-					{group.userGroupCategoryName} &middot; {group.description}
-				</p>
-			</div>
-			<HasPermission permission={BluePermission.AdminModifyGroups}>
-				<div class="flex gap-3">
-					<a
-						href={resolve('/tools/groups/group/[groupId]/edit', { groupId: group.id })}
-						class="text-sm font-medium text-primary-hover hover:underline"
-					>
-						Bewerken
-					</a>
-					<button
-						type="button"
-						onclick={() => deleteDialog?.showModal()}
-						disabled={deleting}
-						class="text-sm font-medium text-red-600 hover:underline disabled:opacity-60"
-					>
-						Verwijderen
-					</button>
-				</div>
-			</HasPermission>
-		</div>
+		<PageHeader
+			title={group.name}
+			subtitle={[group.userGroupCategoryName, group.description].filter(Boolean).join(' · ')}
+		>
+			{#snippet actions()}
+				<HasPermission permission={BluePermission.AdminModifyGroups}>
+					<div class="flex gap-3">
+						<a
+							href={resolve('/tools/groups/group/[groupId]/edit', { groupId: group.id })}
+							class="text-sm font-medium text-primary-hover hover:underline"
+						>
+							Bewerken
+						</a>
+						<button
+							type="button"
+							onclick={() => deleteDialog?.showModal()}
+							disabled={deleting}
+							class="text-sm font-medium text-red-600 hover:underline disabled:opacity-60"
+						>
+							Verwijderen
+						</button>
+					</div>
+				</HasPermission>
+			{/snippet}
+		</PageHeader>
 
 		{#if deleteError}
 			<div class="mt-4">

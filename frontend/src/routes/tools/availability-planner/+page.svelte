@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button, OutingPlannerTeamList, breadcrumbs } from '#lib';
+	import { PageHeader, Button, OutingPlannerTeamList, breadcrumbs } from '#lib';
 
 	onMount(() => {
 		breadcrumbs.set([{ label: 'Beschikbaarheid' }]);
@@ -9,12 +9,15 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold text-gray-900">Beschikbaarheid</h1>
-	<Button href={resolve('/tools/availability-planner/mine')} size="sm">Mijn beschikbaarheid</Button>
-</div>
+<PageHeader title="Beschikbaarheid">
+	{#snippet actions()}
+		<Button href={resolve('/tools/availability-planner/mine')} size="sm">
+			Mijn beschikbaarheid
+		</Button>
+	{/snippet}
+</PageHeader>
 
-<div class="mt-6 lg:flex lg:items-start">
+<div class="lg:flex lg:items-start">
 	<div class="lg:w-3/4">
 		<p class="text-sm text-gray-600">
 			Kies een ploeg om de beschikbaarheid van de leden te bekijken, of stel je eigen

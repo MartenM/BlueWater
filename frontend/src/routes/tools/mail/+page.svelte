@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { breadcrumbs } from '#lib';
+	import { PageHeader, breadcrumbs } from '#lib';
 
 	$effect(() => {
 		breadcrumbs.set([{ label: 'Mail' }]);
@@ -8,9 +8,8 @@
 	});
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Mail</h1>
-
-<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+<PageHeader title="Mail" />
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 	<a
 		href={resolve('/tools/mail/templates')}
 		class="rounded-md border border-gray-200 p-4 hover:bg-gray-50"

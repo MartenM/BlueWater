@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { apiClient } from '#lib/api/client.ts';
-	import { ExamTypeForm, breadcrumbs, AsyncContent, resource } from '#lib';
+	import { PageHeader, ExamTypeForm, breadcrumbs, AsyncContent, resource } from '#lib';
 	import type { UpsertExamTypeRequest } from '#lib/api/apiClient.ts';
 	import type { PageProps } from './$types';
 
@@ -24,11 +24,10 @@
 	}
 </script>
 
-<h1 class="text-2xl font-bold text-gray-900">Examentype bewerken</h1>
-<div class="mt-6">
-	<AsyncContent resource={examType} errorMessage="Examentype kon niet worden geladen.">
-		{#snippet children(examType)}
-			<ExamTypeForm {examType} submitLabel="Opslaan" onSubmit={handleUpdate} />
-		{/snippet}
-	</AsyncContent>
-</div>
+<PageHeader title="Examentype bewerken" />
+
+<AsyncContent resource={examType} errorMessage="Examentype kon niet worden geladen.">
+	{#snippet children(examType)}
+		<ExamTypeForm {examType} submitLabel="Opslaan" onSubmit={handleUpdate} />
+	{/snippet}
+</AsyncContent>

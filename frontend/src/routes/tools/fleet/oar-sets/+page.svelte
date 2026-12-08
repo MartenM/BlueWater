@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DataTable, HasPermission, breadcrumbs } from '#lib';
+	import { PageHeader, DataTable, HasPermission, breadcrumbs } from '#lib';
 	import { BluePermission } from '#lib/api/apiClient.ts';
 	import type { OarSetDto } from '#lib/api/apiClient.ts';
 	import { apiClient } from '#lib/api/client.ts';
@@ -26,19 +26,18 @@
 	});
 </script>
 
-<div class="flex items-center justify-between">
-	<div>
-		<h1 class="text-2xl font-bold text-gray-900">Riemstellen</h1>
-	</div>
-	<HasPermission permission={BluePermission.FleetModify}>
-		<a
-			href={resolve('/tools/fleet/oar-sets/new')}
-			class="text-sm font-medium text-primary-hover hover:underline"
-		>
-			Nieuw riemstel
-		</a>
-	</HasPermission>
-</div>
+<PageHeader title="Riemstellen">
+	{#snippet actions()}
+		<HasPermission permission={BluePermission.FleetModify}>
+			<a
+				href={resolve('/tools/fleet/oar-sets/new')}
+				class="text-sm font-medium text-primary-hover hover:underline"
+			>
+				Nieuw riemstel
+			</a>
+		</HasPermission>
+	{/snippet}
+</PageHeader>
 
 {#snippet nameCell(item: OarSetDto)}
 	<span class="font-medium text-gray-900">{item.name}</span>
