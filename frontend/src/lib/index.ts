@@ -24,7 +24,6 @@ export { default as CategoryForm } from './components/CategoryForm.svelte';
 export { default as ExamTypeForm } from './components/ExamTypeForm.svelte';
 export { default as ManufacturerForm } from './components/ManufacturerForm.svelte';
 export { default as EquipmentTypeForm } from './components/EquipmentTypeForm.svelte';
-export { default as OarSetForm } from './components/OarSetForm.svelte';
 export { default as EquipmentForm } from './components/EquipmentForm.svelte';
 export { default as OutingForm } from './components/OutingForm.svelte';
 export { default as OutingRosterManager } from './components/OutingRosterManager.svelte';

@@ -1,4 +1,4 @@
-using Bluewater.Core.Dto.Fleet;
+using Bluewater.Core.Dto.Material;
 
 namespace Bluewater.Core.Services.Abstractions;
 

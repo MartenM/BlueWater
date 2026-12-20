@@ -29,8 +29,8 @@ Screenshots of BlueWater running with the Gyas theme and demo data.
 
 ## Management
 
-### Fleet
-![Fleet](screenshots/fleet/fleet.png)
+### Material
+![Material](screenshots/material/material.png)
 
 ### Users
 ![Users](screenshots/users/users.png)

@@ -1,5 +1,5 @@
 using Bluewater.Domain.Auditing;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Groups;
 
 namespace Bluewater.Domain.Models.Outings;

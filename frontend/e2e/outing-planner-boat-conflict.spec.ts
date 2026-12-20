@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Seeded data (see backend/src/Bluewater.Infra/Seeding/BluewaterContextSeeder.cs):
 // admin@example.com is the sole member of the "Beheerders" instance (OutingPlannerUse granted),
-// and "Delta" is a free-fleet, in-order boat usable both as an Outing.BoatId and a Material
+// and "Delta" is a freely bookable, in-order boat usable both as an Outing.BoatId and a Material
 // Planner reservation target.
 const TEAM_NAME = 'Beheerders';
 const BOAT_NAME = 'Delta';

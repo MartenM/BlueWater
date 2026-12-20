@@ -98,6 +98,23 @@ public class PageAssetServiceTests : SqliteServiceTestBase
     }
 
     [Fact]
+    public async Task GetContentAsync_DiscountBanner_IsServedToMembers_UntilRemovedFromTheList()
+    {
+        var page = await AddNodeAsync(Db, ContentNodeType.Page, "Kortingen", visibility: ContentVisibility.Members);
+        var banner = await AddStoredAssetAsync(page.Id, PageAssetKind.Image);
+        await AddRevisionAsync(Db, page.Id, DocOf(DiscountListBlock(banner.Id)));
+
+        await Should.ThrowAsync<BlueNotFoundException>(() => _sut.GetContentAsync(banner.Id, PageAssetVariant.Display));
+
+        await LogInAsync();
+        var (_, _, content) = await _sut.GetContentAsync(banner.Id, PageAssetVariant.Display);
+        await content.DisposeAsync();
+
+        await AddRevisionAsync(Db, page.Id, DocOf(DiscountListBlock()));
+        await Should.ThrowAsync<BlueNotFoundException>(() => _sut.GetContentAsync(banner.Id, PageAssetVariant.Display));
+    }
+
+    [Fact]
     public async Task GetContentAsync_DraftOnlyAsset_IsServedToEditorsOnly()
     {
         var page = await AddNodeAsync(Db, ContentNodeType.Page, "Pagina");

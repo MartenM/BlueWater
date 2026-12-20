@@ -27,7 +27,7 @@ public class ContentSeederTests : SqliteServiceTestBase
         roots.ShouldBe(["Actueel", "Over", "Lidmaatschap", "Tools", "Contact"]);
 
         var pages = await Db.ContentNodes.Where(n => n.Type == ContentNodeType.Page).Include(n => n.Revisions).ToListAsync();
-        pages.Count.ShouldBe(6);
+        pages.Count.ShouldBe(7);
         foreach (var page in pages)
         {
             page.Revisions.Single().Number.ShouldBe(1);
@@ -123,6 +123,28 @@ public class ContentSeederTests : SqliteServiceTestBase
         component["attrs"]!["name"]!.GetValue<string>().ShouldBe("memberList");
         component["attrs"]!["settings"]!["groupId"]!.GetValue<string>().ShouldBe(group.Id.ToString());
         component["attrs"]!["settings"]!["roleId"]!.GetValue<string>().ShouldBe(role.Id.ToString());
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 3)]
+    public async Task SeedAsync_AddsMembersOnlyDiscountPage_WithExamplesOnlyWhenAsked(bool includeExamples, int expected)
+    {
+        await _sut.SeedAsync(includeExamples);
+
+        var page = await Db.ContentNodes.Include(n => n.Revisions).SingleAsync(n => n.Slug == "kortingen");
+        page.Visibility.ShouldBe(ContentVisibility.Members);
+
+        var json = page.Revisions.Single().ContentJson;
+        var list = JsonNode.Parse(json)!["content"]!.AsArray().Single(n => n!["type"]!.GetValue<string>() == "discountList")!;
+        list["attrs"]!["items"]!.AsArray().Count.ShouldBe(expected);
+
+        var assets = await Db.PageAssets.Where(a => a.ContentNodeId == page.Id).ToListAsync();
+        assets.Count.ShouldBe(expected);
+        assets.ShouldAllBe(a => a.Status == PageAssetStatus.Ready && a.DisplayFileId != null && a.ThumbnailFileId != null);
+
+        // Also proves every banner id belongs to this page.
+        await GetService<PageContentValidator>().ValidateAsync(page.Id, json);
     }
 
     [Fact]

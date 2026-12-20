@@ -1,7 +1,7 @@
-using Bluewater.Core.Dto.Fleet;
+using Bluewater.Core.Dto.Material;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Infra.Context;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;

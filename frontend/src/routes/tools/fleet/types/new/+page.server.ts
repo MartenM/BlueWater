@@ -1,8 +1,0 @@
-import { requirePermission } from '#lib/server/auth.ts';
-import { BluePermission } from '#lib/api/apiClient.ts';
-import { resolve } from '$app/paths';
-import type { PageServerLoad } from './$types';
-
-export const load: PageServerLoad = ({ locals }) => {
-	requirePermission(locals.user, BluePermission.FleetModify, resolve('/tools/fleet/types'));
-};

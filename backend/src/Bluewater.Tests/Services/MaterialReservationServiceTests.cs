@@ -2,7 +2,7 @@ using Bluewater.Core.Dto.MaterialPlanner;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
 using Bluewater.Domain.Models;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Outings;
 using Bluewater.Tests.TestSupport;
@@ -24,21 +24,53 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
     // -------------------------------------------------------------------------
 
     [Fact]
-    public async Task GetDayAsync_GroupsBoatsByType_AndFallsBackToOverigForUntyped()
+    public async Task GetDayAsync_GroupsBoatsByType()
     {
-        var typed = await CreateBoatAsync("Skiff", typeName: "Skiff");
-        var untyped = await CreateBoatAsync("Loose", equipmentType: null);
+        var skiff = await CreateBoatAsync("Delta", typeName: "Skiff");
+        var eight = await CreateBoatAsync("De Sterke", typeName: "Acht");
 
         var result = await _sut.GetDayAsync(new DateOnly(2026, 7, 6));
 
-        result.BoatTypeGroups.ShouldContain(g => g.TypeLabel == "Skiff" && g.Boats.Any(b => b.EquipmentId == typed.Id));
-        result.BoatTypeGroups.ShouldContain(g => g.TypeLabel == "Overig" && g.Boats.Any(b => b.EquipmentId == untyped.Id));
+        result.BoatTypeGroups.Select(g => g.TypeLabel).ShouldBe(["Acht", "Skiff"]);
+        result.BoatTypeGroups[0].Boats.ShouldHaveSingleItem().EquipmentId.ShouldBe(eight.Id);
+        result.BoatTypeGroups[1].Boats.ShouldHaveSingleItem().EquipmentId.ShouldBe(skiff.Id);
     }
 
     [Fact]
-    public async Task GetDayAsync_ExcludesNonFreeFleet_AndOutOfOrderEquipment()
+    public async Task GetDayAsync_ExcludesEquipment_WhoseTypeIsNotShownInMaterialPlanner()
     {
-        await CreateBoatAsync("NotFree", freeFleet: false);
+        await CreateBoatAsync("Oars", showInMaterialPlanner: false);
+
+        var result = await _sut.GetDayAsync(new DateOnly(2026, 7, 6));
+
+        result.BoatTypeGroups.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task GetDayAsync_ExcludesUntypedEquipment()
+    {
+        await CreateBoatAsync("Loose", createEquipmentType: false);
+
+        var result = await _sut.GetDayAsync(new DateOnly(2026, 7, 6));
+
+        result.BoatTypeGroups.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CreateAsync_Throws_WhenEquipmentIsNotShownInMaterialPlanner(bool typed)
+    {
+        var equipment = await CreateBoatAsync("Oars", createEquipmentType: typed, showInMaterialPlanner: false);
+
+        await Should.ThrowAsync<FluentValidation.ValidationException>(() =>
+            _sut.CreateAsync(new CreateMaterialReservationRequest(equipment.Id, new DateOnly(2026, 7, 6), new TimeOnly(10, 0), new TimeOnly(11, 0))));
+    }
+
+    [Fact]
+    public async Task GetDayAsync_ExcludesNonFreelyBookable_AndOutOfOrderEquipment()
+    {
+        await CreateBoatAsync("NotFree", freelyBookable: false);
         await CreateBoatAsync("Broken", outOfOrder: true);
         var visible = await CreateBoatAsync("Visible");
 
@@ -159,7 +191,7 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
     [Fact]
     public async Task CreateAsync_Throws_WhenEquipmentIsNotBookable()
     {
-        var boat = await CreateBoatAsync("NotFree", freeFleet: false);
+        var boat = await CreateBoatAsync("NotFree", freelyBookable: false);
         var user = await CreateUserAsync();
         CurrentUserId = user.Id;
         CurrentServiceUserId = user.Id;
@@ -510,10 +542,11 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
 
     private async Task<Equipment> CreateBoatAsync(
         string name,
-        bool freeFleet = true,
+        bool freelyBookable = true,
         bool outOfOrder = false,
         string? typeName = null,
-        bool createEquipmentType = true)
+        bool createEquipmentType = true,
+        bool showInMaterialPlanner = true)
     {
         Guid? equipmentTypeId = null;
         if (createEquipmentType)
@@ -526,7 +559,7 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
                 Scull = true,
                 Coxed = false,
                 RowersCount = 1,
-                IsBoat = true,
+                ShowInMaterialPlanner = showInMaterialPlanner,
             };
             Db.EquipmentTypes.Add(type);
             equipmentTypeId = type.Id;
@@ -537,7 +570,7 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
             Id = Guid.NewGuid(),
             Name = name,
             EquipmentTypeId = equipmentTypeId,
-            FreeFleet = freeFleet,
+            FreelyBookable = freelyBookable,
             OutOfOrder = outOfOrder,
         };
         Db.Equipment.Add(equipment);
@@ -574,20 +607,5 @@ public class MaterialReservationServiceTests : SqliteServiceTestBase
         await Db.SaveChangesAsync();
 
         return outing.Id;
-    }
-
-    private async Task<Equipment> CreateBoatAsync(string name, EquipmentType? equipmentType)
-    {
-        var equipment = new Equipment
-        {
-            Id = Guid.NewGuid(),
-            Name = name,
-            EquipmentTypeId = equipmentType?.Id,
-            FreeFleet = true,
-            OutOfOrder = false,
-        };
-        Db.Equipment.Add(equipment);
-        await Db.SaveChangesAsync();
-        return equipment;
     }
 }

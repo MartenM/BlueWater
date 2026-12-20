@@ -855,209 +855,6 @@ namespace Bluewater.Infra.Migrations
                     b.ToTable("StoredFiles");
                 });
 
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.Equipment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly?>("DateBought")
-                        .HasColumnType("date");
-
-                    b.Property<DateOnly?>("DateBuild")
-                        .HasColumnType("date");
-
-                    b.Property<DateOnly?>("DateSold")
-                        .HasColumnType("date");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("EquipmentTypeId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("FreeFleet")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid?>("ManufacturerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("OarSetId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("OutOfOrder")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid?>("RequiredExamTypeId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("RowersWeight")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("RowersWeightMax")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EquipmentTypeId");
-
-                    b.HasIndex("ManufacturerId");
-
-                    b.HasIndex("OarSetId");
-
-                    b.HasIndex("RequiredExamTypeId");
-
-                    b.ToTable("Equipment");
-                });
-
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.EquipmentType", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("Coxed")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsBoat")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("RowersCount")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("Scull")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("EquipmentTypes");
-                });
-
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.Manufacturer", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Manufacturers");
-                });
-
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.OarSet", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DeletedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("ManufacturerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("Scull")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdatedByUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ManufacturerId");
-
-                    b.ToTable("OarSets");
-                });
-
             modelBuilder.Entity("Bluewater.Domain.Models.Gallery.Photo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1883,6 +1680,171 @@ namespace Bluewater.Infra.Migrations
                     b.HasIndex("UserGroupInstanceId");
 
                     b.ToTable("MailingTargetGroupInstances");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Material.Equipment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("DateBought")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("DateBuild")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("DateSold")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("EquipmentTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("FreelyBookable")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ManufacturerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("OutOfOrder")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ParentEquipmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RequiredExamTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("RowersWeight")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RowersWeightMax")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EquipmentTypeId");
+
+                    b.HasIndex("ManufacturerId");
+
+                    b.HasIndex("ParentEquipmentId");
+
+                    b.HasIndex("RequiredExamTypeId");
+
+                    b.ToTable("Equipment");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Material.EquipmentType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Coxed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("RowersCount")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Scull")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInMaterialPlanner")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ShowInOutingPlanner")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("EquipmentTypes");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Material.Manufacturer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Manufacturers");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.MaterialPlanner.MaterialReservation", b =>
@@ -2755,47 +2717,6 @@ namespace Bluewater.Infra.Migrations
                     b.Navigation("ThumbnailFile");
                 });
 
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.Equipment", b =>
-                {
-                    b.HasOne("Bluewater.Domain.Models.Fleet.EquipmentType", "EquipmentType")
-                        .WithMany()
-                        .HasForeignKey("EquipmentTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Bluewater.Domain.Models.Fleet.Manufacturer", "Manufacturer")
-                        .WithMany()
-                        .HasForeignKey("ManufacturerId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Bluewater.Domain.Models.Fleet.OarSet", "OarSet")
-                        .WithMany()
-                        .HasForeignKey("OarSetId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Bluewater.Domain.Models.Exams.ExamType", "RequiredExamType")
-                        .WithMany()
-                        .HasForeignKey("RequiredExamTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("EquipmentType");
-
-                    b.Navigation("Manufacturer");
-
-                    b.Navigation("OarSet");
-
-                    b.Navigation("RequiredExamType");
-                });
-
-            modelBuilder.Entity("Bluewater.Domain.Models.Fleet.OarSet", b =>
-                {
-                    b.HasOne("Bluewater.Domain.Models.Fleet.Manufacturer", "Manufacturer")
-                        .WithMany()
-                        .HasForeignKey("ManufacturerId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Manufacturer");
-                });
-
             modelBuilder.Entity("Bluewater.Domain.Models.Gallery.Photo", b =>
                 {
                     b.HasOne("Bluewater.Domain.Models.Gallery.PhotoAlbum", "Album")
@@ -3035,9 +2956,40 @@ namespace Bluewater.Infra.Migrations
                     b.Navigation("UserGroupInstance");
                 });
 
+            modelBuilder.Entity("Bluewater.Domain.Models.Material.Equipment", b =>
+                {
+                    b.HasOne("Bluewater.Domain.Models.Material.EquipmentType", "EquipmentType")
+                        .WithMany()
+                        .HasForeignKey("EquipmentTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Bluewater.Domain.Models.Material.Manufacturer", "Manufacturer")
+                        .WithMany()
+                        .HasForeignKey("ManufacturerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Bluewater.Domain.Models.Material.Equipment", "ParentEquipment")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentEquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Bluewater.Domain.Models.Exams.ExamType", "RequiredExamType")
+                        .WithMany()
+                        .HasForeignKey("RequiredExamTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("EquipmentType");
+
+                    b.Navigation("Manufacturer");
+
+                    b.Navigation("ParentEquipment");
+
+                    b.Navigation("RequiredExamType");
+                });
+
             modelBuilder.Entity("Bluewater.Domain.Models.MaterialPlanner.MaterialReservation", b =>
                 {
-                    b.HasOne("Bluewater.Domain.Models.Fleet.Equipment", "Equipment")
+                    b.HasOne("Bluewater.Domain.Models.Material.Equipment", "Equipment")
                         .WithMany()
                         .HasForeignKey("EquipmentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -3072,12 +3024,12 @@ namespace Bluewater.Infra.Migrations
 
             modelBuilder.Entity("Bluewater.Domain.Models.Outings.Outing", b =>
                 {
-                    b.HasOne("Bluewater.Domain.Models.Fleet.Equipment", "Boat")
+                    b.HasOne("Bluewater.Domain.Models.Material.Equipment", "Boat")
                         .WithMany()
                         .HasForeignKey("BoatId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Bluewater.Domain.Models.Fleet.EquipmentType", "BoatType")
+                    b.HasOne("Bluewater.Domain.Models.Material.EquipmentType", "BoatType")
                         .WithMany()
                         .HasForeignKey("BoatTypeId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -3310,6 +3262,11 @@ namespace Bluewater.Infra.Migrations
             modelBuilder.Entity("Bluewater.Domain.Models.Mail.MailingRecipient", b =>
                 {
                     b.Navigation("Links");
+                });
+
+            modelBuilder.Entity("Bluewater.Domain.Models.Material.Equipment", b =>
+                {
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Bluewater.Domain.Models.Outings.Outing", b =>

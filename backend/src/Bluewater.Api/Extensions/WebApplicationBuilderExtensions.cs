@@ -146,8 +146,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IExamTypeService, ExamTypeService>();
         builder.Services.AddScoped<IUserExamService, UserExamService>();
         builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
-        builder.Services.AddScoped<IFleetEquipmentTypeService, FleetEquipmentTypeService>();
-        builder.Services.AddScoped<IOarSetService, OarSetService>();
+        builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
         builder.Services.AddScoped<IEquipmentService, EquipmentService>();
         builder.Services.AddScoped<IMemberClusterService, MemberClusterService>();
         builder.Services.AddScoped<ISignupCategoryService, SignupCategoryService>();

@@ -19,13 +19,14 @@ public static class WebApplicationExtensions
         var seedingOptions = scope.ServiceProvider.GetRequiredService<IOptions<SeedingOptions>>().Value;
 
         // Development seeding, or forced via config (e.g. for demo environments):
-        if (app.Environment.IsDevelopment() || seedingOptions.ForceDevelopmentSeed)
+        var developmentSeed = app.Environment.IsDevelopment() || seedingOptions.ForceDevelopmentSeed;
+        if (developmentSeed)
             await seeder.SeedDevelopmentAsync();
         else
             await seeder.SeedProductionAsync();
 
         // Content tree (navbar + starter pages): both environments, only while the tree is empty.
-        await scope.ServiceProvider.GetRequiredService<ContentSeeder>().SeedAsync();
+        await scope.ServiceProvider.GetRequiredService<ContentSeeder>().SeedAsync(includeExamples: developmentSeed);
 
         // Daily removal of expired opt-in page redirects (they're ignored once expired anyway).
         scope.ServiceProvider.GetRequiredService<IRecurringJobManager>()

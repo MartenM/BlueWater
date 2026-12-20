@@ -24,12 +24,13 @@ public class UpsertOutingRequestValidator : AbstractValidator<UpsertOutingReques
             .WithMessage("BoatTypeDifferent must be empty when BoatTypeId is set.");
 
         RuleFor(x => x.BoatTypeId)
-            .MustAsync(async (id, ct) => id is null || await db.EquipmentTypes.AnyAsync(x => x.Id == id && x.IsBoat, ct))
-            .WithMessage(x => $"BoatType '{x.BoatTypeId}' does not exist or is not a boat type.");
+            .MustAsync(async (id, ct) => id is null || await db.EquipmentTypes.AnyAsync(x => x.Id == id && x.ShowInOutingPlanner, ct))
+            .WithMessage(x => $"BoatType '{x.BoatTypeId}' does not exist or is not available in the outing planner.");
 
         RuleFor(x => x.BoatId)
-            .MustAsync(async (id, ct) => id is null || await db.Equipment.AnyAsync(x => x.Id == id, ct))
-            .WithMessage(x => $"Boat '{x.BoatId}' does not exist.");
+            .MustAsync(async (id, ct) => id is null || await db.Equipment.AnyAsync(x => x.Id == id
+                && x.EquipmentType != null && x.EquipmentType.ShowInOutingPlanner, ct))
+            .WithMessage(x => $"Boat '{x.BoatId}' does not exist or is not available in the outing planner.");
 
         RuleFor(x => x)
             .MustAsync(async (request, ct) =>

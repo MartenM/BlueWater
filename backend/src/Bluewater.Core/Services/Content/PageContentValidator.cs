@@ -18,12 +18,13 @@ namespace Bluewater.Core.Services.Content;
 public partial class PageContentValidator
 {
     public const int MaxJsonLength = 1_000_000;
+    public const int MaxDiscounts = 100;
     private const int MaxDepth = 32;
 
     private static readonly HashSet<string> BlockTypes =
     [
         "paragraph", "heading", "bulletList", "orderedList", "blockquote", "horizontalRule",
-        "pageImage", "pageFile", "youtube", "component",
+        "pageImage", "pageFile", "youtube", "discountList", "component",
     ];
 
     private static readonly HashSet<string> InlineTypes = ["text", "hardBreak"];
@@ -172,6 +173,10 @@ public partial class PageContentValidator
                 result["attrs"] = new JsonObject { ["videoId"] = videoId };
                 break;
 
+            case "discountList":
+                result["attrs"] = new JsonObject { ["items"] = NormalizeDiscounts(node, state) };
+                break;
+
             case "component":
                 var name = ReadString(node, "name");
                 if (string.IsNullOrEmpty(name)) throw Invalid("Component zonder naam.");
@@ -179,6 +184,27 @@ public partial class PageContentValidator
                 // Settings are normalized after the walk (needs async DB lookups).
                 state.Components.Add((result, name, settings?.DeepClone().AsObject() ?? new JsonObject()));
                 break;
+        }
+
+        return result;
+    }
+
+    /// <summary>Discounts live entirely in the page content; their banners are ordinary page assets.</summary>
+    private static JsonArray NormalizeDiscounts(JsonObject node, State state)
+    {
+        if ((node["attrs"] as JsonObject)?["items"] is not JsonArray items) throw Invalid("Ongeldige kortingenlijst.");
+        if (items.Count > MaxDiscounts) throw Invalid($"Een lijst kan maximaal {MaxDiscounts} kortingen bevatten.");
+
+        var result = new JsonArray();
+        foreach (var item in items)
+        {
+            if (item is not JsonObject obj) throw Invalid("Ongeldige korting.");
+            result.Add(new JsonObject
+            {
+                ["title"] = Limit(ReadString(obj, "title", fromAttrs: false)?.Trim(), 200) ?? throw Invalid("Een korting heeft een titel nodig."),
+                ["description"] = Limit(ReadString(obj, "description", fromAttrs: false)?.Trim(), 2000) ?? throw Invalid("Een korting heeft een beschrijving nodig."),
+                ["assetId"] = ReadAsset(obj, PageAssetKind.Image, state, fromAttrs: false).ToString(),
+            });
         }
 
         return result;
@@ -223,9 +249,9 @@ public partial class PageContentValidator
                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeMailto);
     }
 
-    private static Guid ReadAsset(JsonObject node, PageAssetKind kind, State state)
+    private static Guid ReadAsset(JsonObject node, PageAssetKind kind, State state, bool fromAttrs = true)
     {
-        var raw = ReadString(node, "assetId");
+        var raw = ReadString(node, "assetId", fromAttrs);
         if (!Guid.TryParse(raw, out var id)) throw Invalid("Bestand ontbreekt.");
         state.Assets.Add((id, kind));
         return id;

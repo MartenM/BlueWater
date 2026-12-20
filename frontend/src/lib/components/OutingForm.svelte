@@ -3,7 +3,7 @@
 	import { UpsertOutingRequest } from '#lib/api/apiClient.ts';
 	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
-		EquipmentDto,
+		EquipmentLookupDto,
 		EquipmentTypeDto,
 		MaterialReservationConflictDto,
 		OutingDetailDto,
@@ -55,7 +55,7 @@
 
 	let instances = $state<OutingMyInstanceDto[]>([]);
 	let boatTypes = $state<EquipmentTypeDto[]>([]);
-	let boats = $state<EquipmentDto[]>([]);
+	let boats = $state<EquipmentLookupDto[]>([]);
 
 	const availableBoats = $derived(
 		boatTypeId ? boats.filter((b) => b.equipmentTypeId === boatTypeId) : boats
@@ -116,14 +116,14 @@
 
 	onMount(async () => {
 		try {
-			const [myInstances, types, equipmentPage] = await Promise.all([
+			const [myInstances, types, outingBoats] = await Promise.all([
 				apiClient.myInstances(),
 				apiClient.typesAll2(),
-				apiClient.fleetGET(1, 200, undefined)
+				apiClient.lookup(true)
 			]);
 			instances = myInstances;
-			boatTypes = types.filter((t) => t.isBoat);
-			boats = equipmentPage.items;
+			boatTypes = types.filter((t) => t.showInOutingPlanner);
+			boats = outingBoats;
 		} catch {
 			// non-fatal; selects just stay empty
 		}

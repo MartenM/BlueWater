@@ -1,6 +1,7 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import ComponentNodeView from '#lib/components/content/editor/ComponentNodeView.svelte';
+import DiscountListNodeView from '#lib/components/content/editor/DiscountListNodeView.svelte';
 import FileNodeView from '#lib/components/content/editor/FileNodeView.svelte';
 import ImageNodeView from '#lib/components/content/editor/ImageNodeView.svelte';
 import YouTubeNodeView from '#lib/components/content/editor/YouTubeNodeView.svelte';
@@ -16,6 +17,24 @@ function dataAttr(name: string, fallback: string | null = null) {
 		parseHTML: (el: HTMLElement) => el.getAttribute(htmlName) ?? fallback,
 		renderHTML: (attrs: Record<string, unknown>) =>
 			attrs[name] == null ? {} : { [htmlName]: String(attrs[name]) }
+	};
+}
+
+/** Structured attribute, round-tripped as JSON through a `data-*` HTML attribute for copy/paste. */
+function jsonAttr<T>(name: string, fallback: T) {
+	const htmlName = `data-${name}`;
+	return {
+		default: fallback,
+		parseHTML: (el: HTMLElement): T => {
+			try {
+				return JSON.parse(el.getAttribute(htmlName) ?? '') as T;
+			} catch {
+				return fallback;
+			}
+		},
+		renderHTML: (attrs: Record<string, unknown>) => ({
+			[htmlName]: JSON.stringify(attrs[name] ?? fallback)
+		})
 	};
 }
 
@@ -74,24 +93,22 @@ export const YouTube = Node.create({
 	}
 });
 
+export const DiscountList = Node.create({
+	...atomBlock('discountList', 'discount-list'),
+	addAttributes() {
+		return { items: jsonAttr('items', []) };
+	},
+	addNodeView() {
+		return svelteBlockNodeView(DiscountListNodeView);
+	}
+});
+
 export const PageComponent = Node.create({
 	...atomBlock('component', 'page-component'),
 	addAttributes() {
 		return {
 			name: dataAttr('name'),
-			settings: {
-				default: {},
-				parseHTML: (el: HTMLElement) => {
-					try {
-						return JSON.parse(el.getAttribute('data-settings') ?? '{}');
-					} catch {
-						return {};
-					}
-				},
-				renderHTML: (attrs: Record<string, unknown>) => ({
-					'data-settings': JSON.stringify(attrs.settings ?? {})
-				})
-			}
+			settings: jsonAttr('settings', {})
 		};
 	},
 	addNodeView() {
@@ -116,6 +133,7 @@ export function pageEditorExtensions(hooks: PageEditorHooks) {
 		PageImage,
 		PageFile,
 		YouTube,
+		DiscountList,
 		PageComponent,
 		PageEditorHooksExtension.configure(hooks)
 	];

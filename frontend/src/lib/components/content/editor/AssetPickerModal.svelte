@@ -34,7 +34,9 @@
 
 	// While images are being resized in the background, poll so their thumbnails appear.
 	$effect(() => {
-		if (!dialog?.open || !visible.some((a) => a.status === PageAssetStatus.Processing)) return;
+		// Read `visible` first: `dialog.open` isn't reactive, so checking it first would leave nothing to track.
+		const processing = visible.some((a) => a.status === PageAssetStatus.Processing);
+		if (!processing || !dialog?.open) return;
 		const timer = setTimeout(() => void refresh(true), 3000);
 		return () => clearTimeout(timer);
 	});

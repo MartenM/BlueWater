@@ -105,6 +105,55 @@ public class PageContentValidatorTests : SqliteServiceTestBase
         await Should.ThrowAsync<BlueValidationException>(() => _sut.ValidateAsync(page.Id, DocOf(MemberListBlock(Guid.NewGuid()))));
     }
 
+    [Fact]
+    public async Task ValidateAsync_NormalizesDiscountList()
+    {
+        var page = await AddNodeAsync(Db, ContentNodeType.Page, "Pagina");
+        var banner = await AddAssetAsync(Db, page.Id, PageAssetKind.Image, await StoreFileAsync());
+        var block = """{"type":"discountList","attrs":{"extra":1,"items":[{"title":" Korting ","description":"Regel 1\nRegel 2 ","assetId":"ASSET","extra":true}]}}"""
+            .Replace("ASSET", banner.Id.ToString());
+
+        var result = JsonNode.Parse(await _sut.ValidateAsync(page.Id, DocOf(block, DiscountListBlock())))!;
+
+        var attrs = result["content"]![0]!["attrs"]!.AsObject();
+        attrs.Select(p => p.Key).ShouldBe(["items"]);
+        var item = attrs["items"]!.AsArray().ShouldHaveSingleItem()!.AsObject();
+        item.Select(p => p.Key).ShouldBe(["title", "description", "assetId"]);
+        item["title"]!.GetValue<string>().ShouldBe("Korting");
+        item["description"]!.GetValue<string>().ShouldBe("Regel 1\nRegel 2");
+        result["content"]![1]!["attrs"]!["items"]!.AsArray().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ValidateAsync_RejectsInvalidDiscounts()
+    {
+        var page = await AddNodeAsync(Db, ContentNodeType.Page, "Pagina");
+        var other = await AddNodeAsync(Db, ContentNodeType.Page, "Ander");
+        var banner = await AddAssetAsync(Db, page.Id, PageAssetKind.Image, await StoreFileAsync());
+        var document = await AddAssetAsync(Db, page.Id, PageAssetKind.Document, await StoreFileAsync());
+        var foreign = await AddAssetAsync(Db, other.Id, PageAssetKind.Image, await StoreFileAsync());
+
+        var valid = DiscountListBlock(banner.Id);
+        await _sut.ValidateAsync(page.Id, DocOf(valid));
+
+        string[] invalid =
+        [
+            """{"type":"discountList"}""",
+            """{"type":"discountList","attrs":{"items":{}}}""",
+            """{"type":"discountList","attrs":{"items":["x"]}}""",
+            valid.Replace("Korting", " "),
+            valid.Replace("Korting", new string('a', 201)),
+            valid.Replace("Uitleg", " "),
+            valid.Replace("Uitleg", new string('a', 2001)),
+            valid.Replace(banner.Id.ToString(), ""),
+            DiscountListBlock(foreign.Id),
+            DiscountListBlock(document.Id),
+            DiscountListBlock(Enumerable.Repeat(banner.Id, PageContentValidator.MaxDiscounts + 1).ToArray()),
+        ];
+        foreach (var block in invalid)
+            await Should.ThrowAsync<BlueValidationException>(() => _sut.ValidateAsync(page.Id, DocOf(block)), block);
+    }
+
     private async Task<Guid> StoreFileAsync() =>
         (await GetService<IFileStorageService>().StoreAsync(FileCategory.PhotosFull, new MemoryStream([1]), "f", "application/octet-stream")).Id;
 

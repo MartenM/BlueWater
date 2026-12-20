@@ -4,10 +4,10 @@
 	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import type {
 		EquipmentDto,
+		EquipmentLookupDto,
 		EquipmentTypeDto,
 		ExamTypeDto,
-		ManufacturerDto,
-		OarSetDto
+		ManufacturerDto
 	} from '#lib/api/apiClient.ts';
 	import { BlueForm, apiClient } from '#lib';
 	import FormField from './FormField.svelte';
@@ -26,9 +26,9 @@
 	let description = $state(untrack(() => equipment?.description) ?? '');
 	let equipmentTypeId = $state(untrack(() => equipment?.equipmentTypeId) ?? '');
 	let manufacturerId = $state(untrack(() => equipment?.manufacturerId) ?? '');
-	let oarSetId = $state(untrack(() => equipment?.oarSetId) ?? '');
+	let parentEquipmentId = $state(untrack(() => equipment?.parentEquipmentId) ?? '');
 	let requiredExamTypeId = $state(untrack(() => equipment?.requiredExamTypeId) ?? '');
-	let freeFleet = $state(untrack(() => equipment?.freeFleet) ?? false);
+	let freelyBookable = $state(untrack(() => equipment?.freelyBookable) ?? false);
 	let outOfOrder = $state(untrack(() => equipment?.outOfOrder) ?? false);
 	let rowersWeight = $state(untrack(() => equipment?.rowersWeight?.toString()) ?? '');
 	let rowersWeightMax = $state(untrack(() => equipment?.rowersWeightMax?.toString()) ?? '');
@@ -38,8 +38,14 @@
 
 	let types = $state<EquipmentTypeDto[]>([]);
 	let manufacturers = $state<ManufacturerDto[]>([]);
-	let oarSets = $state<OarSetDto[]>([]);
+	let lookup = $state<EquipmentLookupDto[]>([]);
 	let examTypes = $state<ExamTypeDto[]>([]);
+
+	// Links are one level deep: linked material can't be a parent, and a parent can't be linked itself.
+	const hasChildren = $derived((equipment?.children.length ?? 0) > 0);
+	const possibleParents = $derived(
+		lookup.filter((e) => e.id !== equipment?.id && !e.parentEquipmentId)
+	);
 
 	const form = new FormState();
 
@@ -54,10 +60,10 @@
 
 	onMount(async () => {
 		try {
-			[types, manufacturers, oarSets, examTypes] = await Promise.all([
+			[types, manufacturers, lookup, examTypes] = await Promise.all([
 				apiClient.typesAll2(),
 				apiClient.manufacturersAll(),
-				apiClient.oarSetsAll(),
+				apiClient.lookup(undefined),
 				apiClient.typesAll()
 			]);
 		} catch {
@@ -76,9 +82,9 @@
 				description: description || undefined,
 				equipmentTypeId: equipmentTypeId || undefined,
 				manufacturerId: manufacturerId || undefined,
-				oarSetId: oarSetId || undefined,
+				parentEquipmentId: parentEquipmentId || undefined,
 				requiredExamTypeId: requiredExamTypeId || undefined,
-				freeFleet,
+				freelyBookable,
 				outOfOrder,
 				rowersWeight: rowersWeight ? parseInt(rowersWeight) : undefined,
 				rowersWeightMax: rowersWeightMax ? parseInt(rowersWeightMax) : undefined,
@@ -125,6 +131,9 @@
 					<option value={t.id}>{t.name} ({t.code})</option>
 				{/each}
 			</select>
+			<span class="text-xs text-gray-500">
+				Materiaal zonder type verschijnt niet in de planners.
+			</span>
 		{/snippet}
 	</FormField>
 
@@ -144,19 +153,25 @@
 		{/snippet}
 	</FormField>
 
-	<FormField label="Riemstel" errors={form.errorsFor('oarSetId')}>
+	<FormField label="Gekoppeld aan" errors={form.errorsFor('parentEquipmentId')}>
 		{#snippet children(invalid)}
 			<select
-				bind:value={oarSetId}
+				disabled={hasChildren}
+				bind:value={parentEquipmentId}
 				class="rounded-md focus:border-primary focus:ring-primary {invalid
 					? 'border-red-400'
-					: 'border-gray-300'}"
+					: 'border-gray-300'} disabled:bg-gray-50 disabled:text-gray-500"
 			>
 				<option value="">— geen —</option>
-				{#each oarSets as o (o.id)}
-					<option value={o.id}>{o.name}</option>
+				{#each possibleParents as p (p.id)}
+					<option value={p.id}>{p.name}</option>
 				{/each}
 			</select>
+			{#if hasChildren}
+				<span class="text-xs text-gray-500">
+					Dit materiaal heeft zelf gekoppeld materiaal en kan daarom niet gekoppeld worden.
+				</span>
+			{/if}
 		{/snippet}
 	</FormField>
 
@@ -244,10 +259,10 @@
 		<label class="flex items-center gap-2 text-sm text-gray-700">
 			<input
 				type="checkbox"
-				bind:checked={freeFleet}
+				bind:checked={freelyBookable}
 				class="rounded text-primary focus:ring-primary"
 			/>
-			Vrije vloot (te boeken door iedereen)
+			Vrij te boeken (door iedereen)
 		</label>
 		<label class="flex items-center gap-2 text-sm text-gray-700">
 			<input

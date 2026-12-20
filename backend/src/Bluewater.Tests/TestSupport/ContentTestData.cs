@@ -129,6 +129,12 @@ public static class ContentTestData
     public static string FileBlock(Guid assetId) =>
         "{\"type\":\"pageFile\",\"attrs\":{\"assetId\":\"" + assetId + "\"}}";
 
+    /// <summary>A discountList with one valid discount per banner asset.</summary>
+    public static string DiscountListBlock(params Guid[] assetIds) =>
+        "{\"type\":\"discountList\",\"attrs\":{\"items\":[" +
+        string.Join(",", assetIds.Select(id => "{\"title\":\"Korting\",\"description\":\"Uitleg\",\"assetId\":\"" + id + "\"}")) +
+        "]}}";
+
     public static string MemberListBlock(Guid groupId, Guid? roleId = null, bool showPhoto = true, bool showRole = true) =>
         "{\"type\":\"component\",\"attrs\":{\"name\":\"memberList\",\"settings\":{\"groupId\":\"" + groupId + "\",\"roleId\":" +
         (roleId == null ? "null" : "\"" + roleId + "\"") + ",\"showPhoto\":" + (showPhoto ? "true" : "false") +

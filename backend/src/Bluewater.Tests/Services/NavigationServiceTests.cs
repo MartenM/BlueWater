@@ -84,7 +84,7 @@ public class NavigationServiceTests : SqliteServiceTestBase
     public async Task GetMenuAsync_HidesBuiltInRoutes_TheCallerCannotOpen()
     {
         var tools = await AddAsync(ContentNodeType.Group, "Tools", slug: "tools");
-        await AddAsync(ContentNodeType.BuiltIn, "Vloot", tools, builtInRouteKey: "tools.fleet");
+        await AddAsync(ContentNodeType.BuiltIn, "Materiaal", tools, builtInRouteKey: "tools.material");
         await AddAsync(ContentNodeType.BuiltIn, "Profiel", builtInRouteKey: "profile", sortOrder: 1);
         await AddAsync(ContentNodeType.BuiltIn, "Onbekend", builtInRouteKey: "does-not-exist", sortOrder: 2);
 
@@ -96,10 +96,10 @@ public class NavigationServiceTests : SqliteServiceTestBase
         (await _sut.GetMenuAsync()).Select(i => i.Label).ShouldBe(["Profiel"]);
 
         // With the route's permission the Tools group appears.
-        CurrentUserPermissions.Add(BluePermission.FleetView);
+        CurrentUserPermissions.Add(BluePermission.MaterialView);
         var menu = await _sut.GetMenuAsync();
         menu.Select(i => i.Label).ShouldBe(["Tools", "Profiel"]);
-        menu[0].Children.Single().Href.ShouldBe("/tools/fleet");
+        menu[0].Children.Single().Href.ShouldBe("/tools/material");
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class NavigationServiceTests : SqliteServiceTestBase
     {
         var tools = await AddAsync(ContentNodeType.Group, "Tools", slug: "tools");
         var planning = await AddAsync(ContentNodeType.Group, "Planning", tools, slug: "planning", icon: "calendar-days");
-        await AddAsync(ContentNodeType.BuiltIn, "Vloot", planning, builtInRouteKey: "tools.fleet", icon: "ship");
+        await AddAsync(ContentNodeType.BuiltIn, "Materiaal", planning, builtInRouteKey: "tools.material", icon: "ship");
         var website = await AddAsync(ContentNodeType.Group, "Website", tools, slug: "website", sortOrder: 1);
         await AddAsync(ContentNodeType.BuiltIn, "Pagina's", website, builtInRouteKey: "tools.pages");
 
@@ -138,13 +138,13 @@ public class NavigationServiceTests : SqliteServiceTestBase
         await LogInAsync();
         (await _sut.GetMenuAsync()).ShouldBeEmpty();
 
-        // Only fleet: Planning column remains, Website column dropped.
-        CurrentUserPermissions.Add(BluePermission.FleetView);
+        // Only material: Planning column remains, Website column dropped.
+        CurrentUserPermissions.Add(BluePermission.MaterialView);
         var column = (await _sut.GetMenuAsync()).Single().Children.Single();
         column.Label.ShouldBe("Planning");
         column.Icon.ShouldBe("calendar-days");
         column.Href.ShouldBeNull();
-        column.Children.Single().Href.ShouldBe("/tools/fleet");
+        column.Children.Single().Href.ShouldBe("/tools/material");
         column.Children.Single().Icon.ShouldBe("ship");
 
         // Both: two columns in sort order.

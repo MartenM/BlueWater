@@ -12,6 +12,13 @@ export interface ContentNode {
 	text?: string;
 }
 
+/** One entry in a `discountList` node's `items`; the banner is a page asset. */
+export interface Discount {
+	title: string;
+	description: string;
+	assetId: string;
+}
+
 /**
  * Component-data keys: each `component` node's key is its 0-based index among all component nodes
  * in depth-first pre-order (document reading order), matching the backend's PageDocument convention.

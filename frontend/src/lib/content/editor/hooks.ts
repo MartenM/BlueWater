@@ -1,5 +1,6 @@
 import { Extension, type Editor } from '@tiptap/core';
 import type { ComponentSettings } from '#lib/content/components/registry.ts';
+import type { Discount } from '#lib/content/document.ts';
 
 /** Callbacks the page editor provides to node views (via the `pageEditorHooks` extension). */
 export interface PageEditorHooks {
@@ -9,6 +10,7 @@ export interface PageEditorHooks {
 		settings: ComponentSettings,
 		apply: (settings: ComponentSettings) => void
 	) => void;
+	editDiscounts: (items: Discount[], apply: (items: Discount[]) => void) => void;
 }
 
 const HOOKS = 'pageEditorHooks';

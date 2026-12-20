@@ -35,7 +35,7 @@ public class MaterialReservationService : IMaterialReservationService
     {
         var boats = await _db.Equipment
             .AsNoTracking()
-            .Where(e => e.FreeFleet && !e.OutOfOrder)
+            .Where(e => e.EquipmentType != null && e.EquipmentType.ShowInMaterialPlanner && e.FreelyBookable && !e.OutOfOrder)
             .Include(e => e.EquipmentType)
             .ToListAsync();
 
@@ -57,7 +57,7 @@ public class MaterialReservationService : IMaterialReservationService
             .ToDictionary(g => g.Key, g => g.OrderBy(r => r.StartTime).Select(r => ToDto(r, owners)).ToList());
 
         var boatTypeGroups = boats
-            .GroupBy(e => (e.EquipmentTypeId, TypeLabel: e.EquipmentType?.Name ?? "Overig"))
+            .GroupBy(e => (e.EquipmentTypeId, TypeLabel: e.EquipmentType!.Name))
             .OrderBy(g => g.Key.TypeLabel)
             .Select(g => new MaterialPlannerBoatTypeGroupDto(
                 g.Key.EquipmentTypeId,

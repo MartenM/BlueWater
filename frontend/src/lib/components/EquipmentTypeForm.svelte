@@ -21,7 +21,8 @@
 	let scull = $state(untrack(() => equipmentType?.scull) ?? false);
 	let coxed = $state(untrack(() => equipmentType?.coxed) ?? false);
 	let rowersCount = $state(untrack(() => equipmentType?.rowersCount) ?? 1);
-	let isBoat = $state(untrack(() => equipmentType?.isBoat) ?? true);
+	let showInMaterialPlanner = $state(untrack(() => equipmentType?.showInMaterialPlanner) ?? true);
+	let showInOutingPlanner = $state(untrack(() => equipmentType?.showInOutingPlanner) ?? true);
 	const form = new FormState();
 </script>
 
@@ -29,7 +30,17 @@
 	{form}
 	{submitLabel}
 	onsubmit={() =>
-		onSubmit(new UpsertEquipmentTypeRequest({ code, name, scull, coxed, rowersCount, isBoat }))}
+		onSubmit(
+			new UpsertEquipmentTypeRequest({
+				code,
+				name,
+				scull,
+				coxed,
+				rowersCount,
+				showInMaterialPlanner,
+				showInOutingPlanner
+			})
+		)}
 >
 	<FormField label="Code" errors={form.errorsFor('code')}>
 		{#snippet children(invalid)}
@@ -75,10 +86,18 @@
 		<label class="flex items-center gap-2 text-sm text-gray-700">
 			<input
 				type="checkbox"
-				bind:checked={isBoat}
+				bind:checked={showInMaterialPlanner}
 				class="rounded text-primary focus:ring-primary"
 			/>
-			Boot
+			Tonen in Materiaalplanner
+		</label>
+		<label class="flex items-center gap-2 text-sm text-gray-700">
+			<input
+				type="checkbox"
+				bind:checked={showInOutingPlanner}
+				class="rounded text-primary focus:ring-primary"
+			/>
+			Tonen in Outing Planner
 		</label>
 		<label class="flex items-center gap-2 text-sm text-gray-700">
 			<input type="checkbox" bind:checked={scull} class="rounded text-primary focus:ring-primary" />

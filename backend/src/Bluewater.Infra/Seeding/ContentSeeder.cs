@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using Bluewater.Domain.Models.Content;
+using Bluewater.Domain.Models.Files;
+using Bluewater.Infra.Services.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -14,21 +16,35 @@ namespace Bluewater.Infra.Context;
 /// </summary>
 public class ContentSeeder
 {
+    private static readonly string SeedImagesPath = Path.Combine(AppContext.BaseDirectory, "Seeding", "Data", "Images");
+
     private readonly BluewaterContext _context;
+    private readonly IFileStorageService _fileStorage;
+    private readonly IImageProcessingService _imageProcessing;
     private readonly ILogger<ContentSeeder> _logger;
 
-    public ContentSeeder(BluewaterContext context, ILogger<ContentSeeder> logger)
+    public ContentSeeder(
+        BluewaterContext context,
+        IFileStorageService fileStorage,
+        IImageProcessingService imageProcessing,
+        ILogger<ContentSeeder> logger)
     {
         _context = context;
+        _fileStorage = fileStorage;
+        _imageProcessing = imageProcessing;
         _logger = logger;
     }
 
-    public async Task SeedAsync()
+    /// <param name="includeExamples">Also seed fictional example discounts; leave off in production.</param>
+    public async Task SeedAsync(bool includeExamples = false)
     {
         if (await _context.ContentNodes.IgnoreQueryFilters().AnyAsync())
             return;
 
         _logger.LogInformation("Seeding content tree...");
+
+        // Before any node is added: storing a file saves the context, which must not persist half a tree.
+        var discounts = includeExamples ? await CreateExampleDiscountsAsync() : [];
 
         var now = DateTime.UtcNow;
         var sort = 0;
@@ -51,6 +67,12 @@ public class ContentSeeder
         var lidmaatschap = Group("Lidmaatschap", "lidmaatschap", null, sort++);
         Page("Word lid", "word-lid", lidmaatschap, 0, now, WordLidContent());
         Page("Contributie", "contributie", lidmaatschap, 1, now, ContributieContent());
+        var kortingen = Page("Kortingen", "kortingen", lidmaatschap, 2, now, KortingenContent(discounts), ContentVisibility.Members);
+        foreach (var (_, _, banner) in discounts)
+        {
+            banner.ContentNodeId = kortingen.Id;
+            _context.PageAssets.Add(banner);
+        }
 
         // Tools: every entry auto-hides for callers without the route's permission, a column group
         // disappears when none of its entries remain, and Tools itself disappears when all columns do.
@@ -63,7 +85,7 @@ public class ContentSeeder
                 ["Outing Planner", "tools.outing-planner", "sailboat"],
                 ["Beschikbaarheid", "tools.availability-planner", "calendar-check"],
                 ["Materiaalplanner", "tools.material-planner", "calendar-range"],
-                ["Vloot beheer", "tools.fleet", "ship"],
+                ["Materiaalbeheer", "tools.material", "ship"],
             ]),
             ("Leden & Groepen", "leden-groepen", "users",
             [
@@ -107,9 +129,11 @@ public class ContentSeeder
     private void BuiltIn(string label, string routeKey, ContentNode parent, int sortOrder, string? icon = null) =>
         Add(new ContentNode { Type = ContentNodeType.BuiltIn, MenuLabel = label, BuiltInRouteKey = routeKey, Icon = icon }, parent, sortOrder);
 
-    private void Page(string label, string slug, ContentNode? parent, int sortOrder, DateTime now, JsonObject content)
+    private ContentNode Page(string label, string slug, ContentNode? parent, int sortOrder, DateTime now, JsonObject content,
+        ContentVisibility visibility = ContentVisibility.Public)
     {
         var page = Add(new ContentNode { Type = ContentNodeType.Page, MenuLabel = label, Slug = slug }, parent, sortOrder);
+        page.Visibility = visibility;
 
         _context.PageRevisions.Add(new PageRevision
         {
@@ -120,6 +144,7 @@ public class ContentSeeder
             ContentJson = content.ToJsonString(),
             PublishedAt = now,
         });
+        return page;
     }
 
     private ContentNode Add(ContentNode node, ContentNode? parent, int sortOrder)
@@ -254,6 +279,57 @@ public class ContentSeeder
             "Studenten: gereduceerd tarief op vertoon van een geldige studentenkaart",
             "Donateurs: vrijwillige bijdrage, zonder roeirechten"),
         P("Voor de actuele bedragen en betalingsregelingen kun je contact opnemen met de penningmeester."));
+
+    private static JsonObject KortingenContent(List<(string Title, string Description, PageAsset Banner)> discounts) => Doc(
+        P("Als lid van de vereniging profiteer je van kortingen bij verschillende bedrijven. Hieronder vind je het actuele aanbod."),
+        new JsonObject
+        {
+            ["type"] = "discountList",
+            ["attrs"] = new JsonObject
+            {
+                ["items"] = new JsonArray(discounts.Select(d => (JsonNode)new JsonObject
+                {
+                    ["title"] = d.Title,
+                    ["description"] = d.Description,
+                    ["assetId"] = d.Banner.Id.ToString(),
+                }).ToArray()),
+            },
+        });
+
+    private async Task<List<(string Title, string Description, PageAsset Banner)>> CreateExampleDiscountsAsync() =>
+    [
+        ("15% korting op roeikleding", "Bij Haal & Co krijg je 15% korting op de hele collectie roeikleding.\nGebruik de code ROEI15 bij het afrekenen.",
+            await CreateBannerAsync("discount-clothing.png")),
+        ("Gratis koffie bij je lunch", "Laat bij Café De Stuurman je lidmaatschap zien en krijg een gratis kop koffie bij elke lunch.",
+            await CreateBannerAsync("discount-cafe.png")),
+        ("10% korting op fysiotherapie", "Leden krijgen bij Fysio Bakboord 10% korting op hun eerste vijf behandelingen.\nVermeld je lidmaatschap bij het maken van een afspraak.",
+            await CreateBannerAsync("discount-physio.png")),
+    ];
+
+    // Processed inline because PageAssetProcessingJob lives in Core, which Infra can't reach.
+    private async Task<PageAsset> CreateBannerAsync(string fileName)
+    {
+        var bytes = await File.ReadAllBytesAsync(Path.Combine(SeedImagesPath, fileName));
+        var processed = _imageProcessing.Process(new MemoryStream(bytes), watermarkPng: null);
+
+        var id = Guid.NewGuid();
+        var original = await _fileStorage.StoreAsync(FileCategory.PhotosFull, new MemoryStream(bytes), fileName, "image/png");
+        var display = await _fileStorage.StoreAsync(FileCategory.PhotosDisplay, new MemoryStream(processed.Display), $"{id}-display.jpg", "image/jpeg");
+        var thumbnail = await _fileStorage.StoreAsync(FileCategory.PhotosThumbnails, new MemoryStream(processed.Thumbnail), $"{id}-thumb.jpg", "image/jpeg");
+
+        return new PageAsset
+        {
+            Id = id,
+            Kind = PageAssetKind.Image,
+            FileName = fileName,
+            ContentType = "image/png",
+            Size = bytes.Length,
+            OriginalFileId = original.Id,
+            DisplayFileId = display.Id,
+            ThumbnailFileId = thumbnail.Id,
+            Status = PageAssetStatus.Ready,
+        };
+    }
 
     private static JsonObject ContactContent() => Doc(
         H(2, "Contact"),

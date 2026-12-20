@@ -2,7 +2,7 @@ using Bluewater.Core.Dto.Outings;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
 using Bluewater.Domain.Models;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Outings;
 using Bluewater.Tests.TestSupport;
@@ -123,14 +123,28 @@ public class OutingServiceTests : SqliteServiceTestBase
     }
 
     [Fact]
-    public async Task CreateAsync_Throws_WhenBoatTypeIsNotABoat()
+    public async Task CreateAsync_Throws_WhenBoatTypeIsNotShownInOutingPlanner()
     {
         var (instance, user) = await CreateInstanceWithMemberAsync();
         CurrentServiceUserId = user.Id;
-        var nonBoatType = await CreateEquipmentTypeAsync(rowersCount: 0, coxed: false, isBoat: false);
+        var hiddenType = await CreateEquipmentTypeAsync(rowersCount: 0, coxed: false, showInOutingPlanner: false);
 
         await Should.ThrowAsync<FluentValidation.ValidationException>(() =>
-            _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, nonBoatType.Id, null, null, null)));
+            _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, hiddenType.Id, null, null, null)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CreateAsync_Throws_WhenBoatIsNotShownInOutingPlanner_AndNoBoatTypeIsSet(bool typed)
+    {
+        var (instance, user) = await CreateInstanceWithMemberAsync();
+        CurrentServiceUserId = user.Id;
+        var type = typed ? await CreateEquipmentTypeAsync(rowersCount: 0, coxed: false, showInOutingPlanner: false) : null;
+        var equipment = await CreateEquipmentAsync("Oars", type?.Id);
+
+        await Should.ThrowAsync<FluentValidation.ValidationException>(() =>
+            _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, null, null, equipment.Id, null)));
     }
 
     [Fact]
@@ -149,7 +163,7 @@ public class OutingServiceTests : SqliteServiceTestBase
     {
         var (instance, user) = await CreateInstanceWithMemberAsync();
         CurrentServiceUserId = user.Id;
-        var boatType = await CreateEquipmentTypeAsync(rowersCount: 4, coxed: false, isBoat: true);
+        var boatType = await CreateEquipmentTypeAsync(rowersCount: 4, coxed: false, showInOutingPlanner: true);
 
         await Should.ThrowAsync<FluentValidation.ValidationException>(() =>
             _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, boatType.Id, "Other", null, null)));
@@ -205,7 +219,7 @@ public class OutingServiceTests : SqliteServiceTestBase
     public async Task SetParticipantRoleAsync_DowngradesToReserve_WhenRowerSeatsFull()
     {
         var (instance, member) = await CreateInstanceWithMemberAsync();
-        var boatType = await CreateEquipmentTypeAsync(rowersCount: 1, coxed: false, isBoat: true);
+        var boatType = await CreateEquipmentTypeAsync(rowersCount: 1, coxed: false, showInOutingPlanner: true);
         CurrentServiceUserId = member.Id;
         var outing = await _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, boatType.Id, null, null, null));
 
@@ -226,7 +240,7 @@ public class OutingServiceTests : SqliteServiceTestBase
     public async Task SetParticipantRoleAsync_DowngradesCoxToReserve_WhenBoatIsNotCoxed()
     {
         var (instance, member) = await CreateInstanceWithMemberAsync();
-        var boatType = await CreateEquipmentTypeAsync(rowersCount: 4, coxed: false, isBoat: true);
+        var boatType = await CreateEquipmentTypeAsync(rowersCount: 4, coxed: false, showInOutingPlanner: true);
         CurrentServiceUserId = member.Id;
         var outing = await _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, boatType.Id, null, null, null));
 
@@ -239,8 +253,8 @@ public class OutingServiceTests : SqliteServiceTestBase
     public async Task UpdateAsync_DemotesExcessRowers_WhenBoatTypeShrinks()
     {
         var (instance, member) = await CreateInstanceWithMemberAsync();
-        var bigBoat = await CreateEquipmentTypeAsync(rowersCount: 2, coxed: true, isBoat: true);
-        var smallBoat = await CreateEquipmentTypeAsync(rowersCount: 1, coxed: false, isBoat: true);
+        var bigBoat = await CreateEquipmentTypeAsync(rowersCount: 2, coxed: true, showInOutingPlanner: true);
+        var smallBoat = await CreateEquipmentTypeAsync(rowersCount: 1, coxed: false, showInOutingPlanner: true);
         CurrentServiceUserId = member.Id;
         var outing = await _sut.CreateAsync(new UpsertOutingRequest(instance.Id, DateTime.UtcNow.AddDays(1), null, bigBoat.Id, null, null, null));
 
@@ -662,7 +676,7 @@ public class OutingServiceTests : SqliteServiceTestBase
         await Db.SaveChangesAsync();
     }
 
-    private async Task<EquipmentType> CreateEquipmentTypeAsync(int rowersCount, bool coxed, bool isBoat)
+    private async Task<EquipmentType> CreateEquipmentTypeAsync(int rowersCount, bool coxed, bool showInOutingPlanner)
     {
         var type = new EquipmentType
         {
@@ -672,7 +686,8 @@ public class OutingServiceTests : SqliteServiceTestBase
             Scull = false,
             Coxed = coxed,
             RowersCount = rowersCount,
-            IsBoat = isBoat,
+            ShowInOutingPlanner = showInOutingPlanner,
+            ShowInMaterialPlanner = showInOutingPlanner,
         };
         Db.EquipmentTypes.Add(type);
         await Db.SaveChangesAsync();
@@ -681,11 +696,18 @@ public class OutingServiceTests : SqliteServiceTestBase
 
     private async Task<Equipment> CreateBoatAsync(string name)
     {
+        var type = await CreateEquipmentTypeAsync(rowersCount: 1, coxed: false, showInOutingPlanner: true);
+        return await CreateEquipmentAsync(name, type.Id);
+    }
+
+    private async Task<Equipment> CreateEquipmentAsync(string name, Guid? equipmentTypeId)
+    {
         var equipment = new Equipment
         {
             Id = Guid.NewGuid(),
             Name = name,
-            FreeFleet = true,
+            EquipmentTypeId = equipmentTypeId,
+            FreelyBookable = true,
             OutOfOrder = false,
         };
         Db.Equipment.Add(equipment);

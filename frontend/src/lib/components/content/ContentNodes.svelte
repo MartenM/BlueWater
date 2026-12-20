@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { attr, type ContentMark, type ContentNode } from '#lib/content/document.ts';
 	import ComponentBlock from './ComponentBlock.svelte';
+	import DiscountList from './DiscountList.svelte';
 	import FileLink from './FileLink.svelte';
 	import PageImage from './PageImage.svelte';
 	import Self from './ContentNodes.svelte';
@@ -90,6 +91,8 @@
 		<FileLink {node} />
 	{:else if node.type === 'youtube'}
 		<YouTubeEmbed {node} />
+	{:else if node.type === 'discountList'}
+		<DiscountList {node} />
 	{:else if node.type === 'component'}
 		<ComponentBlock {node} />
 	{/if}

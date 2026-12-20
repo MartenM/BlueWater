@@ -11,7 +11,7 @@ using Bluewater.Domain.Models.Exams;
 using Bluewater.Domain.Models.Featured;
 using Bluewater.Domain.Models.Signup;
 using Bluewater.Domain.Models.Files;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.MaterialPlanner;
@@ -53,7 +53,6 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
     public DbSet<UserExam> UserExams => Set<UserExam>();
     public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
     public DbSet<EquipmentType> EquipmentTypes => Set<EquipmentType>();
-    public DbSet<OarSet> OarSets => Set<OarSet>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<MemberCluster> MemberClusters => Set<MemberCluster>();
     public DbSet<MemberClusterCriterion> MemberClusterCriteria => Set<MemberClusterCriterion>();
@@ -310,17 +309,6 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
             e.HasIndex(x => x.Code).IsUnique();
         });
 
-        builder.Entity<OarSet>(e =>
-        {
-            e.HasKey(x => x.Id);
-
-            e.HasOne(x => x.Manufacturer)
-                .WithMany()
-                .HasForeignKey(x => x.ManufacturerId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired(false);
-        });
-
         builder.Entity<Equipment>(e =>
         {
             e.HasKey(x => x.Id);
@@ -337,9 +325,11 @@ public class BluewaterContext : IdentityDbContext<BlueUser, BlueRole, Guid>
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired(false);
 
-            e.HasOne(x => x.OarSet)
-                .WithMany()
-                .HasForeignKey(x => x.OarSetId)
+            e.HasIndex(x => x.ParentEquipmentId);
+
+            e.HasOne(x => x.ParentEquipment)
+                .WithMany(x => x.Children)
+                .HasForeignKey(x => x.ParentEquipmentId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired(false);
 

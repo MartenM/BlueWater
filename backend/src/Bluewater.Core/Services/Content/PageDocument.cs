@@ -55,7 +55,7 @@ public static class PageDocument
         return result;
     }
 
-    /// <summary>Ids of every asset (pageImage / pageFile) referenced by the document.</summary>
+    /// <summary>Ids of every asset (pageImage / pageFile / discountList banner) referenced by the document.</summary>
     public static HashSet<Guid> AssetIds(string json)
     {
         var ids = new HashSet<Guid>();
@@ -64,13 +64,25 @@ public static class PageDocument
 
         foreach (var node in Walk(root))
         {
-            if (TypeOf(node) is not ("pageImage" or "pageFile")) continue;
-            var raw = (node["attrs"] as JsonObject)?["assetId"];
-            if (raw is JsonValue v && v.TryGetValue<string>(out var s) && Guid.TryParse(s, out var id))
-                ids.Add(id);
+            var attrs = node["attrs"] as JsonObject;
+            switch (TypeOf(node))
+            {
+                case "pageImage" or "pageFile":
+                    AddAssetId(attrs);
+                    break;
+                case "discountList":
+                    foreach (var item in attrs?["items"] as JsonArray ?? []) AddAssetId(item as JsonObject);
+                    break;
+            }
         }
 
         return ids;
+
+        void AddAssetId(JsonObject? source)
+        {
+            if (source?["assetId"] is JsonValue v && v.TryGetValue<string>(out var s) && Guid.TryParse(s, out var id))
+                ids.Add(id);
+        }
     }
 
     internal static string? TypeOf(JsonObject node) =>

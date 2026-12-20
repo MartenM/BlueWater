@@ -6,7 +6,7 @@ using Bluewater.Domain.Models.Agenda;
 using Bluewater.Domain.Models.Clusters;
 using Bluewater.Domain.Models.Exams;
 using Bluewater.Domain.Models.Featured;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Gallery;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Mail;
@@ -71,8 +71,7 @@ public class BluewaterContextSeeder
         var examTypes = CreateExamTypes();
         var manufacturers = CreateManufacturers();
         var equipmentTypes = CreateEquipmentTypes();
-        var oarSets = CreateOarSets(manufacturers);
-        CreateEquipment(equipmentTypes, manufacturers, oarSets, examTypes);
+        CreateEquipment(equipmentTypes, manufacturers, examTypes);
 
         var (generalCategory, trainingCategory) = CreateGroupCategories();
         var (membersGroup, maintainersGroup, seniorsGroup, juniorsGroup) = CreateGroups(generalCategory, trainingCategory);
@@ -332,40 +331,24 @@ public class BluewaterContextSeeder
     {
         var list = new[]
         {
-            new EquipmentType { Id = Guid.NewGuid(), Code = "1x",  Name = "Skiff",              Scull = true,  Coxed = false, RowersCount = 1, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "2x",  Name = "Dubbel-twee",        Scull = true,  Coxed = false, RowersCount = 2, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "2-",  Name = "Twee zonder",        Scull = false, Coxed = false, RowersCount = 2, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "4x",  Name = "Vier dubbel",        Scull = true,  Coxed = false, RowersCount = 4, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "4-",  Name = "Vier zonder",        Scull = false, Coxed = false, RowersCount = 4, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "4+",  Name = "Vier met stuurman",  Scull = false, Coxed = true,  RowersCount = 4, IsBoat = true },
-            new EquipmentType { Id = Guid.NewGuid(), Code = "8+",  Name = "Acht",               Scull = false, Coxed = true,  RowersCount = 8, IsBoat = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "1x",  Name = "Skiff",              Scull = true,  Coxed = false, RowersCount = 1, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "2x",  Name = "Dubbel-twee",        Scull = true,  Coxed = false, RowersCount = 2, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "2-",  Name = "Twee zonder",        Scull = false, Coxed = false, RowersCount = 2, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "4x",  Name = "Vier dubbel",        Scull = true,  Coxed = false, RowersCount = 4, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "4-",  Name = "Vier zonder",        Scull = false, Coxed = false, RowersCount = 4, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "4+",  Name = "Vier met stuurman",  Scull = false, Coxed = true,  RowersCount = 4, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "8+",  Name = "Acht",               Scull = false, Coxed = true,  RowersCount = 8, ShowInMaterialPlanner = true, ShowInOutingPlanner = true },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "riem-scull", Name = "Scullriemen", Scull = true,  Coxed = false, RowersCount = 0 },
+            new EquipmentType { Id = Guid.NewGuid(), Code = "riem-boord", Name = "Boordriemen", Scull = false, Coxed = false, RowersCount = 0 },
         };
 
         _context.EquipmentTypes.AddRange(list);
         return list.ToList();
     }
 
-    private List<OarSet> CreateOarSets(List<Manufacturer> manufacturers)
-    {
-        var concept2 = manufacturers.Single(m => m.Name == "Concept2");
-        var croker = manufacturers.Single(m => m.Name == "Croker");
-
-        var list = new[]
-        {
-            new OarSet { Id = Guid.NewGuid(), Name = "Concept2 Smoothie 2 Sculls",   ManufacturerId = concept2.Id, Scull = true  },
-            new OarSet { Id = Guid.NewGuid(), Name = "Concept2 Big Blade Sweeps",     ManufacturerId = concept2.Id, Scull = false },
-            new OarSet { Id = Guid.NewGuid(), Name = "Croker Dreher Sculls",          ManufacturerId = croker.Id,   Scull = true  },
-            new OarSet { Id = Guid.NewGuid(), Name = "Croker Silver Arrow Sweeps",    ManufacturerId = croker.Id,   Scull = false },
-        };
-
-        _context.OarSets.AddRange(list);
-        return list.ToList();
-    }
-
     private void CreateEquipment(
         List<EquipmentType> types,
         List<Manufacturer> manufacturers,
-        List<OarSet> oarSets,
         List<ExamType> examTypes)
     {
         var empacher  = manufacturers.Single(m => m.Name == "Empacher");
@@ -379,29 +362,46 @@ public class BluewaterContextSeeder
         var type2x    = types.Single(t => t.Code == "2x");
         var type1x    = types.Single(t => t.Code == "1x");
 
-        var scullOars = oarSets.First(o => o.Scull);
-        var sweepOars = oarSets.First(o => !o.Scull);
+        var typeScullOars = types.Single(t => t.Code == "riem-scull");
+        var typeSweepOars = types.Single(t => t.Code == "riem-boord");
+        var concept2 = manufacturers.Single(m => m.Name == "Concept2");
+        var croker = manufacturers.Single(m => m.Name == "Croker");
 
         var scullenExam = examTypes.Single(e => e.Name == "Scullen");
         var stuurmanExam = examTypes.Single(e => e.Name == "Stuurman");
 
         var boats = new[]
         {
-            new Equipment { Id = Guid.NewGuid(), Name = "De Sterke",      EquipmentTypeId = type8.Id,    ManufacturerId = empacher.Id, OarSetId = sweepOars.Id, RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 700, RowersWeightMax = 840, DateBuild = new DateOnly(2018, 3, 1),  DateBought = new DateOnly(2018, 6, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "De Vlugge",      EquipmentTypeId = type8.Id,    ManufacturerId = filippi.Id,  OarSetId = sweepOars.Id, RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 700, RowersWeightMax = 840, DateBuild = new DateOnly(2021, 2, 1),  DateBought = new DateOnly(2021, 5, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Maas",           EquipmentTypeId = type4x.Id,   ManufacturerId = empacher.Id, OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 320, RowersWeightMax = 380, DateBuild = new DateOnly(2019, 4, 1),  DateBought = new DateOnly(2019, 7, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Rijn",           EquipmentTypeId = type4x.Id,   ManufacturerId = wintech.Id,  OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 320, RowersWeightMax = 380, DateBuild = new DateOnly(2020, 3, 1),  DateBought = new DateOnly(2020, 6, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Ijssel",         EquipmentTypeId = type4min.Id,  ManufacturerId = filippi.Id,  OarSetId = sweepOars.Id, RowersWeight = 280, RowersWeightMax = 340, DateBuild = new DateOnly(2017, 5, 1),  DateBought = new DateOnly(2017, 8, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Vecht",          EquipmentTypeId = type4plus.Id, ManufacturerId = wintech.Id,  OarSetId = sweepOars.Id, RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 280, RowersWeightMax = 360, DateBuild = new DateOnly(2016, 6, 1),  DateBought = new DateOnly(2016, 9, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Alpha",          EquipmentTypeId = type2x.Id,   ManufacturerId = empacher.Id, OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 140, RowersWeightMax = 180, DateBuild = new DateOnly(2022, 1, 1),  DateBought = new DateOnly(2022, 4, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Beta",           EquipmentTypeId = type2x.Id,   ManufacturerId = empacher.Id, OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 140, RowersWeightMax = 180, DateBuild = new DateOnly(2022, 1, 1),  DateBought = new DateOnly(2022, 4, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Gamma",          EquipmentTypeId = type2x.Id,   ManufacturerId = wintech.Id,  OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  FreeFleet = true, DateBuild = new DateOnly(2015, 9, 1), DateBought = new DateOnly(2016, 1, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Delta",          EquipmentTypeId = type1x.Id,   ManufacturerId = empacher.Id, OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  FreeFleet = true, DateBuild = new DateOnly(2023, 2, 1), DateBought = new DateOnly(2023, 5, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Epsilon",        EquipmentTypeId = type1x.Id,   ManufacturerId = filippi.Id,  OarSetId = scullOars.Id, RequiredExamTypeId = scullenExam.Id,  FreeFleet = true, DateBuild = new DateOnly(2020, 7, 1), DateBought = new DateOnly(2020, 10, 1) },
-            new Equipment { Id = Guid.NewGuid(), Name = "Zeta", EquipmentTypeId = type1x.Id, ManufacturerId = wintech.Id, OarSetId = scullOars.Id, OutOfOrder = true, DateBuild = new DateOnly(2010, 1, 1), DateBought = new DateOnly(2010, 4, 1), DateSold = new DateOnly(2024, 1, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "De Sterke",      EquipmentTypeId = type8.Id,    ManufacturerId = empacher.Id, RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 700, RowersWeightMax = 840, DateBuild = new DateOnly(2018, 3, 1),  DateBought = new DateOnly(2018, 6, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "De Vlugge",      EquipmentTypeId = type8.Id,    ManufacturerId = filippi.Id,  RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 700, RowersWeightMax = 840, DateBuild = new DateOnly(2021, 2, 1),  DateBought = new DateOnly(2021, 5, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Maas",           EquipmentTypeId = type4x.Id,   ManufacturerId = empacher.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 320, RowersWeightMax = 380, DateBuild = new DateOnly(2019, 4, 1),  DateBought = new DateOnly(2019, 7, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Rijn",           EquipmentTypeId = type4x.Id,   ManufacturerId = wintech.Id,  RequiredExamTypeId = scullenExam.Id,  RowersWeight = 320, RowersWeightMax = 380, DateBuild = new DateOnly(2020, 3, 1),  DateBought = new DateOnly(2020, 6, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Ijssel",         EquipmentTypeId = type4min.Id,  ManufacturerId = filippi.Id,  RowersWeight = 280, RowersWeightMax = 340, DateBuild = new DateOnly(2017, 5, 1),  DateBought = new DateOnly(2017, 8, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Vecht",          EquipmentTypeId = type4plus.Id, ManufacturerId = wintech.Id,  RequiredExamTypeId = stuurmanExam.Id, RowersWeight = 280, RowersWeightMax = 360, DateBuild = new DateOnly(2016, 6, 1),  DateBought = new DateOnly(2016, 9, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Alpha",          EquipmentTypeId = type2x.Id,   ManufacturerId = empacher.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 140, RowersWeightMax = 180, DateBuild = new DateOnly(2022, 1, 1),  DateBought = new DateOnly(2022, 4, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Beta",           EquipmentTypeId = type2x.Id,   ManufacturerId = empacher.Id, RequiredExamTypeId = scullenExam.Id,  RowersWeight = 140, RowersWeightMax = 180, DateBuild = new DateOnly(2022, 1, 1),  DateBought = new DateOnly(2022, 4, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Gamma",          EquipmentTypeId = type2x.Id,   ManufacturerId = wintech.Id,  RequiredExamTypeId = scullenExam.Id,  FreelyBookable = true, DateBuild = new DateOnly(2015, 9, 1), DateBought = new DateOnly(2016, 1, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Delta",          EquipmentTypeId = type1x.Id,   ManufacturerId = empacher.Id, RequiredExamTypeId = scullenExam.Id,  FreelyBookable = true, DateBuild = new DateOnly(2023, 2, 1), DateBought = new DateOnly(2023, 5, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Epsilon",        EquipmentTypeId = type1x.Id,   ManufacturerId = filippi.Id,  RequiredExamTypeId = scullenExam.Id,  FreelyBookable = true, DateBuild = new DateOnly(2020, 7, 1), DateBought = new DateOnly(2020, 10, 1) },
+            new Equipment { Id = Guid.NewGuid(), Name = "Zeta", EquipmentTypeId = type1x.Id, ManufacturerId = wintech.Id, OutOfOrder = true, DateBuild = new DateOnly(2010, 1, 1), DateBought = new DateOnly(2010, 4, 1), DateSold = new DateOnly(2024, 1, 1) },
         };
 
         _context.Equipment.AddRange(boats);
+
+        // Every boat has its own oar set, linked as a child of the boat.
+        var oars = boats.Select(boat =>
+        {
+            var isScull = types.Single(t => t.Id == boat.EquipmentTypeId).Scull;
+            return new Equipment
+            {
+                Id = Guid.NewGuid(),
+                Name = $"Riemen {boat.Name}",
+                EquipmentTypeId = isScull ? typeScullOars.Id : typeSweepOars.Id,
+                ManufacturerId = isScull ? concept2.Id : croker.Id,
+                ParentEquipmentId = boat.Id,
+            };
+        });
+        _context.Equipment.AddRange(oars);
     }
 
     private (UserGroupCategory general, UserGroupCategory training) CreateGroupCategories()

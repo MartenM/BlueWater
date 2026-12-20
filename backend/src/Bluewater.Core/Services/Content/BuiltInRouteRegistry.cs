@@ -19,7 +19,7 @@ public sealed record BuiltInRoute(
 /// mirrors the guard in the corresponding SvelteKit +page.server.ts / +layout.server.ts (or, where the
 /// route has no server guard, the permission its backing API requires), so the navbar can hide links a
 /// caller couldn't open anyway. Keep in sync when a route's guard changes. Keys are persisted on
-/// ContentNode.BuiltInRouteKey (and used by ContentSeeder), so never rename an existing key.
+/// ContentNode.BuiltInRouteKey (and used by ContentSeeder), so renaming a key needs a data migration.
 /// </summary>
 public static class BuiltInRouteRegistry
 {
@@ -35,7 +35,7 @@ public static class BuiltInRouteRegistry
         new("tools.outing-planner", "/tools/outing-planner", "Outing Planner", true, BluePermission.OutingPlannerUse),
         new("tools.availability-planner", "/tools/availability-planner", "Beschikbaarheid", true, BluePermission.OutingPlannerUse),
         new("tools.material-planner", "/tools/material-planner", "Materiaalplanner", true, BluePermission.MaterialPlannerUse),
-        new("tools.fleet", "/tools/fleet", "Materiaal / Vloot Beheer", true, BluePermission.FleetView),
+        new("tools.material", "/tools/material", "Materiaalbeheer", true, BluePermission.MaterialView),
         new("tools.users", "/tools/users", "Gebruikers", true, BluePermission.AdminUsersView),
         new("tools.groups", "/tools/groups", "Groepen", true, BluePermission.AdminViewGroups),
         new("tools.exams", "/tools/exams", "Examens", true, BluePermission.ExamsView),

@@ -8,7 +8,7 @@ the site. It carries its own bottom margin (`mb-6`): don't add spacing between i
 - Inside `/tools/*` the layout already provides the `<Page>` container, so use `<PageHeader>` directly.
 
 ```svelte
-<PageHeader title="Fabrikanten" back={{ href: resolve('/tools/fleet'), label: 'Vloot' }}>
+<PageHeader title="Fabrikanten" back={{ href: resolve('/tools/material'), label: 'Materiaal' }}>
 	{#snippet actions()}<Button href={...}>Nieuwe fabrikant</Button>{/snippet}
 </PageHeader>
 ```

@@ -14,7 +14,9 @@ public class CreateMaterialReservationRequestValidator : AbstractValidator<Creat
 
         RuleFor(x => x.EquipmentId)
             .MustAsync(async (equipmentId, cancellationToken) =>
-                await db.Equipment.AnyAsync(e => e.Id == equipmentId && e.FreeFleet && !e.OutOfOrder, cancellationToken))
+                await db.Equipment.AnyAsync(e => e.Id == equipmentId
+                    && e.EquipmentType != null && e.EquipmentType.ShowInMaterialPlanner
+                    && e.FreelyBookable && !e.OutOfOrder, cancellationToken))
             .WithMessage(x => $"Equipment '{x.EquipmentId}' does not exist or is not available for reservation.");
     }
 }

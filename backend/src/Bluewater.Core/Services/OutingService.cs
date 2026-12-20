@@ -4,7 +4,7 @@ using Bluewater.Core.Dto.Outings;
 using Bluewater.Core.Dto.Profile;
 using Bluewater.Core.Exceptions;
 using Bluewater.Core.Services.Abstractions;
-using Bluewater.Domain.Models.Fleet;
+using Bluewater.Domain.Models.Material;
 using Bluewater.Domain.Models.Groups;
 using Bluewater.Domain.Models.Outings;
 using Bluewater.Infra.Context;

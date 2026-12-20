@@ -2,6 +2,7 @@
 	import { Editor } from '@tiptap/core';
 	import { NodeSelection } from '@tiptap/pm/state';
 	import type { EditorView } from '@tiptap/pm/view';
+	import BadgePercent from '@lucide/svelte/icons/badge-percent';
 	import Bold from '@lucide/svelte/icons/bold';
 	import CirclePlay from '@lucide/svelte/icons/circle-play';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -46,6 +47,7 @@
 	import { FormState } from '#lib/forms/formState.svelte.ts';
 	import { apiErrorMessage } from '#lib/gallery.ts';
 	import AssetPickerModal from './editor/AssetPickerModal.svelte';
+	import DiscountListModal from './editor/DiscountListModal.svelte';
 	import UrlPromptModal from './editor/UrlPromptModal.svelte';
 	import ContentRenderer from './ContentRenderer.svelte';
 
@@ -80,6 +82,7 @@
 	let filePicker = $state<AssetPickerModal>();
 	let linkPrompt = $state<UrlPromptModal>();
 	let youtubePrompt = $state<UrlPromptModal>();
+	let discountModal = $state<DiscountListModal>();
 	let componentPickerDialog = $state<HTMLDialogElement>();
 	let settingsDialog = $state<HTMLDialogElement>();
 	let discardDialog = $state<HTMLDialogElement>();
@@ -129,7 +132,11 @@
 				lastSaved = draft.draftUpdatedAt ? new Date(draft.draftUpdatedAt) : null;
 				instance = new Editor({
 					element,
-					extensions: pageEditorExtensions({ pageId, editComponentSettings: openSettings }),
+					extensions: pageEditorExtensions({
+						pageId,
+						editComponentSettings: openSettings,
+						editDiscounts: (items, apply) => discountModal?.open(items, apply)
+					}),
 					content: editorContent(draft.content),
 					editorProps: {
 						attributes: {
@@ -388,6 +395,14 @@
 			icon: CirclePlay,
 			slash: true,
 			run: () => youtubePrompt?.open()
+		},
+		{
+			id: 'discounts',
+			label: 'Kortingen',
+			icon: BadgePercent,
+			slash: true,
+			run: () =>
+				discountModal?.open([], (items) => insertBlock({ type: 'discountList', attrs: { items } }))
 		},
 		{
 			id: 'component',
@@ -758,6 +773,8 @@
 	kind={PageAssetKind.Document}
 	onPick={insertFile}
 />
+
+<DiscountListModal bind:this={discountModal} {pageId} />
 
 <UrlPromptModal
 	bind:this={linkPrompt}
